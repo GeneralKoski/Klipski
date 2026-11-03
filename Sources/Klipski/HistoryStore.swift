@@ -1,4 +1,5 @@
 import AppKit
+import ImageIO
 
 struct ClipItem: Codable, Identifiable {
     enum Kind: String, Codable { case text, image }
@@ -10,6 +11,11 @@ struct ClipItem: Codable, Identifiable {
     var hash: Int
     let createdAt: Date
     var concealed: Bool?
+}
+
+struct ThumbnailData: @unchecked Sendable {
+    let image: CGImage
+    let size: NSSize
 }
 
 @MainActor
@@ -24,6 +30,7 @@ final class HistoryStore {
     private let baseURL: URL
     private let imagesURL: URL
     private let fileURL: URL
+    private var thumbnails: [String: NSImage] = [:]
 
     init(textLimit: Int, imageLimit: Int) {
         self.textLimit = textLimit
@@ -34,6 +41,7 @@ final class HistoryStore {
         AppPaths.ensureDirectory(baseURL)
         AppPaths.ensureDirectory(imagesURL)
         load()
+        prefetchThumbnails()
     }
 
     // MARK: - Add
@@ -69,6 +77,9 @@ final class HistoryStore {
             NSLog("Klipski: impossibile salvare immagine: \(error)")
             return
         }
+        if let thumb = HistoryStore.makeThumbnail(source: CGImageSourceCreateWithData(data as CFData, nil)) {
+            thumbnails[filename] = NSImage(cgImage: thumb.image, size: thumb.size)
+        }
         items.insert(ClipItem(id: UUID(), kind: .image, text: nil, imageFile: filename, hash: h, createdAt: Date()), at: 0)
         trim()
         save()
@@ -88,7 +99,54 @@ final class HistoryStore {
         return imagesURL.appendingPathComponent(file)
     }
 
+    func thumbnail(for item: ClipItem) -> NSImage? {
+        guard let file = item.imageFile else { return nil }
+        if let cached = thumbnails[file] { return cached }
+        guard let url = imageURL(for: item),
+              let thumb = HistoryStore.makeThumbnail(source: CGImageSourceCreateWithURL(url as CFURL, nil)) else { return nil }
+        let image = NSImage(cgImage: thumb.image, size: thumb.size)
+        thumbnails[file] = image
+        return image
+    }
+
+    private func prefetchThumbnails() {
+        let jobs = items.compactMap { item in imageURL(for: item).flatMap { url in item.imageFile.map { ($0, url) } } }
+        guard !jobs.isEmpty else { return }
+        Task.detached(priority: .utility) {
+            var result: [(String, ThumbnailData)] = []
+            for (file, url) in jobs {
+                if let thumb = HistoryStore.makeThumbnail(source: CGImageSourceCreateWithURL(url as CFURL, nil)) {
+                    result.append((file, thumb))
+                }
+            }
+            await self.storeThumbnails(result)
+        }
+    }
+
+    private func storeThumbnails(_ list: [(String, ThumbnailData)]) {
+        for (file, thumb) in list where thumbnails[file] == nil {
+            thumbnails[file] = NSImage(cgImage: thumb.image, size: thumb.size)
+        }
+    }
+
+    nonisolated private static func makeThumbnail(source: CGImageSource?, maxPoints: CGFloat = 48) -> ThumbnailData? {
+        guard let source,
+              let props = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+              let pw = props[kCGImagePropertyPixelWidth] as? CGFloat,
+              let ph = props[kCGImagePropertyPixelHeight] as? CGFloat else { return nil }
+        let maxPixel = min(maxPoints * 2, max(pw, ph))
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: maxPixel
+        ]
+        guard let cg = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { return nil }
+        let factor: CGFloat = max(pw, ph) > maxPoints * 2 ? 0.5 : 1
+        return ThumbnailData(image: cg, size: NSSize(width: CGFloat(cg.width) * factor, height: CGFloat(cg.height) * factor))
+    }
+
     func clear() {
+        thumbnails.removeAll()
         for item in items where item.kind == .image {
             if let url = imageURL(for: item) {
                 try? FileManager.default.removeItem(at: url)
@@ -121,6 +179,8 @@ final class HistoryStore {
             }
         }
         items = kept
+        let files = Set(kept.compactMap(\.imageFile))
+        thumbnails = thumbnails.filter { files.contains($0.key) }
     }
 
     private func load() {

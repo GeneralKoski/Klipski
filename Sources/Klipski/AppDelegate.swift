@@ -242,12 +242,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             submenu.addItem(empty)
         } else {
             for (index, item) in entries {
-                guard let url = history.imageURL(for: item), let image = NSImage(contentsOf: url) else { continue }
+                guard let url = history.imageURL(for: item), let thumb = history.thumbnail(for: item) else { continue }
                 let menuItem = NSMenuItem(title: L("Immagine"), action: #selector(selectHistoryItem(_:)), keyEquivalent: "")
                 menuItem.attributedTitle = titleWithTimestamp(L("Immagine"), date: item.createdAt)
                 menuItem.target = self
                 menuItem.tag = index
-                menuItem.image = thumbnail(image)
+                menuItem.image = thumb
                 menuItem.representedObject = url // usata dal delegate per l'anteprima
                 submenu.addItem(menuItem)
             }
@@ -279,9 +279,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             menuItem.attributedTitle = titleWithTimestamp(L("Immagine"), date: item.createdAt)
             menuItem.target = self
             menuItem.tag = index
-            if let url = history.imageURL(for: item), let image = NSImage(contentsOf: url) {
-                menuItem.image = thumbnail(image)
-            }
+            menuItem.image = history.thumbnail(for: item)
             return menuItem
         }
     }
@@ -505,20 +503,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
             Paster.paste()
         }
-    }
-
-    private func thumbnail(_ image: NSImage, maxSide: CGFloat = 48) -> NSImage {
-        let size = image.size
-        guard size.width > 0, size.height > 0 else { return image }
-        let scale = min(maxSide / size.width, maxSide / size.height, 1)
-        let target = NSSize(width: size.width * scale, height: size.height * scale)
-        let thumb = NSImage(size: target)
-        thumb.lockFocus()
-        image.draw(in: NSRect(origin: .zero, size: target),
-                   from: NSRect(origin: .zero, size: size),
-                   operation: .copy, fraction: 1.0)
-        thumb.unlockFocus()
-        return thumb
     }
 
     private static let relativeFormatter: RelativeDateTimeFormatter = {
