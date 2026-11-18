@@ -33,3 +33,23 @@ macOS e lo zip Windows (`Klipski_X.Y.Z_windows_x64.zip`, job `windows` dopo quel
   (`MenuArrowWrapper`, attivo solo a menu aperto) perché durante il tracking `NSMenu`
   non inoltra i tasti né agli event monitor né a un first responder in un'altra
   finestra. Richiede il permesso Accessibilità (lo stesso dell'auto-incolla).
+- "Apri dove sto scrivendo" (1.1.3, spento di default): con la voce attiva la scorciatoia
+  apre il menu con `NSMenu.popUp` al cursore di testo (`Paster.caretLocation()`, via
+  Accessibilità sull'app in primo piano), altrimenti al mouse. Il click sull'icona resta
+  sotto l'icona. Su Windows non c'è l'interruttore: la scorciatoia apre sempre al cursore
+  di testo (`MenuController.CaretPosition()`), altrimenti al mouse.
+
+## Stato al 18/11/2026
+
+- La 1.1.3 è committata in locale e **non pushata**: il push pubblica la release.
+- Aperto: in Chrome il menu va al mouse, perché Chrome non dichiara il campo di testo
+  attivo finché non ha la modalità accessibilità accesa. Stesso sospetto per le app
+  Electron (Slack, Teams). Strada da provare: accendere la modalità accessibilità
+  dell'app in primo piano (`AXEnhancedUserInterface` per Chrome, `AXManualAccessibility`
+  per Electron) quando l'interruttore è attivo; costa prestazioni a quelle app. Da uno
+  script esterno Chrome ha rifiutato `AXEnhancedUserInterface` (errore -25208).
+- Il Terminale risponde con un rettangolo vuoto: lì il menu va al mouse, voluto.
+- Windows: compila e passano i test di logica, mai provato su un PC.
+- Firma: l'app è firmata ad-hoc (Gatekeeper la rifiuta, il permesso Accessibilità si
+  azzera a ogni build). Per firmarla serve un certificato Developer ID Application e
+  le credenziali di notarizzazione; sul Mac ci sono solo certificati Apple Development.
