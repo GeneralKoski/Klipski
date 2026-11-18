@@ -5,7 +5,8 @@ menu and settings as the macOS app in `../Sources/Klipski`, which is the spec.
 
 - Clipboard history of text and images (50 texts and 10 images by default,
   configurable), captured through clipboard events, kept across reboots.
-- Popup menu at the mouse cursor on `Ctrl+Shift+V` or from the tray icon:
+- Popup menu on `Ctrl+Shift+V` (at the text caret of the focused app, or at the
+  mouse cursor when the app does not expose it) or from the tray icon:
   Texts with search, Images with preview, snippet folders, Paste automatically,
   Launch at login, Customize…, Clear history, Quit.
 - Choosing an item writes plain text (or the image) to the clipboard, gives the

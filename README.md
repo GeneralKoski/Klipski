@@ -6,7 +6,8 @@ the selected item automatically. It lives in the status bar and has no Dock icon
 
 Main features: separate history limits for text and images (50 and 10 by
 default), snippet folders shown directly in the menu, a configurable global
-hotkey (`Cmd+Shift+V` by default), auto-paste, import of snippet folders from a
+hotkey (`Cmd+Shift+V` by default), auto-paste, an option to open the menu at
+the text caret instead of under the status bar icon, import of snippet folders from a
 Clipy XML export, and launch at login.
 
 A native Windows client with the same features lives in `windows/` (C#, .NET 8,
@@ -38,6 +39,11 @@ to `/Applications` and launches it.
 Auto-paste simulates `Cmd+V` and needs the Accessibility permission
 (System Settings, Privacy and Security, Accessibility). Grant it and restart the
 app. Without the permission the item is still copied to the clipboard.
+
+"Open where I'm typing" (off by default) makes the hotkey open the menu at the
+text caret of the focused app, read through the same Accessibility permission.
+When the app does not expose the caret, or the permission is missing, the menu
+opens at the mouse pointer.
 
 Note: each rebuild changes the ad-hoc signature, so macOS resets the
 Accessibility permission and it has to be granted again.

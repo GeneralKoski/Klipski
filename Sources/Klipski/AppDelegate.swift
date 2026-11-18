@@ -17,6 +17,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private let defaults = UserDefaults.standard
     private let autoPasteKey = "autoPaste"
+    private let openAtCaretKey = "openAtCaret"
     private let textLimitKey = "textLimit"
     private let imageLimitKey = "imageLimit"
     private let hotKeyCodeKey = "hotKeyCode"
@@ -26,6 +27,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var autoPaste: Bool {
         get { defaults.bool(forKey: autoPasteKey) }
         set { defaults.set(newValue, forKey: autoPasteKey) }
+    }
+
+    private var openAtCaret: Bool {
+        get { defaults.bool(forKey: openAtCaretKey) }
+        set { defaults.set(newValue, forKey: openAtCaretKey) }
     }
 
     override init() {
@@ -136,7 +142,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     // MARK: - Menu
 
     private func showMenu() {
-        statusItem.button?.performClick(nil)
+        guard openAtCaret else {
+            statusItem.button?.performClick(nil)
+            return
+        }
+        menu.popUp(positioning: nil, at: Paster.caretLocation() ?? NSEvent.mouseLocation, in: nil)
     }
 
     func menuWillOpen(_ menu: NSMenu) {
@@ -162,6 +172,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         autoItem.target = self
         autoItem.state = autoActive ? .on : .off
         menu.addItem(autoItem)
+
+        let caretItem = NSMenuItem(title: L("Apri dove sto scrivendo"), action: #selector(toggleOpenAtCaret), keyEquivalent: "")
+        caretItem.target = self
+        caretItem.state = openAtCaret ? .on : .off
+        menu.addItem(caretItem)
 
         let loginItem = NSMenuItem(title: L("Avvia al login"), action: #selector(toggleLogin), keyEquivalent: "")
         loginItem.target = self
@@ -358,6 +373,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         Paster.ensureAccessibility(prompt: true)
     }
 
+    @objc private func toggleOpenAtCaret() {
+        openAtCaret.toggle()
+        if openAtCaret {
+            Paster.ensureAccessibility(prompt: true)
+        }
+    }
+
     @objc private func toggleLogin() {
         LoginItemManager.setEnabled(!LoginItemManager.isEnabled)
     }
@@ -424,6 +446,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         var textLimit: Int
         var imageLimit: Int
         var autoPaste: Bool
+        var openAtCaret: Bool?
         var hotKeyCode: Int
         var hotKeyModifiers: Int
     }
@@ -434,6 +457,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             textLimit: history.textLimit,
             imageLimit: history.imageLimit,
             autoPaste: autoPaste,
+            openAtCaret: openAtCaret,
             hotKeyCode: defaults.integer(forKey: hotKeyCodeKey),
             hotKeyModifiers: defaults.integer(forKey: hotKeyModifiersKey)
         )
@@ -469,6 +493,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         defaults.set(backup.hotKeyCode, forKey: hotKeyCodeKey)
         defaults.set(backup.hotKeyModifiers, forKey: hotKeyModifiersKey)
         autoPaste = backup.autoPaste
+        if let value = backup.openAtCaret {
+            openAtCaret = value
+        }
 
         history.updateLimits(textLimit: backup.textLimit, imageLimit: backup.imageLimit)
         hotKey.update(keyCode: UInt32(backup.hotKeyCode), modifiers: UInt32(backup.hotKeyModifiers))

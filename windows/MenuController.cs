@@ -32,15 +32,15 @@ sealed class MenuController
         };
     }
 
-    /// Apre il menu principale al cursore.
-    public void Show(Func<List<MenuEntry>> build)
+    /// Apre il menu principale al mouse oppure, con atCaret, dove si sta scrivendo (al mouse se l'app non lo dichiara).
+    public void Show(Func<List<MenuEntry>> build, bool atCaret = false)
     {
         CloseAll();
         Theme.Refresh();
         var root = new MenuPopup(this, 0, _ => build(), searchable: false);
         stack.Add(root);
         focus = root;
-        var cursor = Native.CursorPosition();
+        var cursor = (atCaret ? CaretPosition() : null) ?? Native.CursorPosition();
         var (work, scale) = Native.MonitorAt(cursor);
         root.MaxHeight = work.Height / scale;
         root.Left = cursor.X / scale;
@@ -279,6 +279,35 @@ sealed class MenuController
         place();
         popup.Uncloak();
         popup.SizeChanged += (_, _) => place();
+    }
+
+    /// Punto subito sotto il cursore di testo della finestra in primo piano, null se non c'è o non è dichiarato.
+    private static Native.POINT? CaretPosition()
+    {
+        var info = new Native.GUITHREADINFO { cbSize = System.Runtime.InteropServices.Marshal.SizeOf<Native.GUITHREADINFO>() };
+        if (!Native.GetGUIThreadInfo(0, ref info)) return null;
+        if (info.hwndCaret != IntPtr.Zero)
+        {
+            var point = new Native.POINT { X = info.rcCaret.Left, Y = info.rcCaret.Bottom };
+            if (Native.ClientToScreen(info.hwndCaret, ref point)) return point;
+        }
+        // Browser, app Electron e Office disegnano il cursore da sé e lo dichiarano solo via MSAA.
+        if (info.hwndFocus == IntPtr.Zero) return null;
+        const uint OBJID_CARET = 0xFFFFFFF8;
+        var iid = typeof(Accessibility.IAccessible).GUID;
+        try
+        {
+            if (Native.AccessibleObjectFromWindow(info.hwndFocus, OBJID_CARET, ref iid, out var found) != 0
+                || found is not Accessibility.IAccessible caret) return null;
+            caret.accLocation(out var x, out var y, out var width, out var height, 0);
+            if (width == 0 && height == 0) return null;
+            return new Native.POINT { X = x, Y = y + height };
+        }
+        catch (Exception)
+        {
+            // L'app in primo piano risponde con un errore COM quando non ha un cursore di testo.
+            return null;
+        }
     }
 
     private static void PlaceAtCursor(MenuPopup popup, Native.POINT cursor)

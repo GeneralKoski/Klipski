@@ -41,7 +41,7 @@ static class Program
 
         controller.Start();
         ThreadPool.RegisterWaitForSingleObject(showSignal,
-            (_, _) => app.Dispatcher.BeginInvoke(controller.ShowMenu), null, -1, false);
+            (_, _) => app.Dispatcher.BeginInvoke(() => controller.ShowMenu()), null, -1, false);
         app.Startup += (_, _) =>
         {
             if (args.Contains("--settings")) controller.OpenCustomizer();

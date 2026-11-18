@@ -29,7 +29,7 @@ sealed class AppController
     public void Start()
     {
         clipboard = new ClipboardService(History);
-        messages = new MessageWindow { HotKeyPressed = ShowMenu, TrayClicked = ShowMenu };
+        messages = new MessageWindow { HotKeyPressed = () => ShowMenu(atCaret: true), TrayClicked = () => ShowMenu() };
         clipboard.OnChange = messages.FlashTray;
         clipboard.Start();
         messages.AddTrayIcon();
@@ -39,10 +39,10 @@ sealed class AppController
         if (!HotKeyRegistered) messages.ShowBalloon(Loc.L("%@ è già usata da un'altra app: scegline un'altra.", Settings.HotKey));
     }
 
-    public void ShowMenu()
+    public void ShowMenu(bool atCaret = false)
     {
         Paster.RememberForeground();
-        menu.Show(BuildMenu);
+        menu.Show(BuildMenu, atCaret);
     }
 
     // MARK: - Menu (come AppDelegate.menuNeedsUpdate)
