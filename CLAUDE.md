@@ -50,14 +50,15 @@ macOS e lo zip Windows (`Klipski_X.Y.Z_windows_x64.zip`, job `windows` dopo quel
 
 ## Stato al 18/11/2026
 
-- La 1.1.3 è committata in locale e **non pushata**: il push pubblica la release.
-- Aperto: in Chrome il menu va al mouse, perché Chrome non dichiara il campo di testo
-  attivo finché non ha la modalità accessibilità accesa. Stesso sospetto per le app
-  Electron (Slack, Teams). Strada da provare: accendere la modalità accessibilità
-  dell'app in primo piano (`AXEnhancedUserInterface` per Chrome, `AXManualAccessibility`
-  per Electron) quando l'interruttore è attivo; costa prestazioni a quelle app. Da uno
-  script esterno Chrome ha rifiutato `AXEnhancedUserInterface` (errore -25208).
-- Il Terminale risponde con un rettangolo vuoto: lì il menu va al mouse, voluto.
+- 1.1.3 rilasciata il 01/12/2026 (prima release firmata e notarizzata).
+- Chrome ed Electron: non dichiarano il campo attivo finché la loro accessibilità è spenta.
+  Con "Apri dove sto scrivendo" attivo, quando un'app passa in primo piano
+  `Paster.enableAccessibility` imposta `AXManualAccessibility` (Electron; le app native lo
+  ignorano) e, solo sui browser Chromium in elenco, `AXEnhancedUserInterface`. Chrome
+  risponde -25208 ma lo applica. Costa un po' di prestazioni a quelle app.
+- Se il rettangolo del cursore è vuoto (Slack a campo vuoto) il menu va sotto il campo,
+  purché sia alto al massimo 120 punti; il Terminale (area grande) resta al mouse, voluto.
+- VS Code non dichiara il campo nemmeno con `AXManualAccessibility`: lì il menu va al mouse.
 - Windows: compila e passano i test di logica, mai provato su un PC.
 - Firma: dal 01/12/2026 Developer ID Dieffetech + notarizzazione (vedi sezione Release),
   provata in locale con esito "Notarized Developer ID". La prima release firmata dalla CI

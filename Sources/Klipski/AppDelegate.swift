@@ -75,6 +75,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         hotKey.register()
 
+        NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main
+        ) { [weak self] note in
+            guard let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication else { return }
+            MainActor.assumeIsolated {
+                guard self?.openAtCaret == true else { return }
+                Paster.enableAccessibility(of: app)
+            }
+        }
+
         // Auto-incolla attivo di default: registra l'app tra le app Accessibilità
         // (mostra il prompt di sistema se il permesso non è ancora stato concesso).
         if autoPaste {
