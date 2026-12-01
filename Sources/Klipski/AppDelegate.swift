@@ -658,11 +658,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func updateNow() {
         Task {
             do {
-                var update = updater.available
-                if update == nil {
-                    update = try await updater.check()
-                }
-                guard let update else {
+                // Si ricontrolla sempre: la versione trovata all'ultimo controllo potrebbe non essere più l'ultima.
+                guard let update = try await updater.check() else {
                     showAlert(title: L("Klipski è aggiornato"), text: L("Hai già l'ultima versione (%@).", Updater.currentVersion))
                     return
                 }
