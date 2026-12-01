@@ -83,8 +83,16 @@ cat > "$APP/Contents/Info.plist" <<EOF
 </plist>
 EOF
 
-echo "▶ Firma ad-hoc..."
-codesign --force --deep --sign - "$APP"
+# Firma Developer ID se il certificato è nel portachiavi (o in SIGN_IDENTITY), altrimenti ad-hoc.
+SIGN_IDENTITY="${SIGN_IDENTITY:-$(security find-identity -v -p codesigning | grep "Developer ID Application" | head -1 | awk '{print $2}')}"
+if [ -n "$SIGN_IDENTITY" ]; then
+    echo "▶ Firma Developer ID (hardened runtime)..."
+    codesign --force --options runtime --timestamp --sign "$SIGN_IDENTITY" "$APP"
+    codesign --verify --strict --verbose=2 "$APP"
+else
+    echo "▶ Firma ad-hoc (nessun certificato Developer ID trovato)..."
+    codesign --force --deep --sign - "$APP"
+fi
 
 # In CI (INSTALL=0) ci si ferma al bundle firmato, senza installare né avviare.
 if [ "${INSTALL:-1}" != "1" ]; then

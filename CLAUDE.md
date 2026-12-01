@@ -24,6 +24,15 @@ macOS e lo zip Windows (`Klipski_X.Y.Z_windows_x64.zip`, job `windows` dopo quel
 - Push su `main` **senza** bump di versione → nessuna release (il job `check` esce con `release=false`).
 - Il push di un tag `v*` a mano resta supportato come prima.
 - `build.sh` ricava la versione del bundle macOS da `GITHUB_REF_NAME` in CI; in locale usa il default hardcoded (va aggiornato col bump).
+- **Firma e notarizzazione (dal 01/12/2026)**: certificato "Developer ID Application:
+  DIEFFETECH SRL (GRWGWQY5N5)", scade il 31/12/2027. `build.sh` firma con hardened runtime
+  se trova il certificato nel portachiavi (o `SIGN_IDENTITY`), altrimenti ad-hoc. In CI il
+  job macOS importa il certificato, firma il DMG, lo notarizza con `notarytool` (chiave API
+  App Store Connect `39K34779FT`, accesso Developer, team DIEFFETECH SRL) e fa lo staple.
+  Secret del repo: `MACOS_CERT_P12` (base64), `MACOS_CERT_PASSWORD`, `NOTARY_KEY_P8`,
+  `NOTARY_KEY_ID`, `NOTARY_ISSUER_ID`; senza `MACOS_CERT_P12` il job ripiega sull'ad-hoc.
+  Chiave privata, `.p12` con password e `.p8` stanno sul Mac in `~/.klipski-signing`
+  (fuori dal repo). Le chiavi API le attiva solo l'Account Holder del team.
 - Il sito **non** si aggiorna col workflow: la versione mostrata è compilata da `website/package.json`. Dopo il push va lanciato `deploy.sh` sul server (`ssh root@koski /srv/apps/Klipski/deploy.sh`), che fa solo pull + build del sito.
 
 ## Note app macOS
@@ -50,6 +59,6 @@ macOS e lo zip Windows (`Klipski_X.Y.Z_windows_x64.zip`, job `windows` dopo quel
   script esterno Chrome ha rifiutato `AXEnhancedUserInterface` (errore -25208).
 - Il Terminale risponde con un rettangolo vuoto: lì il menu va al mouse, voluto.
 - Windows: compila e passano i test di logica, mai provato su un PC.
-- Firma: l'app è firmata ad-hoc (Gatekeeper la rifiuta, il permesso Accessibilità si
-  azzera a ogni build). Per firmarla serve un certificato Developer ID Application e
-  le credenziali di notarizzazione; sul Mac ci sono solo certificati Apple Development.
+- Firma: dal 01/12/2026 Developer ID Dieffetech + notarizzazione (vedi sezione Release),
+  provata in locale con esito "Notarized Developer ID". La prima release firmata dalla CI
+  sarà la 1.1.3.
