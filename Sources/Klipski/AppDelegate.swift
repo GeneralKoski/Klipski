@@ -14,6 +14,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let imageMenuDelegate = ImageMenuHighlightDelegate()
     private let textMenuDelegate = TextMenuDelegate()
     private lazy var arrowWrapper = MenuArrowWrapper(menu: menu)
+    private let updater = Updater()
+    private var menuIsOpen = false
+    private var menuClosedAt = Date.distantPast
+    private var highlightFirstOnOpen = false
 
     private let defaults = UserDefaults.standard
     private let autoPasteKey = "autoPaste"
@@ -74,6 +78,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             self?.showMenu()
         }
         hotKey.register()
+        arrowWrapper.isHotKey = { [weak self] keyCode, flags in
+            guard let self else { return false }
+            return keyCode == self.defaults.integer(forKey: self.hotKeyCodeKey)
+                && Self.carbonModifiers(flags) == self.defaults.integer(forKey: self.hotKeyModifiersKey)
+        }
+        arrowWrapper.onHotKey = { [weak self] in self?.menu.cancelTracking() }
+        updater.start()
 
         NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main
@@ -152,6 +163,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     // MARK: - Menu
 
     private func showMenu() {
+        if menuIsOpen {
+            menu.cancelTracking()
+            return
+        }
+        // Le pressioni arrivate mentre il menu era aperto non devono riaprirlo appena si chiude.
+        guard Date().timeIntervalSince(menuClosedAt) > 0.3 else { return }
+        highlightFirstOnOpen = true
         guard openAtCaret else {
             statusItem.button?.performClick(nil)
             return
@@ -160,11 +178,33 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     func menuWillOpen(_ menu: NSMenu) {
+        menuIsOpen = true
         arrowWrapper.start()
+        guard highlightFirstOnOpen else { return }
+        highlightFirstOnOpen = false
+        // Dalla scorciatoia la prima voce (Testi) parte evidenziata: freccia destra entra subito nello storico.
+        RunLoop.main.perform(inModes: [.eventTracking]) { [weak self] in
+            MainActor.assumeIsolated {
+                guard let self, let first = self.menu.items.first else { return }
+                MenuHighlighter.highlight(first, in: self.menu)
+            }
+        }
     }
 
     func menuDidClose(_ menu: NSMenu) {
+        menuIsOpen = false
+        menuClosedAt = Date()
+        highlightFirstOnOpen = false
         arrowWrapper.stop()
+    }
+
+    private static func carbonModifiers(_ flags: CGEventFlags) -> Int {
+        var result = 0
+        if flags.contains(.maskCommand) { result |= cmdKey }
+        if flags.contains(.maskShift) { result |= shiftKey }
+        if flags.contains(.maskAlternate) { result |= optionKey }
+        if flags.contains(.maskControl) { result |= controlKey }
+        return result
     }
 
     func menuNeedsUpdate(_ menu: NSMenu) {
@@ -197,9 +237,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         // Selettore volutamente neutro (non "settings"/"preferences") per evitare
         // l'icona automatica che macOS Tahoe assegna alle voci riconosciute come Impostazioni.
-        let prefsItem = NSMenuItem(title: L("Personalizza…"), action: #selector(openCustomizer), keyEquivalent: "")
+        let prefsItem = NSMenuItem(title: L("Personalizza…"), action: #selector(openCustomizer), keyEquivalent: "v")
         prefsItem.target = self
         menu.addItem(prefsItem)
+
+        let updateTitle: String
+        if updater.isInstalling {
+            updateTitle = L("Aggiornamento in corso…")
+        } else if let update = updater.available {
+            updateTitle = L("Aggiorna alla versione %@", update.version)
+        } else {
+            updateTitle = L("Controlla aggiornamenti")
+        }
+        let updateItem = NSMenuItem(title: updateTitle, action: updater.isInstalling ? nil : #selector(updateNow), keyEquivalent: "")
+        updateItem.target = self
+        menu.addItem(updateItem)
 
         let clearItem = NSMenuItem(title: L("Pulisci cronologia"), action: #selector(clearHistory), keyEquivalent: "")
         clearItem.target = self
@@ -524,6 +576,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         alert.runModal()
     }
 
+    @objc private func updateNow() {
+        Task {
+            do {
+                var update = updater.available
+                if update == nil {
+                    update = try await updater.check()
+                }
+                guard let update else {
+                    showAlert(title: L("Klipski è aggiornato"), text: L("Hai già l'ultima versione (%@).", Updater.currentVersion))
+                    return
+                }
+                try await updater.install(update)
+            } catch {
+                showAlert(title: L("Aggiornamento non riuscito"), text: error.localizedDescription)
+            }
+        }
+    }
+
     @objc private func clearHistory() {
         history.clear()
     }
@@ -581,3 +651,4 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
 }
+

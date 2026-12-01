@@ -60,3 +60,11 @@
 "Importata" = "مستورد";
 "Lingua:" = "اللغة:";
 "Automatica (sistema)" = "تلقائي (النظام)";
+"Controlla aggiornamenti" = "التحقق من التحديثات";
+"Aggiorna alla versione %@" = "التحديث إلى الإصدار %@";
+"Aggiornamento in corso…" = "جارٍ التحديث…";
+"Klipski è aggiornato" = "Klipski محدَّث";
+"Hai già l'ultima versione (%@)." = "لديك بالفعل أحدث إصدار (%@).";
+"Aggiornamento non riuscito" = "فشل التحديث";
+"Non ho i permessi per sostituire l'app." = "لا أملك إذن استبدال التطبيق.";
+"Il file scaricato non è valido." = "الملف الذي تم تنزيله غير صالح.";

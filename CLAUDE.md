@@ -48,9 +48,22 @@ macOS e lo zip Windows (`Klipski_X.Y.Z_windows_x64.zip`, job `windows` dopo quel
   sotto l'icona. Su Windows non c'è l'interruttore: la scorciatoia apre sempre al cursore
   di testo (`MenuController.CaretPosition()`), altrimenti al mouse.
 
-## Stato al 18/11/2026
+- Aggiornamenti (1.1.5): `Updater.swift` legge l'ultima release GitHub all'avvio e ogni 6 ore;
+  la voce di menu è "Controlla aggiornamenti" o "Aggiorna alla versione X". Scarica il DMG,
+  verifica con `codesign -R` che sia firmato dal team GRWGWQY5N5, e una shell staccata
+  sostituisce il bundle dopo l'uscita (rimette il vecchio se lo spostamento fallisce) e
+  riavvia. Le release devono quindi restare firmate Developer ID, altrimenti l'aggiornamento
+  le rifiuta.
+- Scorciatoia (1.1.5): toggle. A menu aperto `MenuArrowWrapper` intercetta la scorciatoia e
+  chiude il menu; le pressioni entro 0,3 s dalla chiusura sono ignorate. Il tap agisce e si
+  riaccende (dopo un timeout) solo a menu aperto: acceso a menu chiuso si mangerebbe la
+  scorciatoia. Aperto dalla scorciatoia, il menu evidenzia la prima voce (Testi). Con il menu
+  aperto ⌘V apre Personalizza.
 
-- 1.1.3 rilasciata il 01/12/2026 (prima release firmata e notarizzata).
+## Stato al 01/12/2026
+
+- 1.1.3 rilasciata il 01/12/2026 (prima release firmata e notarizzata). 1.1.4 mai
+  pubblicata: la 1.1.5 è uscita subito per provare l'aggiornamento dalla 1.1.4 locale.
 - Chrome ed Electron: non dichiarano il campo attivo finché la loro accessibilità è spenta.
   Con "Apri dove sto scrivendo" attivo, quando un'app passa in primo piano
   `Paster.enableAccessibility` imposta `AXManualAccessibility` (Electron; le app native lo

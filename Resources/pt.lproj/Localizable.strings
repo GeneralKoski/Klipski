@@ -60,3 +60,11 @@
 "Importata" = "Importada";
 "Lingua:" = "Idioma:";
 "Automatica (sistema)" = "Automático (sistema)";
+"Controlla aggiornamenti" = "Verificar atualizações";
+"Aggiorna alla versione %@" = "Atualizar para a versão %@";
+"Aggiornamento in corso…" = "Atualizando…";
+"Klipski è aggiornato" = "O Klipski está atualizado";
+"Hai già l'ultima versione (%@)." = "Você já tem a versão mais recente (%@).";
+"Aggiornamento non riuscito" = "Falha na atualização";
+"Non ho i permessi per sostituire l'app." = "Não tenho permissão para substituir o app.";
+"Il file scaricato non è valido." = "O arquivo baixado não é válido.";

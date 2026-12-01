@@ -60,3 +60,11 @@
 "Importata" = "Импортировано";
 "Lingua:" = "Язык:";
 "Automatica (sistema)" = "Автоматически (система)";
+"Controlla aggiornamenti" = "Проверить обновления";
+"Aggiorna alla versione %@" = "Обновить до версии %@";
+"Aggiornamento in corso…" = "Обновление…";
+"Klipski è aggiornato" = "Klipski обновлён";
+"Hai già l'ultima versione (%@)." = "У вас уже последняя версия (%@).";
+"Aggiornamento non riuscito" = "Не удалось обновить";
+"Non ho i permessi per sostituire l'app." = "Нет прав на замену приложения.";
+"Il file scaricato non è valido." = "Загруженный файл недействителен.";

@@ -60,3 +60,11 @@
 "Importata" = "已导入";
 "Lingua:" = "语言：";
 "Automatica (sistema)" = "自动（系统）";
+"Controlla aggiornamenti" = "检查更新";
+"Aggiorna alla versione %@" = "更新到版本 %@";
+"Aggiornamento in corso…" = "正在更新…";
+"Klipski è aggiornato" = "Klipski 已是最新版本";
+"Hai già l'ultima versione (%@)." = "你已经是最新版本 (%@)。";
+"Aggiornamento non riuscito" = "更新失败";
+"Non ho i permessi per sostituire l'app." = "没有替换应用的权限。";
+"Il file scaricato non è valido." = "下载的文件无效。";

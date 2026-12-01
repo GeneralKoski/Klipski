@@ -60,3 +60,11 @@
 "Importata" = "読み込み済み";
 "Lingua:" = "言語:";
 "Automatica (sistema)" = "自動（システム）";
+"Controlla aggiornamenti" = "アップデートを確認";
+"Aggiorna alla versione %@" = "バージョン %@ にアップデート";
+"Aggiornamento in corso…" = "アップデート中…";
+"Klipski è aggiornato" = "Klipski は最新です";
+"Hai già l'ultima versione (%@)." = "すでに最新バージョン (%@) です。";
+"Aggiornamento non riuscito" = "アップデートに失敗しました";
+"Non ho i permessi per sostituire l'app." = "アプリを置き換える権限がありません。";
+"Il file scaricato non è valido." = "ダウンロードしたファイルが無効です。";

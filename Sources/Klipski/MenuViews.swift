@@ -5,11 +5,14 @@ import AppKit
 enum MenuHighlighter {
     static func highlightFirstResult(in menu: NSMenu) {
         guard menu.items.count > 1 else { return }
-        let target = menu.items[1] // item 0 = campo di ricerca
-        guard target.isEnabled else { return }
+        highlight(menu.items[1], in: menu) // item 0 = campo di ricerca
+    }
+
+    static func highlight(_ item: NSMenuItem, in menu: NSMenu) {
+        guard item.isEnabled else { return }
         let selector = NSSelectorFromString("highlightItem:")
         guard menu.responds(to: selector) else { return }
-        menu.perform(selector, with: target)
+        menu.perform(selector, with: item)
     }
 }
 
@@ -175,12 +178,16 @@ final class ImageMenuHighlightDelegate: NSObject, NSMenuDelegate {
 final class MenuArrowWrapper {
     private let menu: NSMenu
     private var tap: CFMachPort?
+    var isHotKey: ((Int, CGEventFlags) -> Bool)?
+    var onHotKey: (() -> Void)?
+    private var active = false
 
     init(menu: NSMenu) {
         self.menu = menu
     }
 
     func start() {
+        active = true
         if tap == nil {
             createTap()
         }
@@ -190,6 +197,7 @@ final class MenuArrowWrapper {
     }
 
     func stop() {
+        active = false
         if let tap {
             CGEvent.tapEnable(tap: tap, enable: false)
         }
@@ -213,12 +221,18 @@ final class MenuArrowWrapper {
     }
 
     private func handle(type: CGEventType, event: CGEvent) -> Bool {
+        // Il tap va riacceso solo a menu aperto: riacceso a menu chiuso si mangerebbe la scorciatoia.
         if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
-            if let tap { CGEvent.tapEnable(tap: tap, enable: true) }
+            if active, let tap { CGEvent.tapEnable(tap: tap, enable: true) }
             return false
         }
-        guard type == .keyDown else { return false }
+        guard active, type == .keyDown else { return false }
         let keyCode = event.getIntegerValueField(.keyboardEventKeycode)
+        // La scorciatoia a menu aperto lo chiude (toggle) invece di finire in coda e riaprirlo dopo.
+        if isHotKey?(Int(keyCode), event.flags) == true {
+            onHotKey?()
+            return true
+        }
         guard keyCode == 125 || keyCode == 126 else { return false } // giù, su
 
         let selectable = menu.items.filter { !$0.isSeparatorItem && $0.isEnabled && !$0.isHidden }
