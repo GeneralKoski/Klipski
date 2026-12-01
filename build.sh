@@ -92,6 +92,7 @@ if [ -n "$SIGN_IDENTITY" ]; then
 else
     echo "▶ Firma ad-hoc (nessun certificato Developer ID trovato)..."
     codesign --force --deep --sign - "$APP"
+    ADHOC=1
 fi
 
 # In CI (INSTALL=0) ci si ferma al bundle firmato, senza installare né avviare.
@@ -108,6 +109,13 @@ if [ -d "$DEST" ]; then
     rm -rf "$DEST"
 fi
 cp -R "$APP" /Applications/
+
+# Con la firma ad-hoc ogni build ha un'identità nuova: la voce in Accessibilità resta accesa ma non vale più.
+# La si azzera così all'avvio macOS richiede il permesso da capo. Con Developer ID il permesso resta valido.
+if [ "${ADHOC:-0}" = "1" ]; then
+    echo "▶ Azzero il permesso Accessibilità (firma ad-hoc)..."
+    tccutil reset Accessibility "$BUNDLE_ID" || true
+fi
 
 echo "▶ Avvio $APP_NAME..."
 open "$DEST"
