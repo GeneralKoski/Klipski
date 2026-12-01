@@ -41,7 +41,8 @@ final class Updater {
     }
 
     func check() async throws -> Update? {
-        var request = URLRequest(url: Self.latestRelease)
+        // GitHub permette di tenere in cache la risposta per 60 secondi: qui serve sempre quella aggiornata.
+        var request = URLRequest(url: Self.latestRelease, cachePolicy: .reloadIgnoringLocalCacheData)
         request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
         let (data, _) = try await URLSession.shared.data(for: request)
         let release = try JSONDecoder().decode(Release.self, from: data)
