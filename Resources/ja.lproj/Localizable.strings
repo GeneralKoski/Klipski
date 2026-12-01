@@ -68,3 +68,5 @@
 "Aggiornamento non riuscito" = "アップデートに失敗しました";
 "Non ho i permessi per sostituire l'app." = "アプリを置き換える権限がありません。";
 "Il file scaricato non è valido." = "ダウンロードしたファイルが無効です。";
+"Scorciatoia" = "ショートカット";
+"Apre direttamente la cartella. Clicca e premi la combinazione, ⌫ la toglie, Esc annulla." = "フォルダを直接開きます。クリックして組み合わせを押してください。⌫ で削除、Esc でキャンセル。";

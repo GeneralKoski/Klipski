@@ -2,12 +2,17 @@ import AppKit
 import Carbon
 
 private func hotKeyHandlerProc(_ next: EventHandlerCallRef?, _ event: EventRef?, _ userData: UnsafeMutableRawPointer?) -> OSStatus {
-    guard let userData else { return noErr }
+    guard let userData, let event else { return OSStatus(eventNotHandledErr) }
+    var pressed = EventHotKeyID()
+    let status = GetEventParameter(event, EventParamName(kEventParamDirectObject), EventParamType(typeEventHotKeyID),
+                                   nil, MemoryLayout<EventHotKeyID>.size, nil, &pressed)
     let manager = Unmanaged<HotKeyManager>.fromOpaque(userData).takeUnretainedValue()
-    MainActor.assumeIsolated {
+    // Con più scorciatoie ogni gestore riceve tutte le pressioni: risponde solo alla sua, le altre passano oltre.
+    return MainActor.assumeIsolated {
+        guard status == noErr, pressed.id == manager.id else { return OSStatus(eventNotHandledErr) }
         manager.fire()
+        return noErr
     }
-    return noErr
 }
 
 @MainActor
@@ -15,14 +20,17 @@ final class HotKeyManager {
     private var hotKeyRef: EventHotKeyRef?
     private var eventHandler: EventHandlerRef?
     private let handler: () -> Void
+    let id: UInt32
 
     /// keyCode/modifiers di default: Cmd+Shift+V (V = 9).
     private var keyCode: UInt32
     private var modifiers: UInt32
 
-    init(keyCode: UInt32 = 9,
+    init(id: UInt32 = 1,
+         keyCode: UInt32 = 9,
          modifiers: UInt32 = UInt32(cmdKey | shiftKey),
          handler: @escaping () -> Void) {
+        self.id = id
         self.keyCode = keyCode
         self.modifiers = modifiers
         self.handler = handler
@@ -47,7 +55,7 @@ final class HotKeyManager {
     }
 
     private func registerHotKey() {
-        let hotKeyID = EventHotKeyID(signature: OSType(0x4B4C4950 /* "KLIP" */), id: 1)
+        let hotKeyID = EventHotKeyID(signature: OSType(0x4B4C4950 /* "KLIP" */), id: id)
         RegisterEventHotKey(keyCode, modifiers, hotKeyID, GetApplicationEventTarget(), 0, &hotKeyRef)
     }
 

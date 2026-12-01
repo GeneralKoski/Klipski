@@ -59,11 +59,19 @@ macOS e lo zip Windows (`Klipski_X.Y.Z_windows_x64.zip`, job `windows` dopo quel
   riaccende (dopo un timeout) solo a menu aperto: acceso a menu chiuso si mangerebbe la
   scorciatoia. Aperto dalla scorciatoia, il menu evidenzia la prima voce (Testi). Con il menu
   aperto ⌘V apre Personalizza.
+- Scorciatoie per cartella (1.1.6): `SnippetFolder.hotKeyCode/hotKeyModifiers` (facoltativi in
+  snippets.json), impostate dal pulsante "Scorciatoia" sotto le cartelle in Personalizza (⌫ la
+  toglie). Ogni cartella registra un `HotKeyManager` con id 100+indice; il gestore Carbon risponde
+  solo al proprio id, le altre pressioni passano oltre. La scorciatoia apre il menu completo,
+  evidenzia la cartella (tag 1000+indice) e la apre con una freccia destra simulata
+  (`Paster.pressKey`). A menu aperto la scorciatoia di una cartella salta lì, quella principale
+  chiude. Nel menu la scorciatoia della cartella sta nel titolo (le voci con sottomenu non
+  mostrano il keyEquivalent), allineata a destra dopo la voce più larga; icona SF "folder".
 
 ## Stato al 01/12/2026
 
 - 1.1.3 rilasciata il 01/12/2026 (prima release firmata e notarizzata). 1.1.4 mai
-  pubblicata: la 1.1.5 è uscita subito per provare l'aggiornamento dalla 1.1.4 locale.
+  pubblicata: la 1.1.5 è uscita subito per provare l'aggiornamento dalla 1.1.4 locale. 1.1.6 rilasciata il 01/12 con le scorciatoie per cartella.
 - Chrome ed Electron: non dichiarano il campo attivo finché la loro accessibilità è spenta.
   Con "Apri dove sto scrivendo" attivo, quando un'app passa in primo piano
   `Paster.enableAccessibility` imposta `AXManualAccessibility` (Electron; le app native lo

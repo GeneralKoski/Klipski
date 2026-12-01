@@ -178,8 +178,8 @@ final class ImageMenuHighlightDelegate: NSObject, NSMenuDelegate {
 final class MenuArrowWrapper {
     private let menu: NSMenu
     private var tap: CFMachPort?
-    var isHotKey: ((Int, CGEventFlags) -> Bool)?
-    var onHotKey: (() -> Void)?
+    /// Scorciatoie a menu aperto: restituisce true se ha gestito il tasto (che allora non va oltre).
+    var onShortcut: ((Int, CGEventFlags) -> Bool)?
     private var active = false
 
     init(menu: NSMenu) {
@@ -229,8 +229,7 @@ final class MenuArrowWrapper {
         guard active, type == .keyDown else { return false }
         let keyCode = event.getIntegerValueField(.keyboardEventKeycode)
         // La scorciatoia a menu aperto lo chiude (toggle) invece di finire in coda e riaprirlo dopo.
-        if isHotKey?(Int(keyCode), event.flags) == true {
-            onHotKey?()
+        if onShortcut?(Int(keyCode), event.flags) == true {
             return true
         }
         guard keyCode == 125 || keyCode == 126 else { return false } // giù, su

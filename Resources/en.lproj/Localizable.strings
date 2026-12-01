@@ -68,3 +68,5 @@
 "Aggiornamento non riuscito" = "Update failed";
 "Non ho i permessi per sostituire l'app." = "I don't have permission to replace the app.";
 "Il file scaricato non è valido." = "The downloaded file is not valid.";
+"Scorciatoia" = "Shortcut";
+"Apre direttamente la cartella. Clicca e premi la combinazione, ⌫ la toglie, Esc annulla." = "Opens the folder directly. Click and press the combination, ⌫ removes it, Esc cancels.";

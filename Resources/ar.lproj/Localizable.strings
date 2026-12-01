@@ -68,3 +68,5 @@
 "Aggiornamento non riuscito" = "فشل التحديث";
 "Non ho i permessi per sostituire l'app." = "لا أملك إذن استبدال التطبيق.";
 "Il file scaricato non è valido." = "الملف الذي تم تنزيله غير صالح.";
+"Scorciatoia" = "اختصار";
+"Apre direttamente la cartella. Clicca e premi la combinazione, ⌫ la toglie, Esc annulla." = "يفتح المجلد مباشرة. انقر واضغط على التركيبة، ⌫ يزيلها، Esc يلغي.";

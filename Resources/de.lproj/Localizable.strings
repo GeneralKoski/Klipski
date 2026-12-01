@@ -68,3 +68,5 @@
 "Aggiornamento non riuscito" = "Update fehlgeschlagen";
 "Non ho i permessi per sostituire l'app." = "Keine Berechtigung, die App zu ersetzen.";
 "Il file scaricato non è valido." = "Die heruntergeladene Datei ist ungültig.";
+"Scorciatoia" = "Kurzbefehl";
+"Apre direttamente la cartella. Clicca e premi la combinazione, ⌫ la toglie, Esc annulla." = "Öffnet den Ordner direkt. Klicken und Kombination drücken, ⌫ entfernt sie, Esc bricht ab.";

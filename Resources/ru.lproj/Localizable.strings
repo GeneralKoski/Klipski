@@ -68,3 +68,5 @@
 "Aggiornamento non riuscito" = "Не удалось обновить";
 "Non ho i permessi per sostituire l'app." = "Нет прав на замену приложения.";
 "Il file scaricato non è valido." = "Загруженный файл недействителен.";
+"Scorciatoia" = "Сочетание";
+"Apre direttamente la cartella. Clicca e premi la combinazione, ⌫ la toglie, Esc annulla." = "Открывает папку напрямую. Нажмите и введите сочетание, ⌫ удаляет его, Esc отменяет.";

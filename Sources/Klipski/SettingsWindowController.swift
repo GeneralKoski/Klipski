@@ -30,6 +30,7 @@ final class SettingsWindowController: NSWindowController, NSTableViewDataSource,
     private var textLimitPopup: NSPopUpButton!
     private var imageLimitPopup: NSPopUpButton!
     private var hotKeyRecorder: HotKeyRecorderButton!
+    private var folderHotKeyRecorder: HotKeyRecorderButton!
 
     private var editingFolder: Int?
     private var editingSnippet: Int?
@@ -141,6 +142,20 @@ final class SettingsWindowController: NSWindowController, NSTableViewDataSource,
         content.addSubview(makeButton(L("Rinomina"), frame: NSRect(x: 104, y: 66, width: 96, height: 26), action: #selector(renameFolder)))
         content.addSubview(makeButton("▲", frame: NSRect(x: 20, y: 34, width: 40, height: 26), action: #selector(moveFolderUp)))
         content.addSubview(makeButton("▼", frame: NSRect(x: 62, y: 34, width: 40, height: 26), action: #selector(moveFolderDown)))
+        folderHotKeyRecorder = HotKeyRecorderButton(frame: NSRect(x: 104, y: 34, width: 96, height: 26))
+        folderHotKeyRecorder.bezelStyle = .rounded
+        folderHotKeyRecorder.emptyTitle = L("Scorciatoia")
+        folderHotKeyRecorder.toolTip = L("Apre direttamente la cartella. Clicca e premi la combinazione, ⌫ la toglie, Esc annulla.")
+        folderHotKeyRecorder.onCapture = { [weak self] code, mods in
+            guard let self, let index = self.selectedFolder else { return }
+            self.snippets.setFolderHotKey(at: index, keyCode: code, modifiers: mods)
+        }
+        folderHotKeyRecorder.onClear = { [weak self] in
+            guard let self, let index = self.selectedFolder else { return }
+            self.snippets.setFolderHotKey(at: index, keyCode: nil, modifiers: nil)
+        }
+        content.addSubview(folderHotKeyRecorder)
+        refreshFolderHotKeyRecorder()
 
         // Tabella snippet.
         snippetsTable = makeTable { [weak self] in self?.removeSnippet() }
@@ -224,10 +239,26 @@ final class SettingsWindowController: NSWindowController, NSTableViewDataSource,
         foldersTable.reloadData()
         snippetsTable.reloadData()
         clearEditor()
+        refreshFolderHotKeyRecorder()
     }
 
     func setRecorder(keyCode: UInt32, modifiers: UInt32) {
         hotKeyRecorder.setHotKey(keyCode: keyCode, modifiers: modifiers)
+    }
+
+    private func refreshFolderHotKeyRecorder() {
+        guard let index = selectedFolder else {
+            folderHotKeyRecorder.clearHotKey()
+            folderHotKeyRecorder.isEnabled = false
+            return
+        }
+        folderHotKeyRecorder.isEnabled = true
+        let folder = snippets.folders[index]
+        if let code = folder.hotKeyCode, let mods = folder.hotKeyModifiers {
+            folderHotKeyRecorder.setHotKey(keyCode: code, modifiers: mods)
+        } else {
+            folderHotKeyRecorder.clearHotKey()
+        }
     }
 
     private var selectedFolder: Int? {
@@ -502,6 +533,7 @@ final class SettingsWindowController: NSWindowController, NSTableViewDataSource,
         if table === foldersTable {
             snippetsTable.reloadData()
             clearEditor()
+            refreshFolderHotKeyRecorder()
         } else if table === snippetsTable {
             if let folder = selectedFolder, snippetsTable.selectedRow >= 0 {
                 populateEditor(folderIndex: folder, snippetIndex: snippetsTable.selectedRow)

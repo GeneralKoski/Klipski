@@ -68,3 +68,5 @@
 "Aggiornamento non riuscito" = "更新失败";
 "Non ho i permessi per sostituire l'app." = "没有替换应用的权限。";
 "Il file scaricato non è valido." = "下载的文件无效。";
+"Scorciatoia" = "快捷键";
+"Apre direttamente la cartella. Clicca e premi la combinazione, ⌫ la toglie, Esc annulla." = "直接打开文件夹。点击后按下组合键，⌫ 删除，Esc 取消。";

@@ -17,7 +17,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let updater = Updater()
     private var menuIsOpen = false
     private var menuClosedAt = Date.distantPast
-    private var highlightFirstOnOpen = false
+    private var folderHotKeys: [HotKeyManager] = []
+    private static let folderTagBase = 1000
+
+    /// Cosa evidenziare quando il menu si apre da una scorciatoia.
+    private enum OpenTarget {
+        case first
+        case folder(Int)
+    }
+    private var openTarget: OpenTarget?
 
     private let defaults = UserDefaults.standard
     private let autoPasteKey = "autoPaste"
@@ -78,12 +86,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             self?.showMenu()
         }
         hotKey.register()
-        arrowWrapper.isHotKey = { [weak self] keyCode, flags in
+        // A menu aperto la scorciatoia principale lo chiude, quella di una cartella salta a quella cartella.
+        arrowWrapper.onShortcut = { [weak self] keyCode, flags in
             guard let self else { return false }
-            return keyCode == self.defaults.integer(forKey: self.hotKeyCodeKey)
-                && Self.carbonModifiers(flags) == self.defaults.integer(forKey: self.hotKeyModifiersKey)
+            let mods = Self.carbonModifiers(flags)
+            if keyCode == self.defaults.integer(forKey: self.hotKeyCodeKey),
+               mods == self.defaults.integer(forKey: self.hotKeyModifiersKey) {
+                self.menu.cancelTracking()
+                return true
+            }
+            guard let index = self.snippets.folders.firstIndex(where: { folder in
+                guard let code = folder.hotKeyCode, let folderMods = folder.hotKeyModifiers else { return false }
+                return keyCode == Int(code) && mods == Int(folderMods)
+            }) else { return false }
+            self.openFolder(at: index)
+            return true
         }
-        arrowWrapper.onHotKey = { [weak self] in self?.menu.cancelTracking() }
+
+        snippets.onChange = { [weak self] in self?.registerFolderHotKeys() }
+        registerFolderHotKeys()
         updater.start()
 
         NSWorkspace.shared.notificationCenter.addObserver(
@@ -162,14 +183,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     // MARK: - Menu
 
-    private func showMenu() {
+    private func showMenu(_ target: OpenTarget = .first) {
         if menuIsOpen {
             menu.cancelTracking()
             return
         }
         // Le pressioni arrivate mentre il menu era aperto non devono riaprirlo appena si chiude.
         guard Date().timeIntervalSince(menuClosedAt) > 0.3 else { return }
-        highlightFirstOnOpen = true
+        openTarget = target
         guard openAtCaret else {
             statusItem.button?.performClick(nil)
             return
@@ -177,24 +198,58 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.popUp(positioning: nil, at: Paster.caretLocation() ?? NSEvent.mouseLocation, in: nil)
     }
 
+    /// Una scorciatoia per ogni cartella che ne ha una: apre solo quella cartella.
+    private func registerFolderHotKeys() {
+        folderHotKeys.forEach { $0.unregister() }
+        folderHotKeys = snippets.folders.enumerated().compactMap { index, folder in
+            guard let code = folder.hotKeyCode, let mods = folder.hotKeyModifiers else { return nil }
+            let manager = HotKeyManager(id: UInt32(100 + index), keyCode: code, modifiers: mods) { [weak self] in
+                self?.showFolderMenu(index)
+            }
+            manager.register()
+            return manager
+        }
+    }
+
+    /// Apre il menu completo con la cartella già aperta e il primo snippet evidenziato.
+    private func showFolderMenu(_ index: Int) {
+        guard snippets.folders.indices.contains(index) else { return }
+        showMenu(.folder(index))
+    }
+
     func menuWillOpen(_ menu: NSMenu) {
         menuIsOpen = true
         arrowWrapper.start()
-        guard highlightFirstOnOpen else { return }
-        highlightFirstOnOpen = false
+        guard let target = openTarget else { return }
+        openTarget = nil
         // Dalla scorciatoia la prima voce (Testi) parte evidenziata: freccia destra entra subito nello storico.
+        // Dalla scorciatoia di una cartella si evidenzia la cartella e la freccia destra simulata la apre.
         RunLoop.main.perform(inModes: [.eventTracking]) { [weak self] in
             MainActor.assumeIsolated {
-                guard let self, let first = self.menu.items.first else { return }
-                MenuHighlighter.highlight(first, in: self.menu)
+                guard let self else { return }
+                switch target {
+                case .first:
+                    if let first = self.menu.items.first {
+                        MenuHighlighter.highlight(first, in: self.menu)
+                    }
+                case .folder(let index):
+                    self.openFolder(at: index)
+                }
             }
         }
+    }
+
+    /// Evidenzia la cartella nel menu aperto e la apre con una freccia destra simulata.
+    private func openFolder(at index: Int) {
+        guard let item = menu.item(withTag: Self.folderTagBase + index) else { return }
+        MenuHighlighter.highlight(item, in: menu)
+        Paster.pressKey(124)
     }
 
     func menuDidClose(_ menu: NSMenu) {
         menuIsOpen = false
         menuClosedAt = Date()
-        highlightFirstOnOpen = false
+        openTarget = nil
         arrowWrapper.stop()
     }
 
@@ -260,6 +315,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let quitItem = NSMenuItem(title: L("Esci"), action: #selector(quit), keyEquivalent: "q")
         quitItem.target = self
         menu.addItem(quitItem)
+
+        showFolderShortcuts(in: menu)
+    }
+
+    /// Le voci con sottomenu non mostrano il keyEquivalent (al suo posto c'è la freccia): la scorciatoia della
+    /// cartella va nel titolo, in grigio, allineata a destra dopo la voce più larga, accanto alla colonna di ⌘V e ⌘Q.
+    private func showFolderShortcuts(in menu: NSMenu) {
+        let font = NSFont.menuFont(ofSize: 0)
+        let widest = menu.items.map { ($0.title as NSString).size(withAttributes: [.font: font]).width }.max() ?? 0
+        let style = NSMutableParagraphStyle()
+        style.tabStops = [NSTextTab(textAlignment: .right, location: widest + 40)]
+        for (index, folder) in snippets.folders.enumerated() {
+            guard let code = folder.hotKeyCode, let mods = folder.hotKeyModifiers,
+                  let item = menu.item(withTag: Self.folderTagBase + index) else { continue }
+            let title = NSMutableAttributedString(string: folder.name + "\t",
+                                                  attributes: [.font: font, .paragraphStyle: style])
+            title.append(NSAttributedString(string: HotKeyFormatter.string(keyCode: code, modifiers: mods),
+                                            attributes: [.font: font, .paragraphStyle: style,
+                                                         .foregroundColor: NSColor.secondaryLabelColor]))
+            item.attributedTitle = title
+        }
     }
 
     private func makeTextMenu() -> NSMenuItem {
@@ -375,6 +451,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func makeFolderMenu(_ folder: SnippetFolder, folderIndex: Int) -> NSMenuItem {
         let parent = NSMenuItem(title: folder.name, action: nil, keyEquivalent: "")
+        parent.tag = Self.folderTagBase + folderIndex
+        parent.image = NSImage(systemSymbolName: "folder", accessibilityDescription: nil)?
+            .withSymbolConfiguration(.init(pointSize: 13, weight: .regular))
         let submenu = NSMenu()
 
         if folder.snippets.isEmpty {

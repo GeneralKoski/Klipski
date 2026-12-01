@@ -68,3 +68,5 @@
 "Aggiornamento non riuscito" = "No se pudo actualizar";
 "Non ho i permessi per sostituire l'app." = "No tengo permiso para reemplazar la app.";
 "Il file scaricato non è valido." = "El archivo descargado no es válido.";
+"Scorciatoia" = "Atajo";
+"Apre direttamente la cartella. Clicca e premi la combinazione, ⌫ la toglie, Esc annulla." = "Abre la carpeta directamente. Haz clic y pulsa la combinación, ⌫ la quita, Esc cancela.";

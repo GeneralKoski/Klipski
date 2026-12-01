@@ -41,6 +41,10 @@ enum HotKeyFormatter {
 final class HotKeyRecorderButton: NSButton {
     /// (keyCode, carbonModifiers). Chiamato quando l'utente registra una nuova combinazione.
     var onCapture: ((UInt32, UInt32) -> Void)?
+    /// Se impostato, ⌫ durante la registrazione toglie la scorciatoia.
+    var onClear: (() -> Void)?
+    var emptyTitle = ""
+    private var hasHotKey = true
 
     private var keyCode: UInt32 = 9
     private var modifiers: UInt32 = UInt32(cmdKey | shiftKey)
@@ -54,11 +58,21 @@ final class HotKeyRecorderButton: NSButton {
     func setHotKey(keyCode: UInt32, modifiers: UInt32) {
         self.keyCode = keyCode
         self.modifiers = modifiers
+        hasHotKey = true
+        refreshTitle()
+    }
+
+    func clearHotKey() {
+        hasHotKey = false
         refreshTitle()
     }
 
     private func refreshTitle() {
-        title = recording ? L("Premi i tasti…") : HotKeyFormatter.string(keyCode: keyCode, modifiers: modifiers)
+        if recording {
+            title = L("Premi i tasti…")
+        } else {
+            title = hasHotKey ? HotKeyFormatter.string(keyCode: keyCode, modifiers: modifiers) : emptyTitle
+        }
     }
 
     override func mouseDown(with event: NSEvent) {
@@ -88,6 +102,12 @@ final class HotKeyRecorderButton: NSButton {
             return
         }
         let carbon = HotKeyFormatter.carbonModifiers(from: event.modifierFlags)
+        if event.keyCode == 51, carbon == 0, let onClear {
+            recording = false
+            clearHotKey()
+            onClear()
+            return
+        }
         guard carbon != 0 else {
             NSSound.beep() // serve almeno un modificatore
             return

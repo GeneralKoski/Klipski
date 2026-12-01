@@ -80,6 +80,17 @@ enum Paster {
         return CGRect(origin: origin, size: extent)
     }
 
+    /// Simula un tasto senza modificatori (anche se l'utente tiene ancora premuti quelli della scorciatoia).
+    static func pressKey(_ keyCode: CGKeyCode) {
+        guard isTrusted else { return }
+        let source = CGEventSource(stateID: .privateState)
+        for keyDown in [true, false] {
+            let event = CGEvent(keyboardEventSource: source, virtualKey: keyCode, keyDown: keyDown)
+            event?.flags = []
+            event?.post(tap: .cghidEventTap)
+        }
+    }
+
     /// Simula Cmd+V. Non fa nulla se manca il permesso Accessibilità.
     static func paste() {
         guard isTrusted else { return }

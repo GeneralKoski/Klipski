@@ -8,12 +8,15 @@ struct Snippet: Codable {
 struct SnippetFolder: Codable {
     var name: String
     var snippets: [Snippet]
+    var hotKeyCode: UInt32?
+    var hotKeyModifiers: UInt32?
 }
 
 @MainActor
 final class SnippetStore {
     private(set) var folders: [SnippetFolder] = []
     let fileURL: URL
+    var onChange: (() -> Void)?
 
     init() {
         let base = AppPaths.supportDirectory
@@ -42,6 +45,13 @@ final class SnippetStore {
     func deleteFolder(at index: Int) {
         guard folders.indices.contains(index) else { return }
         folders.remove(at: index)
+        save()
+    }
+
+    func setFolderHotKey(at index: Int, keyCode: UInt32?, modifiers: UInt32?) {
+        guard folders.indices.contains(index) else { return }
+        folders[index].hotKeyCode = keyCode
+        folders[index].hotKeyModifiers = modifiers
         save()
     }
 
@@ -136,5 +146,6 @@ final class SnippetStore {
         } catch {
             NSLog("Klipski: impossibile salvare snippets.json: \(error)")
         }
+        onChange?()
     }
 }

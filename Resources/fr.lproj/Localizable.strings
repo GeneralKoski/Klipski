@@ -68,3 +68,5 @@
 "Aggiornamento non riuscito" = "Échec de la mise à jour";
 "Non ho i permessi per sostituire l'app." = "Je n'ai pas l'autorisation de remplacer l'app.";
 "Il file scaricato non è valido." = "Le fichier téléchargé n'est pas valide.";
+"Scorciatoia" = "Raccourci";
+"Apre direttamente la cartella. Clicca e premi la combinazione, ⌫ la toglie, Esc annulla." = "Ouvre directement le dossier. Cliquez et appuyez sur la combinaison, ⌫ la supprime, Échap annule.";
