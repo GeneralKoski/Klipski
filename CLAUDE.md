@@ -85,8 +85,8 @@ macOS e lo zip Windows (`Klipski_X.Y.Z_windows_x64.zip`, job `windows` dopo quel
 ## Note client Windows
 
 - Parità con il Mac 1.1.9 raggiunta nella 1.2.0 (`Version` nel csproj): menu con pagine, cartelle e
-  scorciatoie, Impostazioni a quattro sezioni, aggiornamento automatico. Non ancora rilasciata: la
-  release si fa con il bump di `website/package.json` a 1.2.0, dopo la prova dell'utente.
+  scorciatoie, Impostazioni a quattro sezioni, aggiornamento automatico, importazione da Clipy.
+  Rilasciata il 03/12/2026 dopo la prova dell'utente (la stessa release ripubblica il DMG Mac senza cambi).
 - Aggiornamento (`windows/Updater.cs`): ultima release GitHub, asset `_windows_x64.zip`, controllo
   all'avvio e ogni 6 ore. Copia il nuovo exe come `Klipski.exe.new`, rinomina l'exe in uso in
   `Klipski.exe.old`, mette il `.new` al suo posto e lo riavvia con `--updated` (aspetta il mutex
@@ -102,7 +102,7 @@ macOS e lo zip Windows (`Klipski_X.Y.Z_windows_x64.zip`, job `windows` dopo quel
 
 - 1.1.3 rilasciata il 01/12/2026 (prima release firmata e notarizzata). 1.1.4 mai
   pubblicata: la 1.1.5 è uscita subito per provare l'aggiornamento dalla 1.1.4 locale. 1.1.6 rilasciata il 01/12 con le scorciatoie per cartella, 1.1.7 con il ricontrollo al clic su aggiorna, 1.1.8 senza cache nel controllo, 1.1.9 il 03/12 con paginazione, nuove Impostazioni, menu
-  ripulito e aggiornamento automatico.
+  ripulito e aggiornamento automatico. 1.2.0 il 03/12: client Windows alla pari con il Mac.
 - Chrome ed Electron: non dichiarano il campo attivo finché la loro accessibilità è spenta.
   Con "Apri dove sto scrivendo" attivo, quando un'app passa in primo piano
   `Paster.enableAccessibility` imposta `AXManualAccessibility` (Electron; le app native lo
@@ -111,7 +111,8 @@ macOS e lo zip Windows (`Klipski_X.Y.Z_windows_x64.zip`, job `windows` dopo quel
 - Se il rettangolo del cursore è vuoto (Slack a campo vuoto) il menu va sotto il campo,
   purché sia alto al massimo 120 punti; il Terminale (area grande) resta al mouse, voluto.
 - VS Code non dichiara il campo nemmeno con `AXManualAccessibility`: lì il menu va al mouse.
-- Windows: l'utente lo usa ogni giorno su Windows. La 1.2.0 (parità con il Mac 1.1.9) è compilata in locale per la prova del 03/12, non ancora rilasciata.
+- Windows: l'utente lo usa ogni giorno su Windows. 1.2.0 rilasciata il 03/12/2026 con la parità con il
+  Mac 1.1.9: da qui in poi il client Windows si aggiorna da solo.
 - Firma: dal 01/12/2026 Developer ID Dieffetech + notarizzazione (vedi sezione Release),
   provata in locale con esito "Notarized Developer ID". La prima release firmata dalla CI
   sarà la 1.1.3.
