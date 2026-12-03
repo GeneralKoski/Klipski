@@ -1,68 +1,83 @@
 import AppKit
 import UniformTypeIdentifiers
 
+/// Quello che la finestra Impostazioni chiede all'app (lo implementa AppDelegate).
 @MainActor
-final class SettingsWindowController: NSWindowController, NSTableViewDataSource, NSTableViewDelegate, NSWindowDelegate {
+protocol SettingsHost: AnyObject {
+    var hotKeyCode: UInt32 { get }
+    var hotKeyModifiers: UInt32 { get }
+    func setHotKey(keyCode: UInt32, modifiers: UInt32)
+    var languageCode: String? { get }
+    func setLanguage(_ code: String?)
+    var autoPasteEnabled: Bool { get set }
+    var openAtCaretEnabled: Bool { get set }
+    var launchAtLogin: Bool { get set }
+    var textPageSize: Int { get set }
+    func saveLimits(text: Int, image: Int)
+    func clearHistory()
+    func exportData()
+    func importData()
+    func checkForUpdates()
+    var autoUpdateEnabled: Bool { get set }
+}
+
+@MainActor
+final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTableViewDataSource,
+                                      NSTableViewDelegate, NSTextFieldDelegate, NSMenuDelegate {
     private let snippets: SnippetStore
     private let history: HistoryStore
-    private let saveLimits: (Int, Int) -> Void
-    private let hotKeyCode: UInt32
-    private let hotKeyModifiers: UInt32
-    private let onHotKeyChange: (UInt32, UInt32) -> Void
-    private let onExport: () -> Void
-    private let onImport: () -> Void
-    private let currentLanguage: String?
-    private let onLanguageChange: (String?) -> Void
+    private weak var host: SettingsHost?
 
     private let textPresets = [10, 25, 50, 100, 200]
     private let imagePresets = [5, 10, 20, 50]
+    private let pagePresets = [10, 20, 30, 50]
     private let languages: [(code: String, name: String)] = [
         ("it", "Italiano"), ("en", "English"), ("es", "Español"), ("fr", "Français"),
         ("de", "Deutsch"), ("pt", "Português"), ("ru", "Русский"), ("ja", "日本語"),
         ("zh-Hans", "简体中文"), ("ar", "العربية")
     ]
-    private var languagePopup: NSPopUpButton!
+    private let sections: [(title: String, symbol: String)] = [
+        (L("Generale"), "gearshape"), (L("Cronologia"), "clock"),
+        (L("Snippet"), "folder"), (L("Backup"), "externaldrive")
+    ]
 
-    private var foldersTable: NSTableView!
-    private var snippetsTable: NSTableView!
-    private var titleField: NSTextField!
-    private var contentTextView: NSTextView!
-    private var textLimitPopup: NSPopUpButton!
-    private var imageLimitPopup: NSPopUpButton!
-    private var hotKeyRecorder: HotKeyRecorderButton!
-    private var folderHotKeyRecorder: HotKeyRecorderButton!
+    private let sidebarTable = NSTableView()
+    private let pageContainer = NSView()
+    private var pages: [NSView] = []
+
+    private let hotKeyRecorder = HotKeyRecorderButton()
+    private let languagePopup = NSPopUpButton()
+    private let loginSwitch = NSSwitch()
+    private let autoPasteSwitch = NSSwitch()
+    private let caretSwitch = NSSwitch()
+    private let autoUpdateSwitch = NSSwitch()
+    private let permissionLabel = SettingsWindowController.subtitle("")
+    private let textLimitPopup = NSPopUpButton()
+    private let imageLimitPopup = NSPopUpButton()
+    private let pageSizeControl = NSSegmentedControl()
+
+    private let foldersTable = DeletableTableView()
+    private let snippetsTable = DeletableTableView()
+    private let snippetsHeader = SettingsWindowController.subtitle("")
+    private let titleField = NSTextField()
+    private let contentTextView = NSTextView()
+    private let folderActionsButton = NSButton()
 
     private var editingFolder: Int?
     private var editingSnippet: Int?
 
     private static let rowDragType = NSPasteboard.PasteboardType("com.klipski.settings.row")
 
-    init(snippets: SnippetStore, history: HistoryStore,
-         hotKeyCode: UInt32, hotKeyModifiers: UInt32,
-         saveLimits: @escaping (Int, Int) -> Void,
-         onHotKeyChange: @escaping (UInt32, UInt32) -> Void,
-         onExport: @escaping () -> Void,
-         onImport: @escaping () -> Void,
-         currentLanguage: String?,
-         onLanguageChange: @escaping (String?) -> Void) {
+    init(snippets: SnippetStore, history: HistoryStore, host: SettingsHost) {
         self.snippets = snippets
         self.history = history
-        self.saveLimits = saveLimits
-        self.hotKeyCode = hotKeyCode
-        self.hotKeyModifiers = hotKeyModifiers
-        self.onHotKeyChange = onHotKeyChange
-        self.onExport = onExport
-        self.onImport = onImport
-        self.currentLanguage = currentLanguage
-        self.onLanguageChange = onLanguageChange
-
-        let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 720, height: 580),
-            styleMask: [.titled, .closable],
-            backing: .buffered,
-            defer: false
-        )
+        self.host = host
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 880, height: 600),
+                              styleMask: [.titled, .closable, .miniaturizable, .fullSizeContentView],
+                              backing: .buffered, defer: false)
         window.title = L("Klipski - Preferenze")
+        window.titleVisibility = .hidden
+        window.titlebarAppearsTransparent = true
         window.center()
         super.init(window: window)
         window.delegate = self
@@ -71,199 +86,429 @@ final class SettingsWindowController: NSWindowController, NSTableViewDataSource,
 
     required init?(coder: NSCoder) { fatalError() }
 
-    // MARK: - UI
+    // MARK: - Struttura
 
     private func buildUI() {
         guard let content = window?.contentView else { return }
 
-        // Riga backup dati.
-        content.addSubview(makeLabel(L("Backup:"), frame: NSRect(x: 20, y: 544, width: 70, height: 18)))
-        content.addSubview(makeButton(L("Esporta dati…"), frame: NSRect(x: 92, y: 538, width: 140, height: 26), action: #selector(exportData)))
-        content.addSubview(makeButton(L("Importa dati…"), frame: NSRect(x: 238, y: 538, width: 140, height: 26), action: #selector(importData)))
+        let sidebar = NSVisualEffectView()
+        sidebar.material = .sidebar
+        sidebar.blendingMode = .behindWindow
+        sidebar.translatesAutoresizingMaskIntoConstraints = false
+        content.addSubview(sidebar)
 
-        // Selettore lingua (richiede riavvio dell'app).
-        content.addSubview(makeLabel(L("Lingua:"), frame: NSRect(x: 430, y: 544, width: 62, height: 18)))
-        languagePopup = NSPopUpButton(frame: NSRect(x: 494, y: 538, width: 206, height: 26))
-        languagePopup.addItem(withTitle: L("Automatica (sistema)"))
-        languages.forEach { languagePopup.addItem(withTitle: $0.name) }
-        if let current = currentLanguage, let idx = languages.firstIndex(where: { $0.code == current }) {
-            languagePopup.selectItem(at: idx + 1)
-        } else {
-            languagePopup.selectItem(at: 0)
+        let sidebarScroll = NSScrollView()
+        sidebarScroll.drawsBackground = false
+        sidebarScroll.documentView = sidebarTable
+        sidebarScroll.translatesAutoresizingMaskIntoConstraints = false
+        sidebarTable.style = .sourceList
+        sidebarTable.headerView = nil
+        sidebarTable.rowHeight = 30
+        sidebarTable.backgroundColor = .clear
+        sidebarTable.addTableColumn(NSTableColumn(identifier: .init("section")))
+        sidebarTable.dataSource = self
+        sidebarTable.delegate = self
+        sidebar.addSubview(sidebarScroll)
+
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
+        let versionLabel = Self.subtitle(L("Klipski %@", version))
+        versionLabel.translatesAutoresizingMaskIntoConstraints = false
+        sidebar.addSubview(versionLabel)
+
+        pageContainer.translatesAutoresizingMaskIntoConstraints = false
+        content.addSubview(pageContainer)
+
+        NSLayoutConstraint.activate([
+            sidebar.leadingAnchor.constraint(equalTo: content.leadingAnchor),
+            sidebar.topAnchor.constraint(equalTo: content.topAnchor),
+            sidebar.bottomAnchor.constraint(equalTo: content.bottomAnchor),
+            sidebar.widthAnchor.constraint(equalToConstant: 200),
+            sidebarScroll.leadingAnchor.constraint(equalTo: sidebar.leadingAnchor, constant: 8),
+            sidebarScroll.trailingAnchor.constraint(equalTo: sidebar.trailingAnchor, constant: -8),
+            sidebarScroll.topAnchor.constraint(equalTo: sidebar.topAnchor, constant: 44),
+            sidebarScroll.bottomAnchor.constraint(equalTo: versionLabel.topAnchor, constant: -8),
+            versionLabel.leadingAnchor.constraint(equalTo: sidebar.leadingAnchor, constant: 20),
+            versionLabel.bottomAnchor.constraint(equalTo: sidebar.bottomAnchor, constant: -14),
+            pageContainer.leadingAnchor.constraint(equalTo: sidebar.trailingAnchor),
+            pageContainer.trailingAnchor.constraint(equalTo: content.trailingAnchor),
+            pageContainer.topAnchor.constraint(equalTo: content.topAnchor),
+            pageContainer.bottomAnchor.constraint(equalTo: content.bottomAnchor)
+        ])
+
+        pages = [generalPage(), historyPage(), snippetsPage(), backupPage()]
+        for page in pages {
+            page.translatesAutoresizingMaskIntoConstraints = false
+            pageContainer.addSubview(page)
+            NSLayoutConstraint.activate([
+                page.leadingAnchor.constraint(equalTo: pageContainer.leadingAnchor, constant: 26),
+                page.trailingAnchor.constraint(equalTo: pageContainer.trailingAnchor, constant: -26),
+                page.topAnchor.constraint(equalTo: pageContainer.topAnchor, constant: 22),
+                page.bottomAnchor.constraint(lessThanOrEqualTo: pageContainer.bottomAnchor, constant: -20)
+            ])
         }
-        languagePopup.target = self
-        languagePopup.action = #selector(languageChanged)
-        content.addSubview(languagePopup)
-
-        // Riga scorciatoia globale.
-        content.addSubview(makeLabel(L("Scorciatoia apertura:"), frame: NSRect(x: 20, y: 502, width: 170, height: 18)))
-        hotKeyRecorder = HotKeyRecorderButton(frame: NSRect(x: 190, y: 496, width: 160, height: 26))
-        hotKeyRecorder.bezelStyle = .rounded
-        hotKeyRecorder.setHotKey(keyCode: hotKeyCode, modifiers: hotKeyModifiers)
-        hotKeyRecorder.onCapture = { [weak self] code, mods in
-            self?.onHotKeyChange(code, mods)
+        // Rinomina, aggiunta, scorciatoie: le tabelle si ricaricano solo ora che esistono entrambe.
+        for table in [foldersTable, snippetsTable] {
+            table.dataSource = self
+            table.delegate = self
         }
-        content.addSubview(hotKeyRecorder)
-        content.addSubview(makeLabel(L("(clicca e premi la combinazione, Esc annulla)"),
-                                     frame: NSRect(x: 358, y: 502, width: 340, height: 18)))
-
-        // Riga limiti cronologia.
-        let limitsLabel = makeLabel(L("Cronologia - elementi mostrati:"), frame: NSRect(x: 20, y: 458, width: 230, height: 18))
-        content.addSubview(limitsLabel)
-
-        content.addSubview(makeLabel(L("Testi:"), frame: NSRect(x: 250, y: 458, width: 45, height: 18)))
-        textLimitPopup = NSPopUpButton(frame: NSRect(x: 298, y: 452, width: 72, height: 26))
-        textLimitPopup.addItems(withTitles: textPresets.map(String.init))
-        textLimitPopup.selectItem(withTitle: String(history.textLimit))
-        textLimitPopup.target = self
-        textLimitPopup.action = #selector(limitsChanged)
-        content.addSubview(textLimitPopup)
-
-        content.addSubview(makeLabel(L("Immagini:"), frame: NSRect(x: 388, y: 458, width: 65, height: 18)))
-        imageLimitPopup = NSPopUpButton(frame: NSRect(x: 456, y: 452, width: 72, height: 26))
-        imageLimitPopup.addItems(withTitles: imagePresets.map(String.init))
-        imageLimitPopup.selectItem(withTitle: String(history.imageLimit))
-        imageLimitPopup.target = self
-        imageLimitPopup.action = #selector(limitsChanged)
-        content.addSubview(imageLimitPopup)
-
-        content.addSubview(makeButton(L("Importa da Clipy…"), frame: NSRect(x: 545, y: 452, width: 155, height: 26), action: #selector(importFromClipy)))
-
-        // Intestazioni colonne snippet.
-        content.addSubview(makeLabel(L("Cartelle"), frame: NSRect(x: 20, y: 418, width: 180, height: 18)))
-        content.addSubview(makeLabel(L("Snippet"), frame: NSRect(x: 212, y: 418, width: 180, height: 18)))
-        content.addSubview(makeLabel(L("Titolo / contenuto"), frame: NSRect(x: 404, y: 418, width: 296, height: 18)))
-
-        // Tabella cartelle.
-        foldersTable = makeTable { [weak self] in self?.removeFolder() }
-        content.addSubview(scrollWrapping(foldersTable, frame: NSRect(x: 20, y: 100, width: 180, height: 310)))
-        content.addSubview(makeButton("+", frame: NSRect(x: 20, y: 66, width: 40, height: 26), action: #selector(addFolder)))
-        content.addSubview(makeButton("−", frame: NSRect(x: 62, y: 66, width: 40, height: 26), action: #selector(removeFolder)))
-        content.addSubview(makeButton(L("Rinomina"), frame: NSRect(x: 104, y: 66, width: 96, height: 26), action: #selector(renameFolder)))
-        content.addSubview(makeButton("▲", frame: NSRect(x: 20, y: 34, width: 40, height: 26), action: #selector(moveFolderUp)))
-        content.addSubview(makeButton("▼", frame: NSRect(x: 62, y: 34, width: 40, height: 26), action: #selector(moveFolderDown)))
-        folderHotKeyRecorder = HotKeyRecorderButton(frame: NSRect(x: 104, y: 34, width: 96, height: 26))
-        folderHotKeyRecorder.bezelStyle = .rounded
-        folderHotKeyRecorder.emptyTitle = L("Scorciatoia")
-        folderHotKeyRecorder.toolTip = L("Apre direttamente la cartella. Clicca e premi la combinazione, ⌫ la toglie, Esc annulla.")
-        folderHotKeyRecorder.onCapture = { [weak self] code, mods in
-            guard let self, let index = self.selectedFolder else { return }
-            self.snippets.setFolderHotKey(at: index, keyCode: code, modifiers: mods)
-        }
-        folderHotKeyRecorder.onClear = { [weak self] in
-            guard let self, let index = self.selectedFolder else { return }
-            self.snippets.setFolderHotKey(at: index, keyCode: nil, modifiers: nil)
-        }
-        content.addSubview(folderHotKeyRecorder)
-        refreshFolderHotKeyRecorder()
-
-        // Tabella snippet.
-        snippetsTable = makeTable { [weak self] in self?.removeSnippet() }
-        content.addSubview(scrollWrapping(snippetsTable, frame: NSRect(x: 212, y: 100, width: 180, height: 310)))
-        content.addSubview(makeButton("+", frame: NSRect(x: 212, y: 66, width: 40, height: 26), action: #selector(addSnippet)))
-        content.addSubview(makeButton("−", frame: NSRect(x: 254, y: 66, width: 40, height: 26), action: #selector(removeSnippet)))
-        content.addSubview(makeButton("▲", frame: NSRect(x: 212, y: 34, width: 40, height: 26), action: #selector(moveSnippetUp)))
-        content.addSubview(makeButton("▼", frame: NSRect(x: 254, y: 34, width: 40, height: 26), action: #selector(moveSnippetDown)))
-
-        // Editor snippet.
-        titleField = NSTextField(frame: NSRect(x: 404, y: 380, width: 296, height: 26))
-        content.addSubview(titleField)
-
-        let scroll = NSScrollView(frame: NSRect(x: 404, y: 100, width: 296, height: 270))
-        scroll.hasVerticalScroller = true
-        scroll.borderType = .bezelBorder
-        contentTextView = NSTextView(frame: scroll.bounds)
-        contentTextView.isRichText = false
-        contentTextView.font = .systemFont(ofSize: 13)
-        contentTextView.autoresizingMask = [.width]
-        scroll.documentView = contentTextView
-        content.addSubview(scroll)
-
-        // Collego i data source solo ora che entrambe le tabelle esistono
-        // (setDataSource innesca subito numberOfRows, che le referenzia entrambe).
-        foldersTable.dataSource = self
-        foldersTable.delegate = self
-        snippetsTable.dataSource = self
-        snippetsTable.delegate = self
-
+        sidebarTable.selectRowIndexes([0], byExtendingSelection: false)
+        showPage(0)
         updateEditorEnabled(false)
     }
 
-    private func makeLabel(_ text: String, frame: NSRect) -> NSTextField {
+    private func showPage(_ index: Int) {
+        for (i, page) in pages.enumerated() {
+            page.isHidden = i != index
+        }
+    }
+
+    // MARK: - Pagine
+
+    private func generalPage() -> NSView {
+        hotKeyRecorder.bezelStyle = .rounded
+        hotKeyRecorder.onCapture = { [weak self] code, mods in self?.host?.setHotKey(keyCode: code, modifiers: mods) }
+
+        languagePopup.addItem(withTitle: L("Automatica (sistema)"))
+        languages.forEach { languagePopup.addItem(withTitle: $0.name) }
+        languagePopup.target = self
+        languagePopup.action = #selector(languageChanged)
+
+        for (toggle, action) in [(loginSwitch, #selector(loginChanged)), (autoPasteSwitch, #selector(autoPasteChanged)),
+                                 (caretSwitch, #selector(caretChanged)), (autoUpdateSwitch, #selector(autoUpdateChanged))] {
+            toggle.target = self
+            toggle.action = action
+        }
+
+        let checkButton = NSButton(title: L("Controlla ora"), target: self, action: #selector(checkUpdates))
+        checkButton.bezelStyle = .rounded
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
+
+        return page(L("Generale"), [
+            group(nil, [
+                row(L("Scorciatoia per aprire il menu"), L("Clicca e premi la combinazione, Esc annulla"), hotKeyRecorder),
+                row(L("Lingua"), nil, languagePopup),
+                row(L("Avvia al login"), nil, loginSwitch)
+            ]),
+            group(L("Incolla"), [
+                row(L("Incolla automaticamente"), label: permissionLabel, autoPasteSwitch),
+                row(L("Apri dove sto scrivendo"), L("Il menu compare al cursore di testo invece che al mouse"), caretSwitch)
+            ]),
+            group(L("Aggiornamenti"), [
+                row(L("Klipski %@", version), L("Controllo automatico ogni 6 ore"), checkButton),
+                row(L("Aggiorna automaticamente"), L("Installa da sola le nuove versioni e riavvia Klipski"), autoUpdateSwitch)
+            ])
+        ])
+    }
+
+    private func historyPage() -> NSView {
+        for (popup, presets) in [(textLimitPopup, textPresets), (imageLimitPopup, imagePresets)] {
+            popup.addItems(withTitles: presets.map(String.init))
+            popup.target = self
+            popup.action = #selector(limitsChanged)
+        }
+        pageSizeControl.segmentCount = pagePresets.count + 1
+        pageSizeControl.setLabel(L("Non paginato"), forSegment: 0)
+        for (i, size) in pagePresets.enumerated() {
+            pageSizeControl.setLabel(String(size), forSegment: i + 1)
+        }
+        pageSizeControl.target = self
+        pageSizeControl.action = #selector(pageSizeChanged)
+
+        let clearButton = NSButton(title: L("Pulisci"), target: self, action: #selector(clearHistory))
+        clearButton.bezelStyle = .rounded
+        clearButton.contentTintColor = .systemRed
+
+        return page(L("Cronologia"), [
+            group(nil, [
+                row(L("Testi da tenere"), nil, textLimitPopup),
+                row(L("Immagini da tenere"), nil, imageLimitPopup),
+                row(L("Testi per pagina"), nil, pageSizeControl)
+            ]),
+            group(nil, [
+                row(L("Pulisci cronologia"), L("Cancella testi e immagini copiati. Gli snippet restano."), clearButton)
+            ])
+        ])
+    }
+
+    private func backupPage() -> NSView {
+        func button(_ title: String, _ action: Selector) -> NSButton {
+            let b = NSButton(title: title, target: self, action: action)
+            b.bezelStyle = .rounded
+            return b
+        }
+        return page(L("Backup"), [
+            group(nil, [
+                row(L("Esporta dati"), L("Snippet e impostazioni in un file JSON"), button(L("Esporta…"), #selector(exportData))),
+                row(L("Importa dati"), L("Ripristina da un file Klipski-backup.json"), button(L("Importa…"), #selector(importData))),
+                row(L("Importa da Clipy"), L("Cartelle e snippet esportati da Clipy"), button(L("Importa…"), #selector(importFromClipy)))
+            ])
+        ])
+    }
+
+    private func snippetsPage() -> NSView {
+        let title = Self.title(L("Snippet"))
+        let clipy = NSButton(title: L("Importa da Clipy…"), target: self, action: #selector(importFromClipy))
+        clipy.bezelStyle = .rounded
+        let header = NSStackView(views: [title, NSView(), clipy])
+        header.orientation = .horizontal
+
+        configure(foldersTable, rowHeight: 28) { [weak self] in self?.removeFolder() }
+        configure(snippetsTable, rowHeight: 28) { [weak self] in self?.removeSnippet() }
+        // Gli snippet si rinominano dal campo Titolo dell'editor, non con il doppio clic.
+        snippetsTable.doubleAction = nil
+        let foldersMenu = NSMenu()
+        foldersMenu.delegate = self
+        foldersTable.menu = foldersMenu
+
+        folderActionsButton.title = "⋯"
+        folderActionsButton.isBordered = false
+        folderActionsButton.font = .systemFont(ofSize: 15)
+        folderActionsButton.setAccessibilityLabel(L("Altre azioni"))
+        folderActionsButton.target = self
+        folderActionsButton.action = #selector(showFolderActions(_:))
+
+        let foldersBox = listBox(Self.subtitle(L("Cartelle")), foldersTable,
+                                 [barButton("+", #selector(addFolder)), barButton("−", #selector(removeFolder)), folderActionsButton])
+        let snippetsBox = listBox(snippetsHeader, snippetsTable,
+                                  [barButton("+", #selector(addSnippet)), barButton("−", #selector(removeSnippet))])
+
+        titleField.placeholderString = L("Titolo")
+        titleField.delegate = self
+        let scroll = NSScrollView()
+        scroll.hasVerticalScroller = true
+        scroll.borderType = .bezelBorder
+        contentTextView.isRichText = false
+        contentTextView.font = .systemFont(ofSize: 13)
+        contentTextView.textContainerInset = NSSize(width: 4, height: 6)
+        contentTextView.autoresizingMask = [.width]
+        scroll.documentView = contentTextView
+        let editor = NSStackView(views: [Self.subtitle(L("Titolo")), titleField, Self.subtitle(L("Contenuto")), scroll])
+        editor.orientation = .vertical
+        editor.alignment = .leading
+        editor.spacing = 6
+        editor.edgeInsets = NSEdgeInsets(top: 14, left: 14, bottom: 14, right: 14)
+        editor.setCustomSpacing(12, after: titleField)
+        for view in [titleField, scroll] {
+            view.widthAnchor.constraint(equalTo: editor.widthAnchor, constant: -28).isActive = true
+        }
+        let editorBox = Self.roundedBox(editor)
+
+        let columns = NSStackView(views: [foldersBox, snippetsBox, editorBox])
+        columns.orientation = .horizontal
+        columns.spacing = 10
+        columns.alignment = .top
+        columns.distribution = .fill
+        foldersBox.widthAnchor.constraint(equalToConstant: 180).isActive = true
+        snippetsBox.widthAnchor.constraint(equalToConstant: 200).isActive = true
+        for box in [foldersBox, snippetsBox, editorBox] {
+            box.heightAnchor.constraint(equalToConstant: 470).isActive = true
+        }
+
+        let page = NSStackView(views: [header, columns])
+        page.orientation = .vertical
+        page.alignment = .leading
+        page.spacing = 14
+        header.widthAnchor.constraint(equalTo: page.widthAnchor).isActive = true
+        columns.widthAnchor.constraint(equalTo: page.widthAnchor).isActive = true
+        return page
+    }
+
+    // MARK: - Mattoni dell'interfaccia
+
+    private static func title(_ text: String) -> NSTextField {
         let label = NSTextField(labelWithString: text)
-        label.frame = frame
+        label.font = .systemFont(ofSize: 20, weight: .bold)
         return label
     }
 
-    private func makeButton(_ title: String, frame: NSRect, action: Selector) -> NSButton {
-        let button = NSButton(title: title, target: self, action: action)
-        button.frame = frame
-        button.bezelStyle = .rounded
-        return button
+    private static func subtitle(_ text: String) -> NSTextField {
+        let label = NSTextField(labelWithString: text)
+        label.font = .systemFont(ofSize: 11.5)
+        label.textColor = .secondaryLabelColor
+        label.lineBreakMode = .byTruncatingTail
+        return label
     }
 
-    private func makeTable(onDelete: @escaping () -> Void) -> NSTableView {
-        let table = DeletableTableView()
+    private static func roundedBox(_ inner: NSView) -> NSBox {
+        let box = NSBox()
+        box.boxType = .custom
+        box.cornerRadius = 10
+        box.borderColor = .separatorColor
+        box.fillColor = .controlBackgroundColor
+        box.contentViewMargins = .zero
+        inner.translatesAutoresizingMaskIntoConstraints = false
+        box.contentView?.addSubview(inner)
+        if let container = box.contentView {
+            NSLayoutConstraint.activate([
+                inner.leadingAnchor.constraint(equalTo: container.leadingAnchor),
+                inner.trailingAnchor.constraint(equalTo: container.trailingAnchor),
+                inner.topAnchor.constraint(equalTo: container.topAnchor),
+                inner.bottomAnchor.constraint(equalTo: container.bottomAnchor)
+            ])
+        }
+        return box
+    }
+
+    private func page(_ title: String, _ groups: [NSView]) -> NSView {
+        let stack = NSStackView(views: [Self.title(title)] + groups)
+        stack.orientation = .vertical
+        stack.alignment = .leading
+        stack.spacing = 18
+        for group in groups {
+            group.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
+        }
+        return stack
+    }
+
+    private func group(_ header: String?, _ rows: [NSView]) -> NSView {
+        var views: [NSView] = []
+        for (i, row) in rows.enumerated() {
+            if i > 0 {
+                let line = NSBox()
+                line.boxType = .separator
+                views.append(line)
+            }
+            views.append(row)
+        }
+        let list = NSStackView(views: views)
+        list.orientation = .vertical
+        list.spacing = 0
+        for view in views {
+            view.widthAnchor.constraint(equalTo: list.widthAnchor).isActive = true
+        }
+        let box = Self.roundedBox(list)
+        guard let header else { return box }
+        let label = NSTextField(labelWithString: header)
+        label.font = .systemFont(ofSize: 12, weight: .semibold)
+        label.textColor = .secondaryLabelColor
+        let stack = NSStackView(views: [label, box])
+        stack.orientation = .vertical
+        stack.alignment = .leading
+        stack.spacing = 6
+        stack.edgeInsets = NSEdgeInsets(top: 0, left: 0, bottom: 0, right: 0)
+        box.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
+        return stack
+    }
+
+    private func row(_ title: String, _ subtitle: String?, _ control: NSView) -> NSView {
+        row(title, label: subtitle.map { Self.subtitle($0) }, control)
+    }
+
+    private func row(_ title: String, label subtitleLabel: NSTextField?, _ control: NSView) -> NSView {
+        let titleLabel = NSTextField(labelWithString: title)
+        titleLabel.font = .systemFont(ofSize: 13)
+        let texts = NSStackView(views: [titleLabel] + (subtitleLabel.map { [$0] } ?? []))
+        texts.orientation = .vertical
+        texts.alignment = .leading
+        texts.spacing = 2
+        let spacer = NSView()
+        spacer.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        let row = NSStackView(views: [texts, spacer, control])
+        row.orientation = .horizontal
+        row.alignment = .centerY
+        row.edgeInsets = NSEdgeInsets(top: 8, left: 14, bottom: 8, right: 14)
+        row.heightAnchor.constraint(greaterThanOrEqualToConstant: 44).isActive = true
+        texts.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        return row
+    }
+
+    private func configure(_ table: DeletableTableView, rowHeight: CGFloat, onDelete: @escaping () -> Void) {
         table.onDelete = onDelete
-        let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("col"))
-        column.width = 160
-        column.isEditable = true
-        column.dataCell = VerticallyCenteredTextFieldCell()
-        table.addTableColumn(column)
+        table.addTableColumn(NSTableColumn(identifier: .init("col")))
         table.headerView = nil
-        table.columnAutoresizingStyle = .uniformColumnAutoresizingStyle
-        table.rowHeight = 22
-        table.usesAutomaticRowHeights = false
+        table.style = .inset
+        table.rowHeight = rowHeight
+        table.backgroundColor = .clear
+        table.target = self
+        table.doubleAction = #selector(beginRename(_:))
         table.registerForDraggedTypes([Self.rowDragType])
         table.setDraggingSourceOperationMask(.move, forLocal: true)
         table.draggingDestinationFeedbackStyle = .gap
-        return table
     }
 
-    private func scrollWrapping(_ table: NSTableView, frame: NSRect) -> NSScrollView {
-        let scroll = NSScrollView(frame: frame)
-        scroll.hasVerticalScroller = true
-        scroll.hasHorizontalScroller = false
-        scroll.autohidesScrollers = true
-        scroll.scrollerStyle = .overlay
-        scroll.borderType = .bezelBorder
+    private func barButton(_ title: String, _ action: Selector) -> NSButton {
+        let button = NSButton(title: title, target: self, action: action)
+        button.isBordered = false
+        button.font = .systemFont(ofSize: 15)
+        return button
+    }
+
+    private func listBox(_ header: NSTextField, _ table: NSTableView, _ buttons: [NSButton]) -> NSBox {
+        let scroll = NSScrollView()
         scroll.documentView = table
-        return scroll
+        scroll.drawsBackground = false
+        scroll.hasVerticalScroller = true
+        scroll.autohidesScrollers = true
+        let line = NSBox()
+        line.boxType = .separator
+        let bar = NSStackView(views: buttons)
+        bar.orientation = .horizontal
+        bar.spacing = 6
+        bar.edgeInsets = NSEdgeInsets(top: 4, left: 10, bottom: 6, right: 10)
+        let stack = NSStackView(views: [header, scroll, line, bar])
+        stack.orientation = .vertical
+        stack.alignment = .leading
+        stack.spacing = 4
+        stack.edgeInsets = NSEdgeInsets(top: 10, left: 0, bottom: 0, right: 0)
+        stack.setCustomSpacing(0, after: scroll)
+        stack.setCustomSpacing(0, after: line)
+        header.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            scroll.widthAnchor.constraint(equalTo: stack.widthAnchor),
+            line.widthAnchor.constraint(equalTo: stack.widthAnchor),
+            header.leadingAnchor.constraint(equalTo: stack.leadingAnchor, constant: 14),
+            header.trailingAnchor.constraint(lessThanOrEqualTo: stack.trailingAnchor, constant: -10)
+        ])
+        scroll.setContentHuggingPriority(.defaultLow, for: .vertical)
+        return Self.roundedBox(stack)
     }
 
     // MARK: - Stato
 
     func reloadAll() {
+        guard let host else { return }
+        hotKeyRecorder.setHotKey(keyCode: host.hotKeyCode, modifiers: host.hotKeyModifiers)
+        if let code = host.languageCode, let idx = languages.firstIndex(where: { $0.code == code }) {
+            languagePopup.selectItem(at: idx + 1)
+        } else {
+            languagePopup.selectItem(at: 0)
+        }
+        loginSwitch.state = host.launchAtLogin ? .on : .off
+        autoPasteSwitch.state = host.autoPasteEnabled ? .on : .off
+        caretSwitch.state = host.openAtCaretEnabled ? .on : .off
+        autoUpdateSwitch.state = host.autoUpdateEnabled ? .on : .off
+        refreshPermission()
         textLimitPopup.selectItem(withTitle: String(history.textLimit))
         imageLimitPopup.selectItem(withTitle: String(history.imageLimit))
+        pageSizeControl.selectedSegment = (pagePresets.firstIndex(of: host.textPageSize) ?? -1) + 1
         foldersTable.reloadData()
         snippetsTable.reloadData()
+        refreshSnippetsHeader()
         clearEditor()
-        refreshFolderHotKeyRecorder()
     }
 
-    func setRecorder(keyCode: UInt32, modifiers: UInt32) {
-        hotKeyRecorder.setHotKey(keyCode: keyCode, modifiers: modifiers)
-    }
-
-    private func refreshFolderHotKeyRecorder() {
-        guard let index = selectedFolder else {
-            folderHotKeyRecorder.clearHotKey()
-            folderHotKeyRecorder.isEnabled = false
-            return
-        }
-        folderHotKeyRecorder.isEnabled = true
-        let folder = snippets.folders[index]
-        if let code = folder.hotKeyCode, let mods = folder.hotKeyModifiers {
-            folderHotKeyRecorder.setHotKey(keyCode: code, modifiers: mods)
+    private func refreshPermission() {
+        if Paster.isTrusted {
+            permissionLabel.stringValue = "● " + L("Permesso Accessibilità concesso")
+            permissionLabel.textColor = .systemGreen
         } else {
-            folderHotKeyRecorder.clearHotKey()
+            permissionLabel.stringValue = L("Manca il permesso Accessibilità")
+            permissionLabel.textColor = .systemOrange
         }
     }
 
     private var selectedFolder: Int? {
         let row = foldersTable.selectedRow
-        return row >= 0 ? row : nil
+        return row >= 0 && snippets.folders.indices.contains(row) ? row : nil
+    }
+
+    private func refreshSnippetsHeader() {
+        guard let index = selectedFolder else {
+            snippetsHeader.stringValue = L("Snippet")
+            return
+        }
+        let folder = snippets.folders[index]
+        snippetsHeader.stringValue = L("%@ · %d snippet", folder.name, folder.snippets.count)
     }
 
     private func clearEditor() {
@@ -301,15 +546,50 @@ final class SettingsWindowController: NSWindowController, NSTableViewDataSource,
         snippets.updateSnippet(folderIndex: f, snippetIndex: s, title: title, content: contentTextView.string)
     }
 
-    // MARK: - Azioni
-
-    @objc private func exportData() {
-        onExport()
+    /// Ricarica una tabella lasciando selezionata la riga indicata.
+    private func reload(_ table: NSTableView, selecting row: Int?) {
+        table.reloadData()
+        if let row, row >= 0, row < table.numberOfRows {
+            table.selectRowIndexes([row], byExtendingSelection: false)
+        }
     }
 
-    @objc private func importData() {
-        onImport()
+    // MARK: - Azioni generali
+
+    @objc private func languageChanged() {
+        let idx = languagePopup.indexOfSelectedItem
+        host?.setLanguage(idx == 0 ? nil : languages[idx - 1].code)
     }
+
+    @objc private func loginChanged() { host?.launchAtLogin = loginSwitch.state == .on }
+
+    @objc private func autoPasteChanged() {
+        host?.autoPasteEnabled = autoPasteSwitch.state == .on
+        refreshPermission()
+    }
+
+    @objc private func caretChanged() { host?.openAtCaretEnabled = caretSwitch.state == .on }
+
+    @objc private func checkUpdates() { host?.checkForUpdates() }
+
+    @objc private func autoUpdateChanged() { host?.autoUpdateEnabled = autoUpdateSwitch.state == .on }
+
+    /// 0 = tutti i testi in un'unica lista.
+    @objc private func pageSizeChanged() {
+        let index = pageSizeControl.selectedSegment
+        host?.textPageSize = index > 0 ? pagePresets[index - 1] : 0
+    }
+
+    @objc private func limitsChanged() {
+        let textLimit = Int(textLimitPopup.titleOfSelectedItem ?? "") ?? history.textLimit
+        let imageLimit = Int(imageLimitPopup.titleOfSelectedItem ?? "") ?? history.imageLimit
+        history.updateLimits(textLimit: textLimit, imageLimit: imageLimit)
+        host?.saveLimits(text: textLimit, image: imageLimit)
+    }
+
+    @objc private func clearHistory() { host?.clearHistory() }
+    @objc private func exportData() { host?.exportData() }
+    @objc private func importData() { host?.importData() }
 
     @objc private func importFromClipy() {
         let panel = NSOpenPanel()
@@ -329,23 +609,12 @@ final class SettingsWindowController: NSWindowController, NSTableViewDataSource,
         beep(L("Importate %d cartelle (%d snippet).", imported.count, total))
     }
 
-    @objc private func languageChanged() {
-        let idx = languagePopup.indexOfSelectedItem
-        onLanguageChange(idx == 0 ? nil : languages[idx - 1].code)
-    }
-
-    @objc private func limitsChanged() {
-        let textLimit = Int(textLimitPopup.titleOfSelectedItem ?? "") ?? history.textLimit
-        let imageLimit = Int(imageLimitPopup.titleOfSelectedItem ?? "") ?? history.imageLimit
-        history.updateLimits(textLimit: textLimit, imageLimit: imageLimit)
-        saveLimits(textLimit, imageLimit)
-    }
+    // MARK: - Azioni cartelle e snippet
 
     @objc private func addFolder() {
         guard let name = prompt(message: L("Nuova cartella"), placeholder: L("Nome (es. Mails)")), !name.isEmpty else { return }
         snippets.addFolder(name: name)
-        foldersTable.reloadData()
-        foldersTable.selectRowIndexes([snippets.folders.count - 1], byExtendingSelection: false)
+        reload(foldersTable, selecting: snippets.folders.count - 1)
     }
 
     @objc private func removeFolder() {
@@ -363,15 +632,8 @@ final class SettingsWindowController: NSWindowController, NSTableViewDataSource,
             self.snippets.deleteFolder(at: index)
             self.foldersTable.reloadData()
             self.snippetsTable.reloadData()
+            self.refreshSnippetsHeader()
         }
-    }
-
-    @objc private func renameFolder() {
-        guard let index = selectedFolder else { return }
-        guard let name = prompt(message: L("Rinomina cartella"), placeholder: snippets.folders[index].name), !name.isEmpty else { return }
-        snippets.renameFolder(at: index, to: name)
-        foldersTable.reloadData()
-        foldersTable.selectRowIndexes([index], byExtendingSelection: false)
     }
 
     @objc private func addSnippet() {
@@ -379,13 +641,12 @@ final class SettingsWindowController: NSWindowController, NSTableViewDataSource,
             beep(L("Seleziona prima una cartella."))
             return
         }
+        commitEditor()
         snippets.addSnippet(folderIndex: index, title: L("Nuovo snippet"), content: "")
-        snippetsTable.reloadData()
         let last = snippets.folders[index].snippets.count - 1
-        snippetsTable.selectRowIndexes([last], byExtendingSelection: false)
+        reload(foldersTable, selecting: index)
+        reload(snippetsTable, selecting: last)
         populateEditor(folderIndex: index, snippetIndex: last)
-        foldersTable.reloadData()
-        foldersTable.selectRowIndexes([index], byExtendingSelection: false)
         window?.makeFirstResponder(titleField)
     }
 
@@ -394,26 +655,83 @@ final class SettingsWindowController: NSWindowController, NSTableViewDataSource,
         let row = snippetsTable.selectedRow
         clearEditor()
         snippets.deleteSnippet(folderIndex: folder, snippetIndex: row)
+        reload(foldersTable, selecting: folder)
         snippetsTable.reloadData()
-        foldersTable.reloadData()
-        foldersTable.selectRowIndexes([folder], byExtendingSelection: false)
+        refreshSnippetsHeader()
     }
 
-    @objc private func moveFolderUp() { moveSelectedFolder(by: -1) }
-    @objc private func moveFolderDown() { moveSelectedFolder(by: 1) }
-    @objc private func moveSnippetUp() { moveSelectedSnippet(by: -1) }
-    @objc private func moveSnippetDown() { moveSelectedSnippet(by: 1) }
-
-    private func moveSelectedFolder(by delta: Int) {
-        guard let index = selectedFolder else { return }
-        moveFolder(from: index, to: index + delta)
+    @objc private func showFolderActions(_ sender: NSButton) {
+        let menu = NSMenu()
+        fillFolderActions(menu, folder: selectedFolder)
+        menu.popUp(positioning: nil, at: NSPoint(x: 0, y: sender.bounds.height + 4), in: sender)
     }
 
-    private func moveSelectedSnippet(by delta: Int) {
-        let row = snippetsTable.selectedRow
-        guard row >= 0 else { return }
-        moveSnippet(from: row, to: row + delta)
+    /// Azioni sulla cartella: dal pulsante ⋯ e dal clic destro sulla cartella.
+    private func fillFolderActions(_ menu: NSMenu, folder: Int?) {
+        menu.removeAllItems()
+        guard let folder, snippets.folders.indices.contains(folder) else {
+            let none = NSMenuItem(title: L("Seleziona prima una cartella."), action: nil, keyEquivalent: "")
+            none.isEnabled = false
+            menu.addItem(none)
+            return
+        }
+        func item(_ title: String, _ action: Selector, enabled: Bool = true) {
+            let entry = NSMenuItem(title: title, action: enabled ? action : nil, keyEquivalent: "")
+            entry.target = self
+            entry.tag = folder
+            menu.addItem(entry)
+        }
+        let hasHotKey = snippets.folders[folder].hotKeyCode != nil
+        item(L("Rinomina"), #selector(renameFolderAction(_:)))
+        item(L("Imposta scorciatoia…"), #selector(setFolderHotKeyAction(_:)))
+        item(L("Rimuovi scorciatoia"), #selector(removeFolderHotKeyAction(_:)), enabled: hasHotKey)
+        menu.addItem(.separator())
+        item(L("Sposta su"), #selector(moveFolderUpAction(_:)), enabled: folder > 0)
+        item(L("Sposta giù"), #selector(moveFolderDownAction(_:)), enabled: folder < snippets.folders.count - 1)
     }
+
+    func menuNeedsUpdate(_ menu: NSMenu) {
+        let row = foldersTable.clickedRow
+        if row >= 0, row != foldersTable.selectedRow {
+            foldersTable.selectRowIndexes([row], byExtendingSelection: false)
+        }
+        fillFolderActions(menu, folder: row >= 0 ? row : selectedFolder)
+    }
+
+    @objc private func renameFolderAction(_ sender: NSMenuItem) { startRename(in: foldersTable, row: sender.tag) }
+
+    @objc private func setFolderHotKeyAction(_ sender: NSMenuItem) {
+        let index = sender.tag
+        guard snippets.folders.indices.contains(index) else { return }
+        let folder = snippets.folders[index]
+        let recorder = HotKeyRecorderButton(frame: NSRect(x: 0, y: 0, width: 180, height: 28))
+        recorder.bezelStyle = .rounded
+        recorder.emptyTitle = L("Scorciatoia")
+        if let code = folder.hotKeyCode, let mods = folder.hotKeyModifiers {
+            recorder.setHotKey(keyCode: code, modifiers: mods)
+        } else {
+            recorder.clearHotKey()
+        }
+        var picked: (UInt32, UInt32)?
+        recorder.onCapture = { code, mods in picked = (code, mods) }
+        let alert = NSAlert()
+        alert.messageText = L("Scorciatoia per «%@»", folder.name)
+        alert.informativeText = L("Clicca il pulsante e premi la combinazione. Esc annulla.")
+        alert.accessoryView = recorder
+        alert.addButton(withTitle: L("Fatto"))
+        alert.addButton(withTitle: L("Annulla"))
+        guard alert.runModal() == .alertFirstButtonReturn, let picked else { return }
+        snippets.setFolderHotKey(at: index, keyCode: picked.0, modifiers: picked.1)
+        reload(foldersTable, selecting: index)
+    }
+
+    @objc private func removeFolderHotKeyAction(_ sender: NSMenuItem) {
+        snippets.setFolderHotKey(at: sender.tag, keyCode: nil, modifiers: nil)
+        reload(foldersTable, selecting: sender.tag)
+    }
+
+    @objc private func moveFolderUpAction(_ sender: NSMenuItem) { moveFolder(from: sender.tag, to: sender.tag - 1) }
+    @objc private func moveFolderDownAction(_ sender: NSMenuItem) { moveFolder(from: sender.tag, to: sender.tag + 1) }
 
     /// Sposta una cartella e mantiene selezionata la cartella spostata.
     private func moveFolder(from source: Int, to destination: Int) {
@@ -421,8 +739,7 @@ final class SettingsWindowController: NSWindowController, NSTableViewDataSource,
         commitEditor()
         snippets.moveFolder(from: source, to: destination)
         clearEditor()
-        foldersTable.reloadData()
-        foldersTable.selectRowIndexes([destination], byExtendingSelection: false)
+        reload(foldersTable, selecting: destination)
         snippetsTable.reloadData()
     }
 
@@ -434,9 +751,54 @@ final class SettingsWindowController: NSWindowController, NSTableViewDataSource,
         commitEditor()
         snippets.moveSnippet(folderIndex: folder, from: source, to: destination)
         clearEditor()
-        snippetsTable.reloadData()
-        snippetsTable.selectRowIndexes([destination], byExtendingSelection: false)
+        reload(snippetsTable, selecting: destination)
     }
+
+    // MARK: - Rinomina con doppio clic
+
+    @objc private func beginRename(_ sender: NSTableView) {
+        startRename(in: sender, row: sender.clickedRow)
+    }
+
+    private func startRename(in table: NSTableView, row: Int) {
+        guard row >= 0, let cell = table.view(atColumn: 0, row: row, makeIfNecessary: false) as? NSTableCellView,
+              let field = cell.textField else { return }
+        field.isEditable = true
+        field.delegate = self
+        window?.makeFirstResponder(field)
+        field.currentEditor()?.selectAll(nil)
+    }
+
+    func controlTextDidEndEditing(_ notification: Notification) {
+        guard let field = notification.object as? NSTextField else { return }
+        if field === titleField {
+            commitEditor()
+            if let row = editingSnippet { reload(snippetsTable, selecting: row) }
+            return
+        }
+        field.isEditable = false
+        let text = field.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let row = rowOf(field, in: foldersTable) {
+            if !text.isEmpty { snippets.renameFolder(at: row, to: text) }
+            reload(foldersTable, selecting: row)
+            refreshSnippetsHeader()
+        } else if let row = rowOf(field, in: snippetsTable), let folder = selectedFolder,
+                  snippets.folders[folder].snippets.indices.contains(row) {
+            if !text.isEmpty {
+                let content = snippets.folders[folder].snippets[row].content
+                snippets.updateSnippet(folderIndex: folder, snippetIndex: row, title: text, content: content)
+            }
+            reload(snippetsTable, selecting: row)
+            populateEditor(folderIndex: folder, snippetIndex: row)
+        }
+    }
+
+    private func rowOf(_ field: NSTextField, in table: NSTableView) -> Int? {
+        let row = table.row(for: field)
+        return row >= 0 ? row : nil
+    }
+
+    // MARK: - Dialoghi
 
     private func prompt(message: String, placeholder: String) -> String? {
         let alert = NSAlert()
@@ -459,48 +821,75 @@ final class SettingsWindowController: NSWindowController, NSTableViewDataSource,
         alert.runModal()
     }
 
-    // MARK: - NSTableViewDataSource / Delegate
+    // MARK: - Tabelle
 
     func numberOfRows(in tableView: NSTableView) -> Int {
-        if tableView === foldersTable {
-            return snippets.folders.count
-        }
+        if tableView === sidebarTable { return sections.count }
+        if tableView === foldersTable { return snippets.folders.count }
         guard let folder = selectedFolder else { return 0 }
         return snippets.folders[folder].snippets.count
     }
 
-    func tableView(_ tableView: NSTableView, objectValueFor tableColumn: NSTableColumn?, row: Int) -> Any? {
+    func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
+        if tableView === sidebarTable {
+            let cell = Self.cell(in: tableView, id: "section", detail: false)
+            cell.textField?.stringValue = sections[row].title
+            cell.imageView?.image = NSImage(systemSymbolName: sections[row].symbol, accessibilityDescription: nil)
+            return cell
+        }
         if tableView === foldersTable {
             guard snippets.folders.indices.contains(row) else { return nil }
-            return snippets.folders[row].name
+            let folder = snippets.folders[row]
+            let cell = Self.cell(in: tableView, id: "folder", detail: false)
+            cell.textField?.stringValue = folder.name
+            cell.imageView?.image = NSImage(systemSymbolName: "folder", accessibilityDescription: nil)
+            var trailing = "\(folder.snippets.count)"
+            if let code = folder.hotKeyCode, let mods = folder.hotKeyModifiers {
+                trailing = HotKeyFormatter.string(keyCode: code, modifiers: mods)
+            }
+            (cell as? DetailCellView)?.trailing.stringValue = trailing
+            return cell
         }
-        guard let folder = selectedFolder,
-              snippets.folders[folder].snippets.indices.contains(row) else { return nil }
-        return snippets.folders[folder].snippets[row].title
+        guard let folder = selectedFolder, snippets.folders[folder].snippets.indices.contains(row) else { return nil }
+        let snippet = snippets.folders[folder].snippets[row]
+        // Solo il titolo: il contenuto può essere una password o un testo da non mostrare.
+        let cell = Self.cell(in: tableView, id: "snippet", detail: false)
+        cell.textField?.stringValue = snippet.title
+        return cell
     }
 
-    func tableView(_ tableView: NSTableView, setObjectValue object: Any?, for tableColumn: NSTableColumn?, row: Int) {
-        let text = (object as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        if tableView === foldersTable {
-            guard !text.isEmpty, snippets.folders.indices.contains(row) else { return }
-            snippets.renameFolder(at: row, to: text)
-            foldersTable.reloadData()
-            foldersTable.selectRowIndexes([row], byExtendingSelection: false)
-        } else {
-            guard !text.isEmpty,
-                  let folder = selectedFolder,
-                  snippets.folders[folder].snippets.indices.contains(row) else { return }
-            let content = snippets.folders[folder].snippets[row].content
-            snippets.updateSnippet(folderIndex: folder, snippetIndex: row, title: text, content: content)
+    private static func cell(in table: NSTableView, id: String, detail: Bool) -> NSTableCellView {
+        let identifier = NSUserInterfaceItemIdentifier(id)
+        if let reused = table.makeView(withIdentifier: identifier, owner: nil) as? NSTableCellView {
+            return reused
+        }
+        let cell = DetailCellView(withPreview: detail, withIcon: id != "snippet")
+        cell.identifier = identifier
+        return cell
+    }
+
+    func tableViewSelectionDidChange(_ notification: Notification) {
+        guard let table = notification.object as? NSTableView else { return }
+        if table === sidebarTable {
+            showPage(max(sidebarTable.selectedRow, 0))
+            return
+        }
+        commitEditor()
+        if table === foldersTable {
             snippetsTable.reloadData()
-            snippetsTable.selectRowIndexes([row], byExtendingSelection: false)
-            if editingFolder == folder, editingSnippet == row {
-                titleField.stringValue = text
+            clearEditor()
+            refreshSnippetsHeader()
+        } else if table === snippetsTable {
+            if let folder = selectedFolder, snippetsTable.selectedRow >= 0 {
+                populateEditor(folderIndex: folder, snippetIndex: snippetsTable.selectedRow)
+            } else {
+                clearEditor()
             }
         }
     }
 
     func tableView(_ tableView: NSTableView, pasteboardWriterForRow row: Int) -> NSPasteboardWriting? {
+        guard tableView !== sidebarTable else { return nil }
         let item = NSPasteboardItem()
         item.setString(String(row), forType: Self.rowDragType)
         return item
@@ -527,22 +916,6 @@ final class SettingsWindowController: NSWindowController, NSTableViewDataSource,
         return true
     }
 
-    func tableViewSelectionDidChange(_ notification: Notification) {
-        guard let table = notification.object as? NSTableView else { return }
-        commitEditor()
-        if table === foldersTable {
-            snippetsTable.reloadData()
-            clearEditor()
-            refreshFolderHotKeyRecorder()
-        } else if table === snippetsTable {
-            if let folder = selectedFolder, snippetsTable.selectedRow >= 0 {
-                populateEditor(folderIndex: folder, snippetIndex: snippetsTable.selectedRow)
-            } else {
-                clearEditor()
-            }
-        }
-    }
-
     // MARK: - NSWindowDelegate
 
     func windowWillClose(_ notification: Notification) {
@@ -550,8 +923,60 @@ final class SettingsWindowController: NSWindowController, NSTableViewDataSource,
     }
 }
 
+/// Cella con icona facoltativa, nome, testo a destra (numero o scorciatoia) e anteprima facoltativa.
+private final class DetailCellView: NSTableCellView {
+    let trailing = NSTextField(labelWithString: "")
+    let preview = NSTextField(labelWithString: "")
+
+    init(withPreview: Bool, withIcon: Bool) {
+        super.init(frame: .zero)
+        let name = NSTextField(labelWithString: "")
+        name.font = .systemFont(ofSize: 13)
+        name.lineBreakMode = .byTruncatingTail
+        name.isEditable = false
+        textField = name
+        trailing.font = .systemFont(ofSize: 11, weight: .medium)
+        trailing.textColor = .secondaryLabelColor
+        preview.font = .systemFont(ofSize: 11.5)
+        preview.textColor = .secondaryLabelColor
+        preview.lineBreakMode = .byTruncatingTail
+
+        let texts = NSStackView(views: withPreview ? [name, preview] : [name])
+        texts.orientation = .vertical
+        texts.alignment = .leading
+        texts.spacing = 1
+        var views: [NSView] = []
+        if withIcon {
+            let icon = NSImageView()
+            icon.symbolConfiguration = .init(pointSize: 13, weight: .regular)
+            icon.contentTintColor = .controlAccentColor
+            imageView = icon
+            views.append(icon)
+        }
+        views.append(texts)
+        if !withPreview { views.append(trailing) }
+        let row = NSStackView(views: views)
+        row.orientation = .horizontal
+        row.spacing = 7
+        row.alignment = .centerY
+        row.translatesAutoresizingMaskIntoConstraints = false
+        texts.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        name.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        preview.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        trailing.setContentHuggingPriority(.required, for: .horizontal)
+        addSubview(row)
+        NSLayoutConstraint.activate([
+            row.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 4),
+            row.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -6),
+            row.centerYAnchor.constraint(equalTo: centerYAnchor)
+        ])
+    }
+
+    required init?(coder: NSCoder) { fatalError() }
+}
+
 /// Tabella che elimina la riga selezionata con Backspace o Canc.
-private final class DeletableTableView: NSTableView {
+final class DeletableTableView: NSTableView {
     var onDelete: (() -> Void)?
 
     override func keyDown(with event: NSEvent) {
@@ -561,31 +986,5 @@ private final class DeletableTableView: NSTableView {
             return
         }
         super.keyDown(with: event)
-    }
-}
-
-/// Cella di tabella che centra verticalmente il testo nella riga.
-private final class VerticallyCenteredTextFieldCell: NSTextFieldCell {
-    private func centered(_ rect: NSRect) -> NSRect {
-        let textSize = cellSize(forBounds: rect)
-        let dy = max(0, (rect.height - textSize.height) / 2)
-        return NSRect(x: rect.origin.x, y: rect.origin.y + dy,
-                      width: rect.width, height: textSize.height)
-    }
-
-    override func drawInterior(withFrame cellFrame: NSRect, in controlView: NSView) {
-        super.drawInterior(withFrame: centered(cellFrame), in: controlView)
-    }
-
-    override func edit(withFrame rect: NSRect, in controlView: NSView,
-                       editor textObj: NSText, delegate: Any?, event: NSEvent?) {
-        super.edit(withFrame: centered(rect), in: controlView,
-                   editor: textObj, delegate: delegate, event: event)
-    }
-
-    override func select(withFrame rect: NSRect, in controlView: NSView,
-                         editor textObj: NSText, delegate: Any?, start selStart: Int, length selLength: Int) {
-        super.select(withFrame: centered(rect), in: controlView,
-                     editor: textObj, delegate: delegate, start: selStart, length: selLength)
     }
 }

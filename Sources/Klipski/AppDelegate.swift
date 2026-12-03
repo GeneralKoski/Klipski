@@ -35,6 +35,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let hotKeyCodeKey = "hotKeyCode"
     private let hotKeyModifiersKey = "hotKeyModifiers"
     private let languageOverrideKey = "languageOverride"
+    private let textPageSizeKey = "textPageSize"
+    private let autoUpdateKey = "autoUpdate"
 
     private var autoPaste: Bool {
         get { defaults.bool(forKey: autoPasteKey) }
@@ -52,6 +54,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         if defaults.object(forKey: imageLimitKey) == nil {
             defaults.set(10, forKey: imageLimitKey)
+        }
+        if defaults.object(forKey: textPageSizeKey) == nil {
+            defaults.set(20, forKey: textPageSizeKey)
+        }
+        if defaults.object(forKey: autoUpdateKey) == nil {
+            defaults.set(true, forKey: autoUpdateKey)
         }
         if defaults.object(forKey: autoPasteKey) == nil {
             defaults.set(true, forKey: autoPasteKey)
@@ -105,6 +113,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         snippets.onChange = { [weak self] in self?.registerFolderHotKeys() }
         registerFolderHotKeys()
+        updater.onUpdateFound = { [weak self] update in self?.installInBackground(update) }
         updater.start()
 
         NSWorkspace.shared.notificationCenter.addObserver(
@@ -265,48 +274,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
 
-        menu.addItem(makeTextMenu())
+        addTextMenus(to: menu)
         menu.addItem(makeImageMenu())
 
         menu.addItem(.separator())
         addSnippetFolders(to: menu)
         menu.addItem(.separator())
 
-        let autoActive = autoPaste && Paster.isTrusted
-        let autoItem = NSMenuItem(title: L("Incolla automaticamente"), action: #selector(toggleAutoPaste), keyEquivalent: "")
-        autoItem.target = self
-        autoItem.state = autoActive ? .on : .off
-        menu.addItem(autoItem)
-
-        let caretItem = NSMenuItem(title: L("Apri dove sto scrivendo"), action: #selector(toggleOpenAtCaret), keyEquivalent: "")
-        caretItem.target = self
-        caretItem.state = openAtCaret ? .on : .off
-        menu.addItem(caretItem)
-
-        let loginItem = NSMenuItem(title: L("Avvia al login"), action: #selector(toggleLogin), keyEquivalent: "")
-        loginItem.target = self
-        loginItem.state = LoginItemManager.isEnabled ? .on : .off
-        menu.addItem(loginItem)
-
-        menu.addItem(.separator())
-
         // Selettore volutamente neutro (non "settings"/"preferences") per evitare
         // l'icona automatica che macOS Tahoe assegna alle voci riconosciute come Impostazioni.
-        let prefsItem = NSMenuItem(title: L("Personalizza…"), action: #selector(openCustomizer), keyEquivalent: "v")
+        let prefsItem = NSMenuItem(title: L("Impostazioni…"), action: #selector(openCustomizer), keyEquivalent: "v")
         prefsItem.target = self
         menu.addItem(prefsItem)
 
-        let updateTitle: String
-        if updater.isInstalling {
-            updateTitle = L("Aggiornamento in corso…")
-        } else if let update = updater.available {
-            updateTitle = L("Aggiorna alla versione %@", update.version)
-        } else {
-            updateTitle = L("Controlla aggiornamenti")
+        // Il controllo manuale sta nelle Impostazioni: nel menu compare solo quando c'è una versione nuova.
+        if updater.isInstalling || updater.available != nil {
+            let title = updater.available.map { L("Aggiorna alla versione %@", $0.version) } ?? L("Aggiornamento in corso…")
+            let updateItem = NSMenuItem(title: title, action: updater.isInstalling ? nil : #selector(updateNow), keyEquivalent: "")
+            updateItem.target = self
+            menu.addItem(updateItem)
         }
-        let updateItem = NSMenuItem(title: updateTitle, action: updater.isInstalling ? nil : #selector(updateNow), keyEquivalent: "")
-        updateItem.target = self
-        menu.addItem(updateItem)
 
         let clearItem = NSMenuItem(title: L("Pulisci cronologia"), action: #selector(clearHistory), keyEquivalent: "")
         clearItem.target = self
@@ -338,9 +325,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
     }
 
-    private func makeTextMenu() -> NSMenuItem {
+    /// Con la paginazione le pagine ("1–20", "21–40"...) stanno direttamente nel menu al posto di "Testi (N)".
+    private func addTextMenus(to menu: NSMenu) {
         let count = history.items.lazy.filter { $0.kind == .text }.count
-        let parent = NSMenuItem(title: L("Testi (%d)", count), action: nil, keyEquivalent: "")
+        let pageSize = defaults.integer(forKey: textPageSizeKey)
+        guard pageSize > 0, count > 0 else {
+            menu.addItem(makeTextMenu(title: L("Testi (%d)", count), page: nil))
+            return
+        }
+        for start in stride(from: 0, to: count, by: pageSize) {
+            let end = min(start + pageSize, count)
+            menu.addItem(makeTextMenu(title: "\(start + 1)–\(end)", page: start..<end))
+        }
+    }
+
+    private func makeTextMenu(title: String, page: Range<Int>?) -> NSMenuItem {
+        let parent = NSMenuItem(title: title, action: nil, keyEquivalent: "")
         let submenu = NSMenu()
         submenu.delegate = textMenuDelegate
 
@@ -348,27 +348,34 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let searchView = MenuSearchField(frame: NSRect(x: 0, y: 0, width: 260, height: 36))
         searchView.onChange = { [weak self, weak submenu] query in
             guard let self, let submenu else { return }
-            self.populateTextMenu(submenu, query: query, highlightFirst: true)
+            self.populateTextMenu(submenu, query: query, page: page, highlightFirst: true)
         }
         searchItem.view = searchView
         submenu.addItem(searchItem)
-        textMenuDelegate.searchField = searchView
 
-        populateTextMenu(submenu, query: "", highlightFirst: false)
+        populateTextMenu(submenu, query: "", page: page, highlightFirst: false)
         parent.submenu = submenu
         return parent
     }
 
-    /// Riempie il sottomenu Testi sotto il campo di ricerca (item 0), filtrando per `query`.
+    /// Riempie il sottomenu sotto il campo di ricerca (item 0): senza ricerca i testi della pagina
+    /// (o tutti), con la ricerca i risultati di tutto lo storico.
     /// `highlightFirst` solo mentre si digita: all'apertura automatica del sottomenu
     /// evidenziare il primo risultato darebbe due selezioni colorate insieme.
-    private func populateTextMenu(_ submenu: NSMenu, query: String, highlightFirst: Bool) {
+    private func populateTextMenu(_ submenu: NSMenu, query: String, page: Range<Int>?, highlightFirst: Bool) {
         while submenu.items.count > 1 {
             submenu.removeItem(at: 1)
         }
-        let entries = history.items.enumerated().filter { $0.element.kind == .text }
+        let entries = Array(history.items.enumerated().filter { $0.element.kind == .text })
         let q = query.trimmingCharacters(in: .whitespaces).lowercased()
-        let filtered = q.isEmpty ? Array(entries) : entries.filter { ($0.element.text ?? "").lowercased().contains(q) }
+        let filtered: [(offset: Int, element: ClipItem)]
+        if !q.isEmpty {
+            filtered = entries.filter { ($0.element.text ?? "").lowercased().contains(q) }
+        } else if let page {
+            filtered = Array(entries[page.clamped(to: 0..<entries.count)])
+        } else {
+            filtered = entries
+        }
 
         if filtered.isEmpty {
             let empty = NSMenuItem(title: q.isEmpty ? L("Vuoto") : L("Nessun risultato"), action: nil, keyEquivalent: "")
@@ -439,7 +446,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func addSnippetFolders(to menu: NSMenu) {
         guard !snippets.folders.isEmpty else {
-            let empty = NSMenuItem(title: L("Nessuno snippet (crea da Personalizza…)"), action: nil, keyEquivalent: "")
+            let empty = NSMenuItem(title: L("Nessuno snippet (crea da Impostazioni…)"), action: nil, keyEquivalent: "")
             empty.isEnabled = false
             menu.addItem(empty)
             return
@@ -503,30 +510,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         pasteIfNeeded()
     }
 
-    @objc private func toggleAutoPaste() {
-        // La spunta riflette lo stato effettivo (attivo + permesso concesso).
-        let active = autoPaste && Paster.isTrusted
-        if active {
-            autoPaste = false
-            return
-        }
-        autoPaste = true
-        Paster.ensureAccessibility(prompt: true)
-    }
-
-    @objc private func toggleOpenAtCaret() {
-        openAtCaret.toggle()
-        if openAtCaret {
-            Paster.ensureAccessibility(prompt: true)
-        }
-    }
-
-    @objc private func toggleLogin() {
-        LoginItemManager.setEnabled(!LoginItemManager.isEnabled)
-    }
-
     /// Imposta la lingua dell'app (nil = automatica da sistema) e riavvia per applicarla.
-    private func setLanguage(_ code: String?) {
+    func setLanguage(_ code: String?) {
         if let code {
             defaults.set(code, forKey: languageOverrideKey)
             defaults.set([code], forKey: "AppleLanguages")
@@ -549,32 +534,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     @objc private func openCustomizer() {
         if settingsController == nil {
-            let defaults = self.defaults
-            let textKey = textLimitKey
-            let imageKey = imageLimitKey
-            let codeKey = hotKeyCodeKey
-            let modsKey = hotKeyModifiersKey
-            let code = UInt32(defaults.integer(forKey: hotKeyCodeKey))
-            let mods = UInt32(defaults.integer(forKey: hotKeyModifiersKey))
-            settingsController = SettingsWindowController(
-                snippets: snippets,
-                history: history,
-                hotKeyCode: code,
-                hotKeyModifiers: mods,
-                saveLimits: { textLimit, imageLimit in
-                    defaults.set(textLimit, forKey: textKey)
-                    defaults.set(imageLimit, forKey: imageKey)
-                },
-                onHotKeyChange: { [weak self] newCode, newMods in
-                    defaults.set(Int(newCode), forKey: codeKey)
-                    defaults.set(Int(newMods), forKey: modsKey)
-                    self?.hotKey.update(keyCode: newCode, modifiers: newMods)
-                },
-                onExport: { [weak self] in self?.exportData() },
-                onImport: { [weak self] in self?.importData() },
-                currentLanguage: defaults.string(forKey: languageOverrideKey),
-                onLanguageChange: { [weak self] code in self?.setLanguage(code) }
-            )
+            settingsController = SettingsWindowController(snippets: snippets, history: history, host: self)
         }
         settingsController?.reloadAll()
         NSApp.activate(ignoringOtherApps: true)
@@ -588,17 +548,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         var imageLimit: Int
         var autoPaste: Bool
         var openAtCaret: Bool?
+        var textPageSize: Int?
         var hotKeyCode: Int
         var hotKeyModifiers: Int
     }
 
-    private func exportData() {
+    func exportData() {
         let backup = KlipskiBackup(
             snippets: snippets.folders,
             textLimit: history.textLimit,
             imageLimit: history.imageLimit,
             autoPaste: autoPaste,
             openAtCaret: openAtCaret,
+            textPageSize: defaults.integer(forKey: textPageSizeKey),
             hotKeyCode: defaults.integer(forKey: hotKeyCodeKey),
             hotKeyModifiers: defaults.integer(forKey: hotKeyModifiersKey)
         )
@@ -616,7 +578,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
     }
 
-    private func importData() {
+    func importData() {
         let panel = NSOpenPanel()
         panel.allowedContentTypes = [.json]
         panel.allowsMultipleSelection = false
@@ -637,12 +599,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if let value = backup.openAtCaret {
             openAtCaret = value
         }
+        if let value = backup.textPageSize {
+            defaults.set(value, forKey: textPageSizeKey)
+        }
 
         history.updateLimits(textLimit: backup.textLimit, imageLimit: backup.imageLimit)
         hotKey.update(keyCode: UInt32(backup.hotKeyCode), modifiers: UInt32(backup.hotKeyModifiers))
 
         settingsController?.reloadAll()
-        settingsController?.setRecorder(keyCode: UInt32(backup.hotKeyCode), modifiers: UInt32(backup.hotKeyModifiers))
         showAlert(title: L("Importazione completata"), text: L("Snippet e impostazioni ripristinati."))
     }
 
@@ -653,6 +617,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         alert.addButton(withTitle: L("OK"))
         NSApp.activate(ignoringOtherApps: true)
         alert.runModal()
+    }
+
+    /// Aggiornamento automatico: non a menu o Impostazioni aperti, lì si riprova al controllo successivo.
+    private func installInBackground(_ update: Updater.Update) {
+        guard defaults.bool(forKey: autoUpdateKey), !menuIsOpen,
+              settingsController?.window?.isVisible != true else { return }
+        Task { try? await updater.install(update) }
     }
 
     @objc private func updateNow() {
@@ -670,7 +641,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
     }
 
-    @objc private func clearHistory() {
+    @objc func clearHistory() {
         history.clear()
     }
 
@@ -728,3 +699,55 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
 }
 
+extension AppDelegate: SettingsHost {
+    var hotKeyCode: UInt32 { UInt32(defaults.integer(forKey: hotKeyCodeKey)) }
+    var hotKeyModifiers: UInt32 { UInt32(defaults.integer(forKey: hotKeyModifiersKey)) }
+
+    func setHotKey(keyCode: UInt32, modifiers: UInt32) {
+        defaults.set(Int(keyCode), forKey: hotKeyCodeKey)
+        defaults.set(Int(modifiers), forKey: hotKeyModifiersKey)
+        hotKey.update(keyCode: keyCode, modifiers: modifiers)
+    }
+
+    var languageCode: String? { defaults.string(forKey: languageOverrideKey) }
+
+    /// Come la spunta del menu: attivo solo con il permesso concesso.
+    var autoPasteEnabled: Bool {
+        get { autoPaste && Paster.isTrusted }
+        set {
+            autoPaste = newValue
+            if newValue { Paster.ensureAccessibility(prompt: true) }
+        }
+    }
+
+    var openAtCaretEnabled: Bool {
+        get { openAtCaret }
+        set {
+            openAtCaret = newValue
+            if newValue { Paster.ensureAccessibility(prompt: true) }
+        }
+    }
+
+    var launchAtLogin: Bool {
+        get { LoginItemManager.isEnabled }
+        set { LoginItemManager.setEnabled(newValue) }
+    }
+
+    var textPageSize: Int {
+        get { defaults.integer(forKey: textPageSizeKey) }
+        set { defaults.set(newValue, forKey: textPageSizeKey) }
+    }
+
+    func saveLimits(text: Int, image: Int) {
+        defaults.set(text, forKey: textLimitKey)
+        defaults.set(image, forKey: imageLimitKey)
+    }
+
+
+    func checkForUpdates() { updateNow() }
+
+    var autoUpdateEnabled: Bool {
+        get { defaults.bool(forKey: autoUpdateKey) }
+        set { defaults.set(newValue, forKey: autoUpdateKey) }
+    }
+}

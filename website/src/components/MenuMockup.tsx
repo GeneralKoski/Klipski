@@ -2,8 +2,8 @@ import { useState } from "react";
 import { useI18n } from "../i18n";
 
 // Riproduce il menu della barra di stato com'è costruito in AppDelegate.menuNeedsUpdate:
-// Testi (N) con campo di ricerca, Immagini (N), cartelle snippet, due opzioni con spunta,
-// Personalizza…, Pulisci cronologia, Esci (⌘Q). Si apre da solo su Testi, poi si può navigare.
+// Testi (N) con campo di ricerca, Immagini (N), cartelle snippet,
+// Impostazioni…, Pulisci cronologia, Esci (⌘Q). Si apre da solo su Testi, poi si può navigare.
 function ago(lang: string, value: number, unit: Intl.RelativeTimeFormatUnit): string {
   try {
     return new Intl.RelativeTimeFormat(lang, { style: "short" }).format(-value, unit);
@@ -27,7 +27,6 @@ export function MenuMockup() {
   const [live, setLive] = useState(false);
   const [open, setOpen] = useState<Sub>("text");
   const [query, setQuery] = useState("");
-  const [checks, setChecks] = useState({ autoPaste: true, login: true });
   const [cleared, setCleared] = useState(false);
 
   const texts = cleared
@@ -44,10 +43,6 @@ export function MenuMockup() {
   const go = (sub: Sub) => {
     setLive(true);
     setOpen(sub);
-  };
-  const toggle = (key: keyof typeof checks) => {
-    setLive(true);
-    setChecks((c) => ({ ...c, [key]: !c[key] }));
   };
 
   return (
@@ -123,10 +118,7 @@ export function MenuMockup() {
           <div className="m-sep" />
           <Row label={m.folder} submenu open={open === "folder"} onPick={() => go("folder")} />
           <div className="m-sep" />
-          <Row label={m.autoPaste} checked={checks.autoPaste} onClick={() => toggle("autoPaste")} />
-          <Row label={m.login} checked={checks.login} onClick={() => toggle("login")} />
-          <div className="m-sep" />
-          <Row label={m.customize} />
+          <Row label={m.customize} shortcut="⌘V" />
           <Row
             label={m.clear}
             onClick={() => {

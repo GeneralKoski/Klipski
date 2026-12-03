@@ -90,10 +90,9 @@ final class MenuSearchField: NSView, NSSearchFieldDelegate {
 /// che li usa per sapere quando è il momento di prendere il first responder.
 @MainActor
 final class TextMenuDelegate: NSObject, NSMenuDelegate {
-    weak var searchField: MenuSearchField?
-
+    // Ogni pagina ha il suo campo di ricerca come prima voce.
     func menu(_ menu: NSMenu, willHighlight item: NSMenuItem?) {
-        searchField?.noteHighlight(item)
+        (menu.items.first?.view as? MenuSearchField)?.noteHighlight(item)
     }
 }
 

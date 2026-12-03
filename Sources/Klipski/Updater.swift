@@ -31,13 +31,20 @@ final class Updater {
 
     private(set) var available: Update?
     private(set) var isInstalling = false
+    /// Chiamato quando un controllo in background trova una versione nuova.
+    var onUpdateFound: ((Update) -> Void)?
     private var timer: Timer?
 
     func start() {
-        Task { _ = try? await check() }
+        Task { await backgroundCheck() }
         timer = Timer.scheduledTimer(withTimeInterval: 6 * 3600, repeats: true) { [weak self] _ in
-            Task { @MainActor in _ = try? await self?.check() }
+            Task { @MainActor in await self?.backgroundCheck() }
         }
+    }
+
+    private func backgroundCheck() async {
+        guard !isInstalling, let update = try? await check() else { return }
+        onUpdateFound?(update)
     }
 
     func check() async throws -> Update? {

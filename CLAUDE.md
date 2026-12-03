@@ -49,7 +49,11 @@ macOS e lo zip Windows (`Klipski_X.Y.Z_windows_x64.zip`, job `windows` dopo quel
   di testo (`MenuController.CaretPosition()`), altrimenti al mouse.
 
 - Aggiornamenti (1.1.5): `Updater.swift` legge l'ultima release GitHub all'avvio e ogni 6 ore;
-  la voce di menu è "Controlla aggiornamenti" o "Aggiorna alla versione X". Scarica il DMG,
+  dalla 1.1.9 il menu mostra "Aggiorna alla versione X" solo se c'è una versione nuova (il
+  controllo manuale è in Impostazioni › Generale), e con "Aggiorna automaticamente" (acceso di
+  default, chiave `autoUpdate`) il controllo in background installa da solo, ma non a menu o
+  Impostazioni aperti: lì riprova al controllo successivo. Al clic ricontrolla sempre GitHub,
+  senza cache HTTP. Scarica il DMG,
   verifica con `codesign -R` che sia firmato dal team GRWGWQY5N5, e una shell staccata
   sostituisce il bundle dopo l'uscita (rimette il vecchio se lo spostamento fallisce) e
   riavvia. Le release devono quindi restare firmate Developer ID, altrimenti l'aggiornamento
@@ -58,20 +62,31 @@ macOS e lo zip Windows (`Klipski_X.Y.Z_windows_x64.zip`, job `windows` dopo quel
   chiude il menu; le pressioni entro 0,3 s dalla chiusura sono ignorate. Il tap agisce e si
   riaccende (dopo un timeout) solo a menu aperto: acceso a menu chiuso si mangerebbe la
   scorciatoia. Aperto dalla scorciatoia, il menu evidenzia la prima voce (Testi). Con il menu
-  aperto ⌘V apre Personalizza.
+  aperto ⌘V apre Impostazioni.
 - Scorciatoie per cartella (1.1.6): `SnippetFolder.hotKeyCode/hotKeyModifiers` (facoltativi in
-  snippets.json), impostate dal pulsante "Scorciatoia" sotto le cartelle in Personalizza (⌫ la
-  toglie). Ogni cartella registra un `HotKeyManager` con id 100+indice; il gestore Carbon risponde
+  snippets.json), impostate dal menu ⋯ sotto le cartelle (o clic destro) in Impostazioni ›
+  Snippet: "Imposta scorciatoia…" apre un dialogo con il registratore, "Rimuovi scorciatoia". Ogni cartella registra un `HotKeyManager` con id 100+indice; il gestore Carbon risponde
   solo al proprio id, le altre pressioni passano oltre. La scorciatoia apre il menu completo,
   evidenzia la cartella (tag 1000+indice) e la apre con una freccia destra simulata
   (`Paster.pressKey`). A menu aperto la scorciatoia di una cartella salta lì, quella principale
   chiude. Nel menu la scorciatoia della cartella sta nel titolo (le voci con sottomenu non
   mostrano il keyEquivalent), allineata a destra dopo la voce più larga; icona SF "folder".
+- Paginazione (1.1.9): "Testi per pagina" (Impostazioni › Cronologia; chiave `textPageSize`,
+  0 = non paginato, default 20). Paginato, il menu mostra le pagine "1–20", "21–40"... al posto
+  di "Testi (N)"; ogni pagina ha in cima un campo di ricerca che cerca in tutto lo storico.
+- Impostazioni (1.1.9, ex Personalizza): `SettingsWindowController` con barra laterale
+  (Generale, Cronologia, Snippet, Backup) e gruppi arrotondati (`NSBox` custom); parla con l'app
+  tramite il protocollo `SettingsHost`, implementato da `AppDelegate`. Snippet: tre colonne,
+  doppio clic sulla cartella la rinomina (sugli snippet no: si rinominano dal campo Titolo),
+  l'elenco snippet mostra solo il titolo (il contenuto può essere riservato), riordino
+  trascinando. Il menu tiene solo pagine/Testi, Immagini, cartelle, Impostazioni…, Pulisci
+  cronologia, Esci: gli interruttori sono solo nelle Impostazioni.
 
-## Stato al 01/12/2026
+## Stato al 03/12/2026
 
 - 1.1.3 rilasciata il 01/12/2026 (prima release firmata e notarizzata). 1.1.4 mai
-  pubblicata: la 1.1.5 è uscita subito per provare l'aggiornamento dalla 1.1.4 locale. 1.1.6 rilasciata il 01/12 con le scorciatoie per cartella, 1.1.7 con il ricontrollo al clic su aggiorna, 1.1.8 senza cache nel controllo.
+  pubblicata: la 1.1.5 è uscita subito per provare l'aggiornamento dalla 1.1.4 locale. 1.1.6 rilasciata il 01/12 con le scorciatoie per cartella, 1.1.7 con il ricontrollo al clic su aggiorna, 1.1.8 senza cache nel controllo, 1.1.9 il 03/12 con paginazione, nuove Impostazioni, menu
+  ripulito e aggiornamento automatico.
 - Chrome ed Electron: non dichiarano il campo attivo finché la loro accessibilità è spenta.
   Con "Apri dove sto scrivendo" attivo, quando un'app passa in primo piano
   `Paster.enableAccessibility` imposta `AXManualAccessibility` (Electron; le app native lo

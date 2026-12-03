@@ -43,8 +43,6 @@ export interface Dict {
     images: string;
     search: string;
     folder: string;
-    autoPaste: string;
-    login: string;
     customize: string;
     clear: string;
     quit: string;
@@ -84,7 +82,7 @@ export const DICTS: Record<Lang, Dict> = {
     },
     mockup: {
       text: "Testi", images: "Immagini", search: "Cerca…", folder: "Esempi",
-      autoPaste: "Incolla automaticamente", login: "Avvia al login", customize: "Personalizza…",
+      customize: "Impostazioni…",
       clear: "Pulisci cronologia", quit: "Esci", now: "adesso",
     },
     features: {
@@ -161,7 +159,7 @@ export const DICTS: Record<Lang, Dict> = {
     },
     mockup: {
       text: "Text", images: "Images", search: "Search…", folder: "Examples",
-      autoPaste: "Paste automatically", login: "Launch at login", customize: "Customize…",
+      customize: "Settings…",
       clear: "Clear history", quit: "Quit", now: "now",
     },
     features: {
@@ -238,7 +236,7 @@ export const DICTS: Record<Lang, Dict> = {
     },
     mockup: {
       text: "Textos", images: "Imágenes", search: "Buscar…", folder: "Ejemplos",
-      autoPaste: "Pegar automáticamente", login: "Abrir al iniciar sesión", customize: "Personalizar…",
+      customize: "Ajustes…",
       clear: "Borrar historial", quit: "Salir", now: "ahora",
     },
     features: {
@@ -315,7 +313,7 @@ export const DICTS: Record<Lang, Dict> = {
     },
     mockup: {
       text: "Textes", images: "Images", search: "Rechercher…", folder: "Exemples",
-      autoPaste: "Coller automatiquement", login: "Ouvrir à la connexion", customize: "Personnaliser…",
+      customize: "Réglages…",
       clear: "Effacer l'historique", quit: "Quitter", now: "à l'instant",
     },
     features: {
@@ -392,7 +390,7 @@ export const DICTS: Record<Lang, Dict> = {
     },
     mockup: {
       text: "Texte", images: "Bilder", search: "Suchen…", folder: "Beispiele",
-      autoPaste: "Automatisch einfügen", login: "Bei der Anmeldung öffnen", customize: "Anpassen…",
+      customize: "Einstellungen…",
       clear: "Verlauf löschen", quit: "Beenden", now: "gerade eben",
     },
     features: {
@@ -469,7 +467,7 @@ export const DICTS: Record<Lang, Dict> = {
     },
     mockup: {
       text: "Textos", images: "Imagens", search: "Buscar…", folder: "Exemplos",
-      autoPaste: "Colar automaticamente", login: "Abrir ao iniciar sessão", customize: "Personalizar…",
+      customize: "Ajustes…",
       clear: "Limpar histórico", quit: "Sair", now: "agora",
     },
     features: {
@@ -546,7 +544,7 @@ export const DICTS: Record<Lang, Dict> = {
     },
     mockup: {
       text: "Тексты", images: "Изображения", search: "Поиск…", folder: "Примеры",
-      autoPaste: "Вставлять автоматически", login: "Запускать при входе", customize: "Настроить…",
+      customize: "Настройки…",
       clear: "Очистить историю", quit: "Выйти", now: "только что",
     },
     features: {
@@ -623,7 +621,7 @@ export const DICTS: Record<Lang, Dict> = {
     },
     mockup: {
       text: "テキスト", images: "画像", search: "検索…", folder: "例",
-      autoPaste: "自動でペースト", login: "ログイン時に起動", customize: "カスタマイズ…",
+      customize: "設定…",
       clear: "履歴を消去", quit: "終了", now: "たった今",
     },
     features: {
@@ -700,7 +698,7 @@ export const DICTS: Record<Lang, Dict> = {
     },
     mockup: {
       text: "文本", images: "图片", search: "搜索…", folder: "示例",
-      autoPaste: "自动粘贴", login: "登录时启动", customize: "自定义…",
+      customize: "设置…",
       clear: "清除历史", quit: "退出", now: "刚刚",
     },
     features: {
@@ -777,7 +775,7 @@ export const DICTS: Record<Lang, Dict> = {
     },
     mockup: {
       text: "نصوص", images: "صور", search: "بحث…", folder: "أمثلة",
-      autoPaste: "اللصق تلقائيًا", login: "التشغيل عند تسجيل الدخول", customize: "تخصيص…",
+      customize: "الإعدادات…",
       clear: "مسح السجل", quit: "إنهاء", now: "الآن",
     },
     features: {
