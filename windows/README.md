@@ -6,9 +6,21 @@ menu and settings as the macOS app in `../Sources/Klipski`, which is the spec.
 - Clipboard history of text and images (50 texts and 10 images by default,
   configurable), captured through clipboard events, kept across reboots.
 - Popup menu on `Ctrl+Shift+V` (at the text caret of the focused app, or at the
-  mouse cursor when the app does not expose it) or from the tray icon:
-  Texts with search, Images with preview, snippet folders, Paste automatically,
-  Launch at login, Customize…, Clear history, Quit.
+  mouse cursor when the app does not expose it) or from the tray icon. The
+  shortcut is a toggle: pressed with the menu open it closes it. Entries:
+  text pages "1–20", "21–40"... (or "Texts (N)" when paging is off), each with
+  a search field that looks through the whole history; Images with preview;
+  snippet folders (folder icon, their own shortcut on the right); Settings…
+  (`Ctrl+V` with the menu open); the update entry, only when one is available;
+  Clear history; Quit (`Ctrl+Q`).
+- Settings window with a sidebar: General (shortcut, language, launch at login,
+  paste automatically, updates), History (texts and images to keep, texts per
+  page, clear history), Snippets (folders, snippets, per-folder shortcuts: "⋯"
+  or right click on a folder) and Backup.
+- Automatic updates: at startup and every 6 hours Klipski checks the latest
+  GitHub release and, with Update automatically on, installs it when the menu
+  and Settings are closed. Otherwise the menu shows "Update to version X".
+  Disabled with `--data-dir`.
 - Choosing an item writes plain text (or the image) to the clipboard, gives the
   focus back to the previous window and, with Paste automatically on, sends
   `Ctrl+V`. Pasted snippets are added to the history.
@@ -17,11 +29,14 @@ menu and settings as the macOS app in `../Sources/Klipski`, which is the spec.
   `CanIncludeInClipboardHistory=0` or `CanUploadToCloudClipboard=0` are kept
   but shown masked, like `ConcealedType` on the Mac.
 - Backup and restore use the same `Klipski-backup.json` as the Mac, so a
-  backup moves between the two. The shortcut is mapped Ctrl ↔ ⌘, Alt ↔ ⌥,
-  Shift ↔ ⇧, Win ↔ ⌃.
+  backup moves between the two. Shortcuts (main and per-folder) are mapped
+  Ctrl ↔ ⌘, Alt ↔ ⌥, Shift ↔ ⇧, Win ↔ ⌃; the folder ones are stored in
+  `snippets.json` in the Mac format (Carbon key codes).
 
 Data lives in `%APPDATA%\Klipski`: `history.json`, `snippets.json` and
-`images\*.png` with the same format as the Mac, plus `settings.json`.
+`images\*.png` with the same format as the Mac, plus `settings.json` (keys
+`textLimit`, `imageLimit`, `textPageSize`, `autoPaste`, `autoUpdate`,
+`hotKeyModifiers`, `hotKeyVk`, `language`).
 
 ## Build
 
@@ -43,20 +58,21 @@ to download on first launch if it is missing. Releases attach it as
 ```powershell
 .\publish\Klipski.exe            # tray icon + Ctrl+Shift+V
 .\publish\Klipski.exe --show     # also opens the menu at the cursor right away
-.\publish\Klipski.exe --settings # opens Customize…
+.\publish\Klipski.exe --settings # opens Settings…
 ```
 
 Other options: `--data-dir <folder>` uses another data folder (for tests),
 `--theme light|dark` forces the theme, `--lang <code>` forces the language,
 `--snapshot <folder>` renders the UI to PNG files without opening windows.
-Launching it again while it runs opens the menu.
+Launching it again while it runs opens the menu. `--updated` is passed by the
+updater to the restarted exe, which waits for the old instance to exit.
 
 ## Notes
 
 - **Ctrl+Shift+V** is the default to match ⌘⇧V on the Mac, but a global
   shortcut takes it away from every other app: in Chrome, Edge and VS Code it
-  normally means "paste as plain text". Pick another one in Customize… if you
-  need that. If the shortcut is already taken by another app, Customize… shows
+  normally means "paste as plain text". Pick another one in Settings… if you
+  need that. If the shortcut is already taken by another app, Settings… shows
   an error and a notification appears at startup.
 - Copying an image file in File Explorer adds the image to the history, but
   unlike the Mac the clipboard keeps the file, so copying files still works.
@@ -64,6 +80,15 @@ Launching it again while it runs opens the menu.
   not (Windows blocks input across privilege levels).
 - The strings come from `../Resources/*.lproj/Localizable.strings`, shared with
   the macOS app.
+
+## Updates
+
+The updater downloads the `Klipski_<version>_windows_x64.zip` asset of the
+latest release into `%TEMP%`, copies the new exe next to the running one as
+`Klipski.exe.new`, renames the running one to `Klipski.exe.old` and puts the new
+one in its place; if a step fails the old exe is put back. The old file is
+deleted at the next launch. A release without the Windows zip counts as "no
+update". The exe is unsigned, so there is no signature check.
 
 ## SmartScreen
 

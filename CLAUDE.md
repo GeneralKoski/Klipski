@@ -82,6 +82,20 @@ macOS e lo zip Windows (`Klipski_X.Y.Z_windows_x64.zip`, job `windows` dopo quel
   trascinando. Il menu tiene solo pagine/Testi, Immagini, cartelle, Impostazioni…, Pulisci
   cronologia, Esci: gli interruttori sono solo nelle Impostazioni.
 
+## Note client Windows
+
+- Parità con il Mac 1.1.9 raggiunta nella 1.2.0 (`Version` nel csproj): menu con pagine, cartelle e
+  scorciatoie, Impostazioni a quattro sezioni, aggiornamento automatico. Non ancora rilasciata: la
+  release si fa con il bump di `website/package.json` a 1.2.0, dopo la prova dell'utente.
+- Aggiornamento (`windows/Updater.cs`): ultima release GitHub, asset `_windows_x64.zip`, controllo
+  all'avvio e ogni 6 ore. Copia il nuovo exe come `Klipski.exe.new`, rinomina l'exe in uso in
+  `Klipski.exe.old`, mette il `.new` al suo posto e lo riavvia con `--updated` (aspetta il mutex
+  di istanza singola); se un passo fallisce rimette il vecchio, il `.old` si cancella all'avvio
+  successivo. Spento con `--data-dir`. L'exe non è firmato: nessuna verifica della firma.
+- Le scorciatoie per cartella stanno in `snippets.json` nel formato Mac (codici tasto Carbon,
+  modificatori cmd/shift/option/control) e si convertono con `MacKeys` (`Backup.cs`), così il file
+  resta leggibile dal Mac e dalle versioni precedenti.
+
 ## Stato al 03/12/2026
 
 - 1.1.3 rilasciata il 01/12/2026 (prima release firmata e notarizzata). 1.1.4 mai
@@ -95,7 +109,7 @@ macOS e lo zip Windows (`Klipski_X.Y.Z_windows_x64.zip`, job `windows` dopo quel
 - Se il rettangolo del cursore è vuoto (Slack a campo vuoto) il menu va sotto il campo,
   purché sia alto al massimo 120 punti; il Terminale (area grande) resta al mouse, voluto.
 - VS Code non dichiara il campo nemmeno con `AXManualAccessibility`: lì il menu va al mouse.
-- Windows: compila e passano i test di logica, mai provato su un PC.
+- Windows: l'utente lo usa ogni giorno su Windows. La 1.2.0 (parità con il Mac 1.1.9) è compilata in locale per la prova del 03/12, non ancora rilasciata.
 - Firma: dal 01/12/2026 Developer ID Dieffetech + notarizzazione (vedi sezione Release),
   provata in locale con esito "Notarized Developer ID". La prima release firmata dalla CI
   sarà la 1.1.3.
