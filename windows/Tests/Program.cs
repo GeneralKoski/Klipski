@@ -292,6 +292,8 @@ static class Tests
         Check(found.Select(i => i.Text).SequenceEqual(new[] { "t4", "t40", "t41", "t42", "t43", "t44" }), "la query cerca in tutti i testi, senza maiuscole e con trim");
         Check(HistoryPaging.Filter(texts, "zzz", (0, 20)).Count == 0, "nessun risultato");
         Check(HistoryPaging.Filter(texts, "", null).Count == 45, "senza pagina → tutto");
+        texts.Add(new ClipItem { Kind = ClipKind.Text, Text = null });
+        Check(HistoryPaging.Filter(texts, "t4", null).Count == 6, "testo nullo: la ricerca non lancia");
     }
 
     private static void SettingsNewDefaults()
@@ -342,18 +344,20 @@ static class Tests
         Check(mac != null && mac.TextPageSize == null, "backup del Mac senza textPageSize accettato");
     }
 
-    private static byte[] ReleaseJson(string tag, bool windows = true) => Encoding.UTF8.GetBytes(
+    private static byte[] ReleaseJson(string tag, bool windows = true, string zipUrl = "https://github.com/GeneralKoski/Klipski/releases/download/v1.2.1/k.zip") => Encoding.UTF8.GetBytes(
         "{\"tag_name\":\"" + tag + "\",\"assets\":[{\"name\":\"Klipski_1.2.1.dmg\",\"browser_download_url\":\"https://example.com/k.dmg\"}"
-        + (windows ? ",{\"name\":\"Klipski_1.2.1_windows_x64.zip\",\"browser_download_url\":\"https://example.com/k.zip\"}" : "") + "]}");
+        + (windows ? ",{\"name\":\"Klipski_1.2.1_windows_x64.zip\",\"browser_download_url\":\"" + zipUrl + "\"}" : "") + "]}");
 
     private static void ReleasePick()
     {
         var found = Updater.PickRelease(ReleaseJson("v1.2.1"), new Version(1, 2, 0));
-        Check(found != null && found.Version == new Version(1, 2, 1) && found.Zip.AbsoluteUri == "https://example.com/k.zip", "trovata la 1.2.1 con lo zip Windows");
+        Check(found != null && found.Version == new Version(1, 2, 1) && found.Zip.AbsoluteUri == "https://github.com/GeneralKoski/Klipski/releases/download/v1.2.1/k.zip", "trovata la 1.2.1 con lo zip Windows");
         Check(Updater.PickRelease(ReleaseJson("1.2.1"), new Version(1, 2, 0)) != null, "tag senza v");
         Check(Updater.PickRelease(ReleaseJson("v1.2.1"), new Version(1, 2, 1)) == null, "stessa versione: niente");
         Check(Updater.PickRelease(ReleaseJson("v1.2.1", windows: false), new Version(1, 2, 0)) == null, "senza asset Windows: niente");
         Check(Updater.PickRelease(ReleaseJson("latest"), new Version(1, 2, 0)) == null, "tag non numerico: niente");
+        Check(Updater.PickRelease(ReleaseJson("v1.2.1", zipUrl: "https://example.com/k.zip"), new Version(1, 2, 0)) == null, "host non GitHub: niente");
+        Check(Updater.PickRelease(ReleaseJson("v1.2.1", zipUrl: "http://github.com/GeneralKoski/Klipski/k.zip"), new Version(1, 2, 0)) == null, "http invece di https: niente");
         Check(Updater.PickRelease(ReleaseJson("1.10.0"), new Version(1, 9, 0)) != null, "1.10.0 > 1.9.0 (confronto numerico)");
     }
 

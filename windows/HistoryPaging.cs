@@ -15,7 +15,7 @@ static class HistoryPaging
     {
         query = query.Trim();
         if (query.Length > 0)
-            return texts.Where(i => i.Text!.Contains(query, StringComparison.CurrentCultureIgnoreCase)).ToList();
+            return texts.Where(i => (i.Text ?? "").Contains(query, StringComparison.CurrentCultureIgnoreCase)).ToList();
         return page is { } p ? texts.Skip(p.Start).Take(p.End - p.Start).ToList() : texts.ToList();
     }
 }

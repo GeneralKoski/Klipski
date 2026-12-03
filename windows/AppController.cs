@@ -73,8 +73,8 @@ sealed class AppController
         var index = id - FolderHotKeyBase;
         if (index < 0 || index >= Snippets.Folders.Count) return;
         // A menu aperto la scorciatoia di una cartella salta lì invece di chiudere.
-        if (menu.IsOpen) menu.Highlight(FolderRow(index), openChild: true);
-        else ShowMenu(atCaret: true, highlightRow: FolderRow(index), openChild: true);
+        if (menu.RootEntries is { } open) menu.Highlight(FolderRow(open, index), openChild: true);
+        else ShowMenu(atCaret: true, highlightRow: FolderRow(BuildMenu(), index), openChild: true);
     }
 
     /// Una scorciatoia per ogni cartella che ne ha una (id 100 + indice); una registrazione fallita salta solo quella cartella.
@@ -137,7 +137,8 @@ sealed class AppController
         return pages.Select(p => TextMenu($"{p.Start + 1}\u2013{p.End}", texts, p)).ToList();
     }
 
-    private int FolderRow(int index) => TextMenus().Count + 2 + index;
+    /// Le cartelle iniziano dopo il primo separatore (quello sotto "Immagini"), contato sul menu davvero mostrato.
+    private static int FolderRow(IEnumerable<MenuEntry> root, int index) => root.ToList().FindIndex(e => e.Separator) + 1 + index;
 
     /// Senza ricerca i testi della pagina (o tutti), con la ricerca i risultati di tutto lo storico.
     private MenuEntry TextMenu(string title, List<ClipItem> texts, (int Start, int End)? page)
@@ -294,7 +295,7 @@ sealed class AppController
     /// Registra la nuova scorciatoia; se è occupata rimette la precedente e restituisce false.
     public bool SetHotKey(HotKeyCombo combo)
     {
-        if (messages == null) return false;
+        if (messages == null || Snippets.Folders.Any(f => f.WindowsHotKey == combo)) return false;
         if (!messages.RegisterHotKey(MainHotKeyId, combo))
         {
             HotKeyRegistered = messages.RegisterHotKey(MainHotKeyId, Settings.HotKey);

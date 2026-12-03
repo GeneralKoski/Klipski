@@ -12,6 +12,7 @@ sealed class Updater(Action onRestart)
     public record UpdateInfo(Version Version, Uri Zip);
 
     private static readonly Uri LatestRelease = new("https://api.github.com/repos/GeneralKoski/Klipski/releases/latest");
+    private static readonly string[] TrustedHosts = ["github.com", "objects.githubusercontent.com", "release-assets.githubusercontent.com"];
     private static readonly HttpClient Http = CreateClient();
 
     private static HttpClient CreateClient()
@@ -60,7 +61,10 @@ sealed class Updater(Action onRestart)
         foreach (var asset in doc.RootElement.GetProperty("assets").EnumerateArray())
         {
             if (asset.GetProperty("name").GetString()?.EndsWith("_windows_x64.zip", StringComparison.OrdinalIgnoreCase) == true)
-                return new UpdateInfo(version, new Uri(asset.GetProperty("browser_download_url").GetString()!));
+            {
+                var zip = new Uri(asset.GetProperty("browser_download_url").GetString()!);
+                return zip.Scheme == Uri.UriSchemeHttps && TrustedHosts.Contains(zip.Host, StringComparer.OrdinalIgnoreCase) ? new UpdateInfo(version, zip) : null;
+            }
         }
         return null;
     }
@@ -125,7 +129,8 @@ sealed class Updater(Action onRestart)
         }
         catch
         {
-            try { File.Delete(staged); } catch { }
+            // Se anche il ripristino del .old è fallito il .new è l'unico exe rimasto: non va cancellato.
+            if (File.Exists(installedExe)) try { File.Delete(staged); } catch { }
             throw;
         }
     }

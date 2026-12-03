@@ -20,6 +20,7 @@ sealed class MenuController
     private MenuEntry? previewEntry;
 
     public bool IsOpen => stack.Count > 0;
+    public IEnumerable<MenuEntry>? RootEntries => stack.Count > 0 ? stack[0].Entries : null;
     public DateTime ClosedAt { get; private set; } = DateTime.MinValue;
 
     public MenuController()
