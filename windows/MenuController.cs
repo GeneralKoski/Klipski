@@ -20,6 +20,7 @@ sealed class MenuController
     private MenuEntry? previewEntry;
 
     public bool IsOpen => stack.Count > 0;
+    public DateTime ClosedAt { get; private set; } = DateTime.MinValue;
 
     public MenuController()
     {
@@ -33,7 +34,8 @@ sealed class MenuController
     }
 
     /// Apre il menu principale al mouse oppure, con atCaret, dove si sta scrivendo (al mouse se l'app non lo dichiara).
-    public void Show(Func<List<MenuEntry>> build, bool atCaret = false)
+    /// highlightRow evidenzia una riga del menu principale; openChild apre anche il suo sottomenu con il fuoco dentro.
+    public void Show(Func<List<MenuEntry>> build, bool atCaret = false, int? highlightRow = null, bool openChild = false)
     {
         CloseAll();
         Theme.Refresh();
@@ -50,8 +52,20 @@ sealed class MenuController
             Place(root, () => PlaceAtCursor(root, cursor));
             root.Activate();
             Native.SetForegroundWindow(root.Hwnd);
+            if (highlightRow is { } row) Highlight(row, openChild);
         };
         root.Show();
+    }
+
+    public void Highlight(int row, bool openChild)
+    {
+        if (stack.Count == 0) return;
+        var root = stack[0];
+        Schedule(null);
+        CloseChildren(root);
+        Focus(root);
+        root.Select(row);
+        if (openChild && root.SelectedEntry?.Submenu != null) EnterChild(root);
     }
 
     public void CloseAll()
@@ -61,6 +75,7 @@ sealed class MenuController
         previewEntry = null;
         preview.Hide();
         var windows = stack.ToList();
+        if (windows.Count > 0) ClosedAt = DateTime.Now;
         stack.Clear();
         focus = null;
         foreach (var window in windows) window.Close();

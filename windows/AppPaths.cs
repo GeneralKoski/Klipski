@@ -3,8 +3,10 @@ namespace Klipski;
 /// Cartella dei dati: %APPDATA%\Klipski, oppure quella passata con --data-dir (test).
 static class AppPaths
 {
-    public static string SupportDirectory { get; set; } =
+    public static readonly string DefaultSupportDirectory =
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Klipski");
+
+    public static string SupportDirectory { get; set; } = DefaultSupportDirectory;
 
     public static string ImagesDirectory => Path.Combine(SupportDirectory, "images");
 

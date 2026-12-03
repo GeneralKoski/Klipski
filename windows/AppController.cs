@@ -8,7 +8,11 @@ namespace Klipski;
 /// Equivalente di AppDelegate: costruisce il menu e gestisce le azioni.
 sealed class AppController
 {
+    private const int MainHotKeyId = 1, FolderHotKeyBase = 100;
+
     private readonly MenuController menu = new();
+    private readonly Updater updater;
+    private int folderHotKeyCount;
     private ClipboardService? clipboard;
     private MessageWindow? messages;
     private SettingsWindow? settings;
@@ -23,57 +27,130 @@ sealed class AppController
         Loc.Load(language ?? Settings.Language);
         History = new HistoryStore(Settings.TextLimit, Settings.ImageLimit);
         Snippets = new SnippetStore();
+        updater = new Updater(() => Application.Current.Dispatcher.Invoke(Quit));
     }
 
     /// Avvia appunti, scorciatoia globale e icona nella tray (non in modalità --snapshot).
     public void Start()
     {
         clipboard = new ClipboardService(History);
-        messages = new MessageWindow { HotKeyPressed = () => ShowMenu(atCaret: true), TrayClicked = () => ShowMenu() };
+        messages = new MessageWindow { HotKeyPressed = OnHotKey, TrayClicked = () => ShowMenu() };
         clipboard.OnChange = messages.FlashTray;
         clipboard.Start();
         messages.AddTrayIcon();
         Application.Current.Exit += (_, _) => messages.RemoveTrayIcon();
         Paster.StartTracking();
-        HotKeyRegistered = messages.RegisterHotKey(Settings.HotKey);
+        HotKeyRegistered = messages.RegisterHotKey(MainHotKeyId, Settings.HotKey);
         if (!HotKeyRegistered) messages.ShowBalloon(Loc.L("%@ è già usata da un'altra app: scegline un'altra.", Settings.HotKey));
+        Snippets.OnChange = RegisterFolderHotKeys;
+        RegisterFolderHotKeys();
+
+        updater.OnUpdateFound = update => Application.Current.Dispatcher.BeginInvoke(() => InstallInBackground(update));
+        // Le build di prova (--data-dir) non si aggiornano da sole.
+        if (AppPaths.SupportDirectory == AppPaths.DefaultSupportDirectory) updater.Start();
     }
 
-    public void ShowMenu(bool atCaret = false)
+    /// Come showMenu su Mac: a menu aperto lo chiude; le pressioni arrivate mentre era aperto non lo riaprono subito.
+    public void ShowMenu(bool atCaret = false, int? highlightRow = null, bool openChild = false)
     {
+        if (menu.IsOpen)
+        {
+            menu.CloseAll();
+            return;
+        }
+        if (DateTime.Now - menu.ClosedAt < TimeSpan.FromSeconds(0.3)) return;
         Paster.RememberForeground();
-        menu.Show(BuildMenu, atCaret);
+        menu.Show(BuildMenu, atCaret, highlightRow, openChild);
+    }
+
+    private void OnHotKey(int id)
+    {
+        if (id == MainHotKeyId)
+        {
+            ShowMenu(atCaret: true, highlightRow: 0);
+            return;
+        }
+        var index = id - FolderHotKeyBase;
+        if (index < 0 || index >= Snippets.Folders.Count) return;
+        // A menu aperto la scorciatoia di una cartella salta lì invece di chiudere.
+        if (menu.IsOpen) menu.Highlight(FolderRow(index), openChild: true);
+        else ShowMenu(atCaret: true, highlightRow: FolderRow(index), openChild: true);
+    }
+
+    /// Una scorciatoia per ogni cartella che ne ha una (id 100 + indice); una registrazione fallita salta solo quella cartella.
+    private void RegisterFolderHotKeys()
+    {
+        if (messages == null) return;
+        for (var i = 0; i < folderHotKeyCount; i++) messages.UnregisterHotKey(FolderHotKeyBase + i);
+        folderHotKeyCount = Snippets.Folders.Count;
+        for (var i = 0; i < folderHotKeyCount; i++)
+            if (Snippets.Folders[i].WindowsHotKey is { } combo) messages.RegisterHotKey(FolderHotKeyBase + i, combo);
+    }
+
+    /// Imposta (o con null rimuove) la scorciatoia di una cartella; false se Windows non la registra
+    /// o se non ha un equivalente Mac (snippets.json la salva nel formato del Mac).
+    public bool SetFolderHotKey(int index, HotKeyCombo? combo)
+    {
+        if (combo is { } c)
+        {
+            if (MacKeys.ToMac(c) == null || messages == null) return false;
+            messages.UnregisterHotKey(FolderHotKeyBase + index);
+            if (!messages.RegisterHotKey(FolderHotKeyBase + index, c))
+            {
+                RegisterFolderHotKeys();
+                return false;
+            }
+        }
+        Snippets.SetFolderHotKey(index, combo);
+        return true;
     }
 
     // MARK: - Menu (come AppDelegate.menuNeedsUpdate)
 
     public List<MenuEntry> BuildMenu()
     {
-        var entries = new List<MenuEntry> { TextMenu(), ImageMenu(), MenuEntry.Divider };
+        var entries = TextMenus();
+        entries.Add(ImageMenu());
+        entries.Add(MenuEntry.Divider);
         entries.AddRange(SnippetFolders());
         entries.Add(MenuEntry.Divider);
-        entries.Add(new MenuEntry { Title = Loc.L("Incolla automaticamente"), Checked = Settings.AutoPaste, Action = ToggleAutoPaste });
-        entries.Add(new MenuEntry { Title = Loc.L("Avvia al login"), Checked = LoginItem.IsEnabled, Action = () => LoginItem.SetEnabled(!LoginItem.IsEnabled) });
-        entries.Add(MenuEntry.Divider);
-        entries.Add(new MenuEntry { Title = Loc.L("Personalizza…"), Action = OpenCustomizer });
+        entries.Add(new MenuEntry { Title = Loc.L("Impostazioni…"), Shortcut = "Ctrl+V", ShortcutKey = Key.V, Action = OpenCustomizer });
+        // Il controllo manuale sta nelle Impostazioni: nel menu compare solo quando c'è una versione nuova.
+        if (updater.IsInstalling || updater.Available != null)
+            entries.Add(new MenuEntry
+            {
+                Title = updater.Available is { } update ? Loc.L("Aggiorna alla versione %@", update.Version) : Loc.L("Aggiornamento in corso…"),
+                Enabled = !updater.IsInstalling,
+                Action = CheckForUpdates
+            });
         entries.Add(new MenuEntry { Title = Loc.L("Pulisci cronologia"), Action = History.Clear });
         entries.Add(new MenuEntry { Title = Loc.L("Esci"), Shortcut = "Ctrl+Q", ShortcutKey = Key.Q, Action = Quit });
         return entries;
     }
 
-    private MenuEntry TextMenu()
+    /// Con la paginazione le pagine ("1–20", "21–40"...) stanno direttamente nel menu al posto di "Testi (N)".
+    private List<MenuEntry> TextMenus()
     {
         var texts = History.TextItems.ToList();
+        var pages = HistoryPaging.Pages(texts.Count, Settings.TextPageSize);
+        if (pages.Count == 0) return new List<MenuEntry> { TextMenu(Loc.L("Testi (%d)", texts.Count), texts, null) };
+        return pages.Select(p => TextMenu($"{p.Start + 1}\u2013{p.End}", texts, p)).ToList();
+    }
+
+    private int FolderRow(int index) => TextMenus().Count + 2 + index;
+
+    /// Senza ricerca i testi della pagina (o tutti), con la ricerca i risultati di tutto lo storico.
+    private MenuEntry TextMenu(string title, List<ClipItem> texts, (int Start, int End)? page)
+    {
         return new MenuEntry
         {
-            Title = Loc.L("Testi (%d)", texts.Count),
+            Title = title,
             Searchable = true,
             Submenu = query =>
             {
-                var q = query.Trim().ToLowerInvariant();
-                var filtered = q.Length == 0 ? texts : texts.Where(i => (i.Text ?? "").ToLowerInvariant().Contains(q)).ToList();
+                var filtered = HistoryPaging.Filter(texts, query, page);
                 if (filtered.Count == 0)
-                    return new List<MenuEntry> { new() { Title = q.Length == 0 ? Loc.L("Vuoto") : Loc.L("Nessun risultato"), Enabled = false } };
+                    return new List<MenuEntry> { new() { Title = query.Trim().Length == 0 ? Loc.L("Vuoto") : Loc.L("Nessun risultato"), Enabled = false } };
                 return filtered.Select(item => new MenuEntry
                 {
                     // Elemento riservato (es. password): titolo oscurato, il contenuto si incolla normalmente.
@@ -108,10 +185,12 @@ sealed class AppController
     private IEnumerable<MenuEntry> SnippetFolders()
     {
         if (Snippets.Folders.Count == 0)
-            return new[] { new MenuEntry { Title = Loc.L("Nessuno snippet (crea da Personalizza…)"), Enabled = false } };
+            return new[] { new MenuEntry { Title = Loc.L("Nessuno snippet (crea da Impostazioni…)"), Enabled = false } };
         return Snippets.Folders.Select(folder => new MenuEntry
         {
             Title = folder.Name,
+            Icon = "\uE8B7",
+            Shortcut = folder.WindowsHotKey?.ToString(),
             Submenu = _ => folder.Snippets.Count == 0
                 ? new List<MenuEntry> { new() { Title = Loc.L("Vuota"), Enabled = false } }
                 : folder.Snippets.Select(snippet => new MenuEntry { Title = snippet.Title, Action = () => SelectSnippet(snippet) }).ToList()
@@ -143,10 +222,43 @@ sealed class AppController
         Paster.Restore(Settings.AutoPaste);
     }
 
-    private void ToggleAutoPaste()
+    public bool AutoUpdate
     {
-        Settings.AutoPaste = !Settings.AutoPaste;
-        Settings.Save();
+        get => Settings.AutoUpdate;
+        set
+        {
+            Settings.AutoUpdate = value;
+            Settings.Save();
+        }
+    }
+
+    /// Aggiornamento automatico: non a menu o Impostazioni aperti, lì si riprova al controllo successivo.
+    private async void InstallInBackground(Updater.UpdateInfo update)
+    {
+        if (!Settings.AutoUpdate || menu.IsOpen || settings != null) return;
+        try { await updater.InstallAsync(update); }
+        catch (Exception) { }
+    }
+
+    /// Controllo manuale (voce di menu e Impostazioni): si ricontrolla sempre, la versione trovata prima potrebbe non essere più l'ultima.
+    public async void CheckForUpdates()
+    {
+        try
+        {
+            if (await updater.CheckAsync() is { } update) await updater.InstallAsync(update);
+            else Notify(Loc.L("Klipski è aggiornato"), Loc.L("Hai già l'ultima versione (%@).", Updater.CurrentVersion));
+        }
+        catch (Exception e)
+        {
+            Notify(Loc.L("Aggiornamento non riuscito"), e.Message);
+        }
+    }
+
+    /// Dialogo se le Impostazioni sono aperte, altrimenti notifica dalla tray.
+    private void Notify(string title, string info)
+    {
+        if (settings != null) Dialog.Message(settings, title, info);
+        else messages?.ShowBalloon(info, title);
     }
 
     public void OpenCustomizer()
@@ -182,9 +294,9 @@ sealed class AppController
     public bool SetHotKey(HotKeyCombo combo)
     {
         if (messages == null) return false;
-        if (!messages.RegisterHotKey(combo))
+        if (!messages.RegisterHotKey(MainHotKeyId, combo))
         {
-            HotKeyRegistered = messages.RegisterHotKey(Settings.HotKey);
+            HotKeyRegistered = messages.RegisterHotKey(MainHotKeyId, Settings.HotKey);
             return false;
         }
         Settings.HotKey = combo;
@@ -197,8 +309,8 @@ sealed class AppController
     public void SuspendHotKey(bool suspend)
     {
         if (messages == null) return;
-        if (suspend) messages.UnregisterHotKey();
-        else HotKeyRegistered = messages.RegisterHotKey(Settings.HotKey);
+        if (suspend) messages.UnregisterHotKey(MainHotKeyId);
+        else HotKeyRegistered = messages.RegisterHotKey(MainHotKeyId, Settings.HotKey);
     }
 
     public void SaveSnippets() => Snippets.Save();

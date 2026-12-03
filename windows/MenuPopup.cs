@@ -12,9 +12,9 @@ sealed class MenuEntry
 {
     public string Title = "";
     public string? Detail;
+    public string? Icon;
     public string? Shortcut;
     public Key ShortcutKey;
-    public bool? Checked;
     public bool Enabled = true;
     public bool Separator;
     public ImageSource? Thumbnail;
@@ -174,10 +174,11 @@ sealed class MenuPopup : Window
         parts.Gutter.Foreground = ink;
         parts.Label.Foreground = ink;
         if (parts.Detail != null) parts.Detail.Foreground = ink2;
-        if (parts.Accessory != null) parts.Accessory.Foreground = ink2;
+        if (parts.Shortcut != null) parts.Shortcut.Foreground = ink2;
+        if (parts.Arrow != null) parts.Arrow.Foreground = ink2;
     }
 
-    private sealed record RowParts(TextBlock Gutter, TextBlock Label, Run? Detail, TextBlock? Accessory);
+    private sealed record RowParts(TextBlock Gutter, TextBlock Label, Run? Detail, TextBlock? Shortcut, TextBlock? Arrow);
 
     private FrameworkElement MakeRow(MenuEntry entry, int index)
     {
@@ -186,12 +187,16 @@ sealed class MenuPopup : Window
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        // Colonna fissa della freccia anche sulle voci con solo la scorciatoia: così Ctrl+V, Ctrl+Q e le scorciatoie delle cartelle restano allineate.
+        var hasAccessory = entry.Submenu != null || entry.Shortcut != null;
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(hasAccessory ? 18 : 0) });
 
         var gutter = new TextBlock
         {
-            Text = entry.Checked == true ? "\uE73E" : "",
+            Text = entry.Icon ?? "",
             FontFamily = Theme.Icons,
-            FontSize = 11,
+            FontSize = 13,
+            Margin = new Thickness(0, 0, 2, 0),
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center
         };
@@ -229,28 +234,28 @@ sealed class MenuPopup : Window
         Grid.SetColumn(label, 2);
         grid.Children.Add(label);
 
-        TextBlock? accessory = null;
+        TextBlock? shortcut = null;
+        if (entry.Shortcut != null)
+        {
+            shortcut = new TextBlock { Text = entry.Shortcut, FontSize = 13, Margin = new Thickness(18, 0, 0, 0), FlowDirection = FlowDirection.LeftToRight, Foreground = Theme.Ink2, VerticalAlignment = VerticalAlignment.Center };
+            Grid.SetColumn(shortcut, 3);
+            grid.Children.Add(shortcut);
+        }
+        TextBlock? arrow = null;
         if (entry.Submenu != null)
         {
-            accessory = new TextBlock
+            arrow = new TextBlock
             {
                 Text = Loc.RightToLeft ? "\uE76B" : "\uE76C",
                 FontFamily = Theme.Icons,
                 FontSize = 10,
-                Margin = new Thickness(18, 0, 0, 0),
-                FlowDirection = FlowDirection.LeftToRight
+                FlowDirection = FlowDirection.LeftToRight,
+                HorizontalAlignment = HorizontalAlignment.Right,
+                VerticalAlignment = VerticalAlignment.Center,
+                Foreground = Theme.Ink2
             };
-        }
-        else if (entry.Shortcut != null)
-        {
-            accessory = new TextBlock { Text = entry.Shortcut, FontSize = 13, Margin = new Thickness(18, 0, 0, 0), FlowDirection = FlowDirection.LeftToRight };
-        }
-        if (accessory != null)
-        {
-            accessory.Foreground = Theme.Ink2;
-            accessory.VerticalAlignment = VerticalAlignment.Center;
-            Grid.SetColumn(accessory, 3);
-            grid.Children.Add(accessory);
+            Grid.SetColumn(arrow, 4);
+            grid.Children.Add(arrow);
         }
 
         var row = new Border
@@ -260,7 +265,7 @@ sealed class MenuPopup : Window
             Padding = new Thickness(2, 0, 10, 0),
             CornerRadius = new CornerRadius(5),
             Background = Brushes.Transparent,
-            Tag = new RowParts(gutter, label, detail, accessory)
+            Tag = new RowParts(gutter, label, detail, shortcut, arrow)
         };
         if (entry.Selectable)
         {

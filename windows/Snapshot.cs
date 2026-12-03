@@ -15,6 +15,8 @@ static class Snapshot
     public static void Run(AppController app, string folder)
     {
         Directory.CreateDirectory(folder);
+        // Le pagine di testi sono in numero variabile: Immagini sta subito prima del primo separatore, le cartelle subito dopo.
+        var divider = app.BuildMenu().FindIndex(e => e.Separator);
         foreach (var dark in new[] { false, true })
         {
             Theme.Forced = dark;
@@ -22,8 +24,8 @@ static class Snapshot
             var suffix = dark ? "dark" : "light";
             Save(MenuScene(app, row: 0, childRow: 0, query: null), Path.Combine(folder, $"menu-texts-{suffix}.png"));
             Save(MenuScene(app, row: 0, childRow: -1, query: "git"), Path.Combine(folder, $"menu-search-{suffix}.png"));
-            Save(MenuScene(app, row: 1, childRow: 0, query: null), Path.Combine(folder, $"menu-images-{suffix}.png"));
-            Save(MenuScene(app, row: 3, childRow: 1, query: null), Path.Combine(folder, $"menu-snippets-{suffix}.png"));
+            Save(MenuScene(app, row: divider - 1, childRow: 0, query: null), Path.Combine(folder, $"menu-images-{suffix}.png"));
+            Save(MenuScene(app, row: divider + 1, childRow: 1, query: null), Path.Combine(folder, $"menu-snippets-{suffix}.png"));
             Save(SettingsScene(app), Path.Combine(folder, $"settings-{suffix}.png"));
         }
         Theme.Forced = false;

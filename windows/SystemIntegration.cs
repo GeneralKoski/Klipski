@@ -9,14 +9,14 @@ namespace Klipski;
 /// Finestra nascosta che riceve i messaggi di sistema: scorciatoia globale, icona nella tray, cambio tema.
 sealed class MessageWindow
 {
-    private const int HotKeyId = 1;
     private const int TrayMessage = 0x8001;
 
     private readonly HwndSource source;
     private readonly uint taskbarCreated = Native.RegisterWindowMessage("TaskbarCreated");
     private IntPtr icon;
 
-    public Action? HotKeyPressed;
+    /// Id della scorciatoia premuta: 1 la principale, 100 + indice quelle delle cartelle.
+    public Action<int>? HotKeyPressed;
     public Action? TrayClicked;
 
     public MessageWindow()
@@ -25,13 +25,13 @@ sealed class MessageWindow
         source.AddHook(WndProc);
     }
 
-    public bool RegisterHotKey(HotKeyCombo combo)
+    public bool RegisterHotKey(int id, HotKeyCombo combo)
     {
-        Native.UnregisterHotKey(source.Handle, HotKeyId);
-        return Native.RegisterHotKey(source.Handle, HotKeyId, combo.Modifiers | Native.MOD_NOREPEAT, combo.Vk);
+        Native.UnregisterHotKey(source.Handle, id);
+        return Native.RegisterHotKey(source.Handle, id, combo.Modifiers | Native.MOD_NOREPEAT, combo.Vk);
     }
 
-    public void UnregisterHotKey() => Native.UnregisterHotKey(source.Handle, HotKeyId);
+    public void UnregisterHotKey(int id) => Native.UnregisterHotKey(source.Handle, id);
 
     public void AddTrayIcon() => UpdateTray(Native.NIM_ADD);
 
@@ -54,11 +54,11 @@ sealed class MessageWindow
         timer.Start();
     }
 
-    public void ShowBalloon(string text)
+    public void ShowBalloon(string text, string title = "Klipski")
     {
         var data = TrayData();
         data.uFlags = Native.NIF_INFO;
-        data.szInfoTitle = "Klipski";
+        data.szInfoTitle = title;
         data.szInfo = text;
         data.dwInfoFlags = Native.NIIF_WARNING;
         Native.Shell_NotifyIcon(Native.NIM_MODIFY, ref data);
@@ -90,9 +90,9 @@ sealed class MessageWindow
 
     private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
     {
-        if (msg == Native.WM_HOTKEY && wParam.ToInt32() == HotKeyId)
+        if (msg == Native.WM_HOTKEY)
         {
-            HotKeyPressed?.Invoke();
+            HotKeyPressed?.Invoke(wParam.ToInt32());
             handled = true;
         }
         else if (msg == TrayMessage && lParam.ToInt32() is Native.WM_LBUTTONUP or Native.WM_RBUTTONUP)
