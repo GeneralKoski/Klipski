@@ -366,6 +366,7 @@ static class Tests
         File.WriteAllText(fresh, "new");
         Updater.Swap(exe, fresh);
         Check(File.ReadAllText(exe) == "new" && File.ReadAllText(exe + ".old") == "old", "exe nuovo e .old col vecchio");
+        Check(!File.Exists(exe + ".new"), "nessun .new dopo la sostituzione");
 
         File.WriteAllText(exe, "second");
         Updater.Swap(exe, fresh);
@@ -379,5 +380,6 @@ static class Tests
         var threw = false;
         try { Updater.Swap(exe, Path.Combine(dir, "missing.exe")); } catch { threw = true; }
         Check(threw && File.ReadAllText(exe) == "old", "newExe inesistente: eccezione e exe intatto");
+        Check(!File.Exists(exe + ".new") && !File.Exists(exe + ".old"), "nessun .new né .old dopo il fallimento");
     }
 }

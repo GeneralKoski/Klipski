@@ -15,7 +15,6 @@ static class Program
         string? Option(string name) => Array.IndexOf(args, name) is var i and >= 0 && i + 1 < args.Length ? args[i + 1] : null;
 
         if (Option("--data-dir") is { } dataDir) AppPaths.SupportDirectory = Path.GetFullPath(dataDir);
-        Updater.CleanupOld(Environment.ProcessPath!);
         Theme.Forced = Option("--theme") switch { "dark" => true, "light" => false, _ => null };
         Theme.Refresh();
 
@@ -31,6 +30,8 @@ static class Program
             showSignal.Set();
             return;
         }
+
+        Updater.CleanupOld(Environment.ProcessPath!);
 
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("pack://application:,,,/Klipski;component/Fluent.xaml") });

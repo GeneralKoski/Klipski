@@ -34,7 +34,8 @@ sealed class Updater(Action onRestart)
     }
 
     public UpdateInfo? Available { get; private set; }
-    public bool IsInstalling { get; private set; }
+    private int installing;
+    public bool IsInstalling => Volatile.Read(ref installing) == 1;
     public Action<UpdateInfo>? OnUpdateFound { get; set; }
     private Timer? timer;
 
@@ -58,7 +59,7 @@ sealed class Updater(Action onRestart)
         if (!Version.TryParse(tag.TrimStart('v'), out var version) || version <= current) return null;
         foreach (var asset in doc.RootElement.GetProperty("assets").EnumerateArray())
         {
-            if (asset.GetProperty("name").GetString()?.EndsWith("_windows_x64.zip") == true)
+            if (asset.GetProperty("name").GetString()?.EndsWith("_windows_x64.zip", StringComparison.OrdinalIgnoreCase) == true)
                 return new UpdateInfo(version, new Uri(asset.GetProperty("browser_download_url").GetString()!));
         }
         return null;
@@ -72,15 +73,17 @@ sealed class Updater(Action onRestart)
 
     public async Task InstallAsync(UpdateInfo update)
     {
-        IsInstalling = true;
+        if (Interlocked.CompareExchange(ref installing, 1, 0) != 0) return;
         var work = Path.Combine(Path.GetTempPath(), "Klipski-update-" + Guid.NewGuid().ToString("N"));
         try
         {
             Directory.CreateDirectory(work);
             var zip = Path.Combine(work, "Klipski.zip");
-            await using (var download = await Http.GetStreamAsync(update.Zip))
+            // Il timeout di HttpClient copre solo gli header: senza questo una connessione ferma blocca l'aggiornamento per sempre.
+            using var cancel = new CancellationTokenSource(TimeSpan.FromMinutes(5));
+            await using (var download = await Http.GetStreamAsync(update.Zip, cancel.Token))
             await using (var file = File.Create(zip))
-                await download.CopyToAsync(file);
+                await download.CopyToAsync(file, cancel.Token);
             ZipFile.ExtractToDirectory(zip, Path.Combine(work, "new"));
 
             var installed = Environment.ProcessPath!;
@@ -89,7 +92,7 @@ sealed class Updater(Action onRestart)
         }
         catch
         {
-            IsInstalling = false;
+            Volatile.Write(ref installing, 0);
             throw;
         }
         finally
@@ -99,19 +102,30 @@ sealed class Updater(Action onRestart)
         onRestart();
     }
 
-    /// Un exe in esecuzione si può rinominare ma non sovrascrivere: il vecchio diventa .old (cancellato al riavvio).
+    /// Un exe in esecuzione si può rinominare ma non sovrascrivere: il nuovo viene copiato prima accanto (.new),
+    /// poi il vecchio diventa .old (cancellato al riavvio) e il .new prende il suo posto. Un crash a metà non lascia mai un exe mancante o troncato.
     public static void Swap(string installedExe, string newExe)
     {
         var old = installedExe + ".old";
-        File.Delete(old);
-        File.Move(installedExe, old);
+        var staged = installedExe + ".new";
+        File.Copy(newExe, staged, overwrite: true);
         try
         {
-            File.Copy(newExe, installedExe);
+            File.Delete(old);
+            File.Move(installedExe, old);
+            try
+            {
+                File.Move(staged, installedExe);
+            }
+            catch
+            {
+                try { File.Move(old, installedExe, overwrite: true); } catch { }
+                throw;
+            }
         }
         catch
         {
-            File.Move(old, installedExe, overwrite: true);
+            try { File.Delete(staged); } catch { }
             throw;
         }
     }
