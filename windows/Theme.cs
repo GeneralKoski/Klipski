@@ -75,6 +75,8 @@ static class Theme
         Set("SubtleHover", "#09000000", "#0FFFFFFF");
         Set("SubtlePressed", "#06000000", "#0AFFFFFF");
         Set("Divider", "#0F000000", "#15FFFFFF");
+        Set("LayerFill", "#80FFFFFF", "#4C3A3A3A");
+        Set("TextCritical", "#FFC42B1C", "#FFFF99A4");
         Set("FlyoutFill", "#FFF9F9F9", "#FF2C2C2C");
         Set("FlyoutStroke", "#0F000000", "#33000000");
         Set("WindowFill", BackdropSupported ? "#00000000" : "#FFF3F3F3", BackdropSupported ? "#00000000" : "#FF202020");

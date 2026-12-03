@@ -6,7 +6,7 @@ namespace Klipski;
 
 static class Program
 {
-    /// Opzioni: --show apre subito il menu al cursore, --settings apre Personalizza…,
+    /// Opzioni: --show apre subito il menu al cursore, --settings apre Impostazioni…,
     /// --data-dir <cartella> usa un'altra cartella dati (test), --theme light|dark forza il tema,
     /// --lang <codice> forza la lingua, --snapshot <cartella> salva la UI in PNG senza mostrare finestre.
     [STAThread]

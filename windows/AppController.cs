@@ -114,7 +114,7 @@ sealed class AppController
         entries.Add(MenuEntry.Divider);
         entries.AddRange(SnippetFolders());
         entries.Add(MenuEntry.Divider);
-        entries.Add(new MenuEntry { Title = Loc.L("Impostazioni…"), Shortcut = "Ctrl+V", ShortcutKey = Key.V, Action = OpenCustomizer });
+        entries.Add(new MenuEntry { Title = Loc.L("Impostazioni…"), Shortcut = "Ctrl+V", ShortcutKey = Key.V, Action = () => OpenCustomizer() });
         // Il controllo manuale sta nelle Impostazioni: nel menu compare solo quando c'è una versione nuova.
         if (updater.IsInstalling || updater.Available != null)
             entries.Add(new MenuEntry
@@ -246,26 +246,27 @@ sealed class AppController
         try
         {
             if (await updater.CheckAsync() is { } update) await updater.InstallAsync(update);
-            else Notify(Loc.L("Klipski è aggiornato"), Loc.L("Hai già l'ultima versione (%@).", Updater.CurrentVersion));
+            else Notify(Loc.L("Klipski è aggiornato"), Loc.L("Hai già l'ultima versione (%@).", Updater.CurrentVersion), Native.NIIF_INFO);
         }
         catch (Exception e)
         {
-            Notify(Loc.L("Aggiornamento non riuscito"), e.Message);
+            Notify(Loc.L("Aggiornamento non riuscito"), e.Message, Native.NIIF_WARNING);
         }
     }
 
     /// Dialogo se le Impostazioni sono aperte, altrimenti notifica dalla tray.
-    private void Notify(string title, string info)
+    private void Notify(string title, string info, uint icon)
     {
         if (settings != null) Dialog.Message(settings, title, info);
-        else messages?.ShowBalloon(info, title);
+        else messages?.ShowBalloon(info, title, icon);
     }
 
-    public void OpenCustomizer()
+    public void OpenCustomizer(int section = 0)
     {
         if (settings == null)
         {
             settings = new SettingsWindow(this);
+            settings.ShowSection(section);
             settings.Closed += (_, _) => settings = null;
         }
         settings.Show();
@@ -305,12 +306,18 @@ sealed class AppController
         return true;
     }
 
-    /// Durante la registrazione la scorciatoia attuale va liberata, se no la intercetta Windows.
+    /// Durante la registrazione (principale o di una cartella) tutte le scorciatoie vanno liberate, se no le intercetta Windows.
     public void SuspendHotKey(bool suspend)
     {
         if (messages == null) return;
-        if (suspend) messages.UnregisterHotKey(MainHotKeyId);
-        else HotKeyRegistered = messages.RegisterHotKey(MainHotKeyId, Settings.HotKey);
+        if (suspend)
+        {
+            messages.UnregisterHotKey(MainHotKeyId);
+            for (var i = 0; i < folderHotKeyCount; i++) messages.UnregisterHotKey(FolderHotKeyBase + i);
+            return;
+        }
+        HotKeyRegistered = messages.RegisterHotKey(MainHotKeyId, Settings.HotKey);
+        RegisterFolderHotKeys();
     }
 
     public void SaveSnippets() => Snippets.Save();

@@ -54,13 +54,13 @@ sealed class MessageWindow
         timer.Start();
     }
 
-    public void ShowBalloon(string text, string title = "Klipski")
+    public void ShowBalloon(string text, string title = "Klipski", uint icon = Native.NIIF_WARNING)
     {
         var data = TrayData();
         data.uFlags = Native.NIF_INFO;
         data.szInfoTitle = title;
         data.szInfo = text;
-        data.dwInfoFlags = Native.NIIF_WARNING;
+        data.dwInfoFlags = icon;
         Native.Shell_NotifyIcon(Native.NIM_MODIFY, ref data);
     }
 

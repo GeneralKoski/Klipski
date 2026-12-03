@@ -26,13 +26,16 @@ static class Snapshot
             Save(MenuScene(app, row: 0, childRow: -1, query: "git"), Path.Combine(folder, $"menu-search-{suffix}.png"));
             Save(MenuScene(app, row: divider - 1, childRow: 0, query: null), Path.Combine(folder, $"menu-images-{suffix}.png"));
             Save(MenuScene(app, row: divider + 1, childRow: 1, query: null), Path.Combine(folder, $"menu-snippets-{suffix}.png"));
-            Save(SettingsScene(app), Path.Combine(folder, $"settings-{suffix}.png"));
+            var sections = new[] { "general", "history", "snippets", "backup" };
+            for (var i = 0; i < sections.Length; i++)
+                Save(SettingsScene(app, i), Path.Combine(folder, $"settings-{sections[i]}-{suffix}.png"));
         }
         Theme.Forced = false;
         Theme.Refresh();
         Loc.Load("ar");
         Save(MenuScene(app, row: 0, childRow: 0, query: null), Path.Combine(folder, "menu-texts-ar.png"));
-        Save(SettingsScene(app), Path.Combine(folder, "settings-ar.png"));
+        Save(SettingsScene(app, 0), Path.Combine(folder, "settings-ar.png"));
+        Save(SettingsScene(app, 2), Path.Combine(folder, "settings-snippets-ar.png"));
         Loc.Load("en");
         Save(MenuScene(app, row: 0, childRow: 0, query: null), Path.Combine(folder, "menu-texts-en.png"));
     }
@@ -104,9 +107,10 @@ static class Snapshot
         Child = new Image { Source = image, Stretch = Stretch.Uniform }
     };
 
-    private static FrameworkElement SettingsScene(AppController app)
+    private static FrameworkElement SettingsScene(AppController app, int section)
     {
         var window = new SettingsWindow(app);
+        window.ShowSection(section);
         window.SelectForPreview(0, 1);
         var content = (FrameworkElement)window.Content;
         window.Content = null;
@@ -123,7 +127,6 @@ static class Snapshot
         panel.Children.Add(content);
         var frame = new Border
         {
-            Width = window.Width,
             Child = panel,
             Background = Hex(Theme.Dark ? "#FF202020" : "#FFF3F3F3"),
             BorderBrush = Hex(Theme.Dark ? "#FF404040" : "#FFD0D0D0"),
