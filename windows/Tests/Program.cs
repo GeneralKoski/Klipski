@@ -31,6 +31,8 @@ static class Tests
             Run(root, "impostazioni: pagina testi e aggiornamento automatico", SettingsNewDefaults);
             Run(root, "scorciatoie delle cartelle", FolderHotKeys);
             Run(root, "backup: testi per pagina", BackupPageSize);
+            Run(root, "aggiornamenti: scelta della release", ReleasePick);
+            Run(root, "aggiornamenti: sostituzione dell'exe", UpdaterSwap);
         }
         finally
         {
@@ -338,5 +340,44 @@ static class Tests
         Check(doc.RootElement.GetProperty("textPageSize").GetInt32() == 30, "textPageSize esportato");
         var mac = KlipskiBackup.Parse(Encoding.UTF8.GetBytes("""{"snippets":[],"textLimit":50,"imageLimit":10,"autoPaste":true,"hotKeyCode":9,"hotKeyModifiers":768}"""));
         Check(mac != null && mac.TextPageSize == null, "backup del Mac senza textPageSize accettato");
+    }
+
+    private static byte[] ReleaseJson(string tag, bool windows = true) => Encoding.UTF8.GetBytes(
+        "{\"tag_name\":\"" + tag + "\",\"assets\":[{\"name\":\"Klipski_1.2.1.dmg\",\"browser_download_url\":\"https://example.com/k.dmg\"}"
+        + (windows ? ",{\"name\":\"Klipski_1.2.1_windows_x64.zip\",\"browser_download_url\":\"https://example.com/k.zip\"}" : "") + "]}");
+
+    private static void ReleasePick()
+    {
+        var found = Updater.PickRelease(ReleaseJson("v1.2.1"), new Version(1, 2, 0));
+        Check(found != null && found.Version == new Version(1, 2, 1) && found.Zip.AbsoluteUri == "https://example.com/k.zip", "trovata la 1.2.1 con lo zip Windows");
+        Check(Updater.PickRelease(ReleaseJson("1.2.1"), new Version(1, 2, 0)) != null, "tag senza v");
+        Check(Updater.PickRelease(ReleaseJson("v1.2.1"), new Version(1, 2, 1)) == null, "stessa versione: niente");
+        Check(Updater.PickRelease(ReleaseJson("v1.2.1", windows: false), new Version(1, 2, 0)) == null, "senza asset Windows: niente");
+        Check(Updater.PickRelease(ReleaseJson("latest"), new Version(1, 2, 0)) == null, "tag non numerico: niente");
+        Check(Updater.PickRelease(ReleaseJson("1.10.0"), new Version(1, 9, 0)) != null, "1.10.0 > 1.9.0 (confronto numerico)");
+    }
+
+    private static void UpdaterSwap()
+    {
+        var dir = AppPaths.SupportDirectory;
+        var exe = Path.Combine(dir, "Klipski.exe");
+        var fresh = Path.Combine(dir, "new.exe");
+        File.WriteAllText(exe, "old");
+        File.WriteAllText(fresh, "new");
+        Updater.Swap(exe, fresh);
+        Check(File.ReadAllText(exe) == "new" && File.ReadAllText(exe + ".old") == "old", "exe nuovo e .old col vecchio");
+
+        File.WriteAllText(exe, "second");
+        Updater.Swap(exe, fresh);
+        Check(File.ReadAllText(exe) == "new" && File.ReadAllText(exe + ".old") == "second", "funziona con un .old preesistente");
+
+        Updater.CleanupOld(exe);
+        Check(!File.Exists(exe + ".old"), "CleanupOld cancella .old");
+        Updater.CleanupOld(exe);
+
+        File.WriteAllText(exe, "old");
+        var threw = false;
+        try { Updater.Swap(exe, Path.Combine(dir, "missing.exe")); } catch { threw = true; }
+        Check(threw && File.ReadAllText(exe) == "old", "newExe inesistente: eccezione e exe intatto");
     }
 }

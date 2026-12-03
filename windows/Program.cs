@@ -15,12 +15,15 @@ static class Program
         string? Option(string name) => Array.IndexOf(args, name) is var i and >= 0 && i + 1 < args.Length ? args[i + 1] : null;
 
         if (Option("--data-dir") is { } dataDir) AppPaths.SupportDirectory = Path.GetFullPath(dataDir);
+        Updater.CleanupOld(Environment.ProcessPath!);
         Theme.Forced = Option("--theme") switch { "dark" => true, "light" => false, _ => null };
         Theme.Refresh();
 
         // Un'istanza per cartella dati: rilanciarla apre il menu di quella già attiva.
         var id = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(AppPaths.SupportDirectory.ToLowerInvariant())))[..16];
-        using var mutex = new Mutex(true, $@"Local\Klipski-{id}", out var first);
+        using var mutex = new Mutex(false, $@"Local\Klipski-{id}");
+        // Dopo un aggiornamento il processo vecchio sta ancora uscendo: aspetta che liberi l'istanza invece di segnalarlo.
+        var first = TryOwn(mutex, args.Contains("--updated") ? 10000 : 0);
         using var showSignal = new EventWaitHandle(false, EventResetMode.AutoReset, $@"Local\Klipski-{id}.show");
         if (!first && Option("--snapshot") == null)
         {
@@ -48,5 +51,11 @@ static class Program
             if (args.Contains("--show")) controller.ShowMenu();
         };
         app.Run();
+    }
+
+    static bool TryOwn(Mutex mutex, int timeoutMs)
+    {
+        try { return mutex.WaitOne(timeoutMs); }
+        catch (AbandonedMutexException) { return true; }
     }
 }
