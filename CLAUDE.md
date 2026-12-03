@@ -95,6 +95,8 @@ macOS e lo zip Windows (`Klipski_X.Y.Z_windows_x64.zip`, job `windows` dopo quel
 - Le scorciatoie per cartella stanno in `snippets.json` nel formato Mac (codici tasto Carbon,
   modificatori cmd/shift/option/control) e si convertono con `MacKeys` (`Backup.cs`), così il file
   resta leggibile dal Mac e dalle versioni precedenti.
+- "Importa da Clipy" (`windows/ClipyImporter.cs`, Impostazioni › Snippet e Backup) legge l'XML
+  esportato da Clipy sul Mac e aggiunge le cartelle in coda, come `ClipyImporter.swift`.
 
 ## Stato al 03/12/2026
 

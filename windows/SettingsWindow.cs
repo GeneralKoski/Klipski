@@ -183,7 +183,8 @@ sealed class SettingsWindow : Window
         Page(Loc.L("Backup"),
             Group(null,
                 Row(Loc.L("Esporta dati"), Loc.L("Snippet e impostazioni in un file JSON"), MakeButton(Loc.L("Esporta…"), () => app.ExportData(this))),
-                Row(Loc.L("Importa dati"), Loc.L("Ripristina da un file Klipski-backup.json"), MakeButton(Loc.L("Importa…"), ImportData))));
+                Row(Loc.L("Importa dati"), Loc.L("Ripristina da un file Klipski-backup.json"), MakeButton(Loc.L("Importa…"), ImportData)),
+                Row(Loc.L("Importa da Clipy"), Loc.L("Cartelle e snippet esportati da Clipy"), MakeButton(Loc.L("Importa…"), ImportFromClipy))));
 
     private FrameworkElement SnippetsPage()
     {
@@ -257,7 +258,14 @@ sealed class SettingsWindow : Window
         EnableReorder(foldersList, FolderDrag, MoveFolder);
         EnableReorder(snippetsList, SnippetDrag, MoveSnippet);
 
-        return Page(Loc.L("Snippet"), grid);
+        var page = (StackPanel)Page(Loc.L("Snippet"), grid);
+        var clipy = MakeButton(Loc.L("Importa da Clipy…"), ImportFromClipy);
+        clipy.HorizontalAlignment = HorizontalAlignment.Right;
+        clipy.VerticalAlignment = VerticalAlignment.Center;
+        var title = page.Children[0];
+        page.Children.RemoveAt(0);
+        page.Children.Insert(0, new Grid { Children = { title, clipy } });
+        return page;
     }
 
     // MARK: - Mattoni dell'interfaccia
@@ -433,6 +441,32 @@ sealed class SettingsWindow : Window
             Close();
             app.OpenCustomizer(3);
         });
+    }
+
+    private void ImportFromClipy()
+    {
+        var dialog = new Microsoft.Win32.OpenFileDialog
+        {
+            Filter = "XML|*.xml",
+            Title = Loc.L("Importa da Clipy"),
+            InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.Desktop)
+        };
+        if (dialog.ShowDialog(this) != true) return;
+        List<SnippetFolder>? imported = null;
+        try
+        {
+            imported = ClipyImporter.Parse(File.ReadAllBytes(dialog.FileName));
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        if (imported == null || imported.Count == 0)
+        {
+            Dialog.Message(this, Loc.L("Nessuno snippet trovato nel file selezionato."));
+            return;
+        }
+        CommitEditor();
+        app.Snippets.ImportFolders(imported);
+        ReloadFolders();
+        Dialog.Message(this, Loc.L("Importate %d cartelle (%d snippet).", imported.Count, imported.Sum(f => f.Snippets.Count)));
     }
 
     // MARK: - Cartelle e snippet

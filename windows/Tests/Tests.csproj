@@ -10,7 +10,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Include="../AppPaths.cs;../HistoryPaging.cs;../Settings.cs;../HistoryStore.cs;../SnippetStore.cs;../Backup.cs;../Localization.cs;../Native.cs;../Updater.cs" />
+    <Compile Include="../AppPaths.cs;../HistoryPaging.cs;../Settings.cs;../HistoryStore.cs;../SnippetStore.cs;../Backup.cs;../Localization.cs;../Native.cs;../Updater.cs;../ClipyImporter.cs" />
   </ItemGroup>
 
 </Project>

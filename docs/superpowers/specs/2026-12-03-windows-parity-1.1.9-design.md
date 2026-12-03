@@ -62,7 +62,8 @@ comportamento è quello del Mac 1.1.9 (`AppDelegate.swift`, `SettingsWindowContr
 
 ## Non obiettivi
 
-- Importa da Clipy (Clipy esiste solo su Mac) e la riga del permesso Accessibilità (su Windows non c'è).
+- La riga del permesso Accessibilità (su Windows non c'è). "Importa da Clipy" era escluso ma è
+  stato aggiunto su richiesta dell'utente il 03/12: legge l'XML esportato da Clipy sul Mac.
 - Firma dell'exe, installer, voce in "App installate".
 - Cambi al client Mac, al sito o al workflow di release.
 

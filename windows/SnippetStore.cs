@@ -35,6 +35,12 @@ sealed class SnippetStore
         Load();
     }
 
+    public void ImportFolders(List<SnippetFolder> folders)
+    {
+        Folders.AddRange(folders);
+        Save();
+    }
+
     public void ReplaceAll(List<SnippetFolder> folders)
     {
         Folders = folders;

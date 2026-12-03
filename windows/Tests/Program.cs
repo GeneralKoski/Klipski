@@ -33,6 +33,7 @@ static class Tests
             Run(root, "backup: testi per pagina", BackupPageSize);
             Run(root, "aggiornamenti: scelta della release", ReleasePick);
             Run(root, "aggiornamenti: sostituzione dell'exe", UpdaterSwap);
+            Run(root, "importazione da Clipy", ClipyImport);
         }
         finally
         {
@@ -174,6 +175,32 @@ static class Tests
         Check(reloaded.Folders[0].Snippets[0].Content == "Ciao,\nMartin", "contenuto multiriga");
         var json = File.ReadAllText(AppPaths.File("snippets.json"));
         Check(json.Contains("\"name\"") && json.Contains("\"snippets\"") && json.Contains("\"title\"") && json.Contains("\"content\""), "chiavi come SnippetStore.swift");
+    }
+
+    private static void ClipyImport()
+    {
+        var xml = Encoding.UTF8.GetBytes("""
+            <?xml version="1.0" encoding="UTF-8"?>
+            <folders>
+              <folder><title> Mails </title><snippets>
+                <snippet><title>Firma</title><content>Ciao,
+            Martin &amp; co</content></snippet>
+                <snippet><title>Vuoto</title><content></content></snippet>
+              </snippets></folder>
+              <folder><title></title><snippets/></folder>
+            </folders>
+            """);
+        var folders = ClipyImporter.Parse(xml)!;
+        Check(folders.Count == 2, "2 cartelle");
+        Check(folders[0].Name == "Mails" && folders[0].Snippets.Count == 2, "nome senza spazi e 2 snippet");
+        Check(folders[0].Snippets[0].Content == "Ciao,\nMartin & co", "contenuto multiriga con entità");
+        Check(folders[1].Name == Loc.L("Importata") && folders[1].Snippets.Count == 0, "cartella senza titolo");
+        Check(ClipyImporter.Parse(Encoding.UTF8.GetBytes("non è xml")) == null, "file non XML → null");
+
+        var store = new SnippetStore();
+        var before = store.Folders.Count;
+        store.ImportFolders(folders);
+        Check(new SnippetStore().Folders.Count == before + 2, "cartelle aggiunte in coda e salvate");
     }
 
     private static void SnippetsMigration()
