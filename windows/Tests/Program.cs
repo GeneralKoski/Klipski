@@ -26,6 +26,11 @@ static class Tests
             Run(root, "backup: importazione di un file del Mac", BackupFromMac);
             Run(root, "backup: file non validi", BackupInvalid);
             Run(root, "backup: scorciatoie andata e ritorno", BackupHotKeys);
+            Run(root, "paginazione: pagine", PagingPages);
+            Run(root, "paginazione: filtro e ricerca", PagingFilter);
+            Run(root, "impostazioni: pagina testi e aggiornamento automatico", SettingsNewDefaults);
+            Run(root, "scorciatoie delle cartelle", FolderHotKeys);
+            Run(root, "backup: testi per pagina", BackupPageSize);
         }
         finally
         {
@@ -201,7 +206,7 @@ static class Tests
         var folders = new List<SnippetFolder> { new() { Name = "Esempi", Snippets = { new Snippet { Title = "Email", Content = "a@b.it" } } } };
         using var doc = JsonDocument.Parse(KlipskiBackup.From(folders, settings).Serialize());
         var r = doc.RootElement;
-        Check(r.EnumerateObject().Select(p => p.Name).OrderBy(n => n).SequenceEqual(new[] { "autoPaste", "hotKeyCode", "hotKeyModifiers", "imageLimit", "snippets", "textLimit" }),
+        Check(r.EnumerateObject().Select(p => p.Name).OrderBy(n => n).SequenceEqual(new[] { "autoPaste", "hotKeyCode", "hotKeyModifiers", "imageLimit", "snippets", "textLimit", "textPageSize" }),
               "esattamente i campi di KlipskiBackup");
         Check(r.GetProperty("hotKeyCode").GetInt32() == 9 && r.GetProperty("hotKeyModifiers").GetInt32() == 768, "Ctrl+Shift+V → ⌘⇧V (9, cmdKey|shiftKey)");
         Check(r.GetProperty("textLimit").GetInt32() == 50 && r.GetProperty("imageLimit").GetInt32() == 10 && r.GetProperty("autoPaste").GetBoolean(), "limiti e incolla automatico");
@@ -263,5 +268,75 @@ static class Tests
             var back = KlipskiBackup.Parse(KlipskiBackup.From(new List<SnippetFolder>(), settings).Serialize());
             Check(back?.WindowsHotKey() == combo, $"andata e ritorno di {combo.Modifiers:X}+{combo.Vk:X}");
         }
+    }
+
+    // MARK: - Paginazione, scorciatoie cartella
+
+    private static void PagingPages()
+    {
+        Check(HistoryPaging.Pages(0, 20).Count == 0, "nessun testo → nessuna pagina");
+        Check(HistoryPaging.Pages(45, 20).SequenceEqual(new[] { (0, 20), (20, 40), (40, 45) }), "45 testi → 3 pagine, l'ultima parziale");
+        Check(HistoryPaging.Pages(40, 20).SequenceEqual(new[] { (0, 20), (20, 40) }), "40 testi → 2 pagine piene");
+        Check(HistoryPaging.Pages(5, 20).SequenceEqual(new[] { (0, 5) }), "5 testi → una pagina");
+        Check(HistoryPaging.Pages(10, 0).Count == 0, "pagina 0 → non paginato");
+    }
+
+    private static void PagingFilter()
+    {
+        var texts = Enumerable.Range(0, 45).Select(i => new ClipItem { Kind = ClipKind.Text, Text = $"t{i}" }).ToList();
+        var page = HistoryPaging.Filter(texts, "", (20, 40));
+        Check(page.Count == 20 && page[0].Text == "t20" && page[^1].Text == "t39", "pagina (20,40) senza query");
+        var found = HistoryPaging.Filter(texts, " T4 ", (0, 20));
+        Check(found.Select(i => i.Text).SequenceEqual(new[] { "t4", "t40", "t41", "t42", "t43", "t44" }), "la query cerca in tutti i testi, senza maiuscole e con trim");
+        Check(HistoryPaging.Filter(texts, "zzz", (0, 20)).Count == 0, "nessun risultato");
+        Check(HistoryPaging.Filter(texts, "", null).Count == 45, "senza pagina → tutto");
+    }
+
+    private static void SettingsNewDefaults()
+    {
+        var s = Settings.Load();
+        Check(s.TextPageSize == 20 && s.AutoUpdate, "default: 20 testi per pagina, aggiornamento automatico");
+        s.TextPageSize = 0;
+        s.AutoUpdate = false;
+        s.Save();
+        var r = Settings.Load();
+        Check(r.TextPageSize == 0 && !r.AutoUpdate, "valori riletti");
+        File.WriteAllText(AppPaths.File("settings.json"), """{"textPageSize":-3}""");
+        Check(Settings.Load().TextPageSize == 0, "valore negativo → 0");
+    }
+
+    private static void FolderHotKeys()
+    {
+        File.WriteAllText(AppPaths.File("snippets.json"), """[{"name":"Mail","snippets":[],"hotKeyCode":46,"hotKeyModifiers":768},{"name":"Altro","snippets":[]}]""");
+        var s = new SnippetStore();
+        Check(s.Folders[0].WindowsHotKey == new HotKeyCombo(Native.MOD_CONTROL | Native.MOD_SHIFT, 'M'), "⌘⇧M del Mac → Ctrl+Shift+M");
+        Check(s.Folders[1].WindowsHotKey == null, "cartella senza scorciatoia");
+        s.Save();
+        var json = File.ReadAllText(AppPaths.File("snippets.json"));
+        Check(json.Split("hotKeyCode").Length == 2, "il campo è omesso se null (una sola occorrenza)");
+
+        var changes = 0;
+        s.OnChange = () => changes++;
+        s.SetFolderHotKey(1, new HotKeyCombo(Native.MOD_CONTROL | Native.MOD_ALT, '1'));
+        Check(changes == 1, "OnChange chiamato");
+        using (var doc = JsonDocument.Parse(File.ReadAllBytes(AppPaths.File("snippets.json"))))
+        {
+            var f = doc.RootElement[1];
+            Check(f.GetProperty("hotKeyCode").GetInt32() == 18 && f.GetProperty("hotKeyModifiers").GetInt32() == (256 | 2048), "Ctrl+Alt+1 → 18, ⌘⌥");
+        }
+        Check(new SnippetStore().Folders[1].WindowsHotKey == new HotKeyCombo(Native.MOD_CONTROL | Native.MOD_ALT, '1'), "riletta");
+        s.SetFolderHotKey(1, null);
+        Check(File.ReadAllText(AppPaths.File("snippets.json")).Split("hotKeyCode").Length == 2, "scorciatoia rimossa dal file (resta solo quella di Mail)");
+        Check(s.Folders[1].HotKeyCode == null && s.Folders[1].HotKeyModifiers == null && changes == 2, "campi a null e OnChange richiamato");
+        s.SetFolderHotKey(1, new HotKeyCombo(Native.MOD_CONTROL, 0xE5));
+        Check(s.Folders[1].HotKeyCode == null, "combinazione non mappabile → null");
+    }
+
+    private static void BackupPageSize()
+    {
+        using var doc = JsonDocument.Parse(KlipskiBackup.From(new List<SnippetFolder>(), new Settings { TextPageSize = 30 }).Serialize());
+        Check(doc.RootElement.GetProperty("textPageSize").GetInt32() == 30, "textPageSize esportato");
+        var mac = KlipskiBackup.Parse(Encoding.UTF8.GetBytes("""{"snippets":[],"textLimit":50,"imageLimit":10,"autoPaste":true,"hotKeyCode":9,"hotKeyModifiers":768}"""));
+        Check(mac != null && mac.TextPageSize == null, "backup del Mac senza textPageSize accettato");
     }
 }

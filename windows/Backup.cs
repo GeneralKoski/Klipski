@@ -13,6 +13,7 @@ sealed class KlipskiBackup
     [JsonPropertyName("autoPaste")] public bool AutoPaste { get; set; }
     [JsonPropertyName("hotKeyCode")] public int HotKeyCode { get; set; }
     [JsonPropertyName("hotKeyModifiers")] public int HotKeyModifiers { get; set; }
+    [JsonPropertyName("textPageSize")] public int? TextPageSize { get; set; }
 
     private static readonly string[] Required = { "snippets", "textLimit", "imageLimit", "autoPaste", "hotKeyCode", "hotKeyModifiers" };
     private static readonly JsonSerializerOptions Options = new()
@@ -21,12 +22,11 @@ sealed class KlipskiBackup
         Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping
     };
 
-    private const int CmdKey = 256, ShiftKey = 512, OptionKey = 2048, ControlKey = 4096;
-    private const int MacDefaultCode = 9, MacDefaultModifiers = CmdKey | ShiftKey; // ⌘⇧V
+    private const int MacDefaultCode = 9, MacDefaultModifiers = MacKeys.CmdKey | MacKeys.ShiftKey; // ⌘⇧V
 
     public static KlipskiBackup From(List<SnippetFolder> snippets, Settings settings)
     {
-        var (code, modifiers) = ToMac(settings.HotKey) ?? (MacDefaultCode, MacDefaultModifiers);
+        var (code, modifiers) = MacKeys.ToMac(settings.HotKey) ?? (MacDefaultCode, MacDefaultModifiers);
         return new KlipskiBackup
         {
             Snippets = snippets,
@@ -34,7 +34,8 @@ sealed class KlipskiBackup
             ImageLimit = settings.ImageLimit,
             AutoPaste = settings.AutoPaste,
             HotKeyCode = code,
-            HotKeyModifiers = modifiers
+            HotKeyModifiers = modifiers,
+            TextPageSize = settings.TextPageSize
         };
     }
 
@@ -59,18 +60,26 @@ sealed class KlipskiBackup
     }
 
     /// La scorciatoia del backup tradotta per Windows; null se il tasto non ha un equivalente.
-    public HotKeyCombo? WindowsHotKey()
+    public HotKeyCombo? WindowsHotKey() => MacKeys.ToWindows(HotKeyCode, HotKeyModifiers);
+}
+
+/// Conversione tra key code e modificatori Carbon del Mac e virtual key e MOD_* di Windows.
+static class MacKeys
+{
+    public const int CmdKey = 256, ShiftKey = 512, OptionKey = 2048, ControlKey = 4096;
+
+    public static HotKeyCombo? ToWindows(int code, int modifiers)
     {
-        var vk = MacToVk.TryGetValue(HotKeyCode, out var v) ? v : 0u;
-        uint modifiers = 0;
-        if ((HotKeyModifiers & CmdKey) != 0) modifiers |= Native.MOD_CONTROL;
-        if ((HotKeyModifiers & ShiftKey) != 0) modifiers |= Native.MOD_SHIFT;
-        if ((HotKeyModifiers & OptionKey) != 0) modifiers |= Native.MOD_ALT;
-        if ((HotKeyModifiers & ControlKey) != 0) modifiers |= Native.MOD_WIN;
-        return vk == 0 || modifiers == 0 ? null : new HotKeyCombo(modifiers, vk);
+        var vk = MacToVk.TryGetValue(code, out var v) ? v : 0u;
+        uint mods = 0;
+        if ((modifiers & CmdKey) != 0) mods |= Native.MOD_CONTROL;
+        if ((modifiers & ShiftKey) != 0) mods |= Native.MOD_SHIFT;
+        if ((modifiers & OptionKey) != 0) mods |= Native.MOD_ALT;
+        if ((modifiers & ControlKey) != 0) mods |= Native.MOD_WIN;
+        return vk == 0 || mods == 0 ? null : new HotKeyCombo(mods, vk);
     }
 
-    private static (int, int)? ToMac(HotKeyCombo combo)
+    public static (int Code, int Modifiers)? ToMac(HotKeyCombo combo)
     {
         var code = MacToVk.FirstOrDefault(p => p.Value == combo.Vk);
         if (code.Value == 0) return null;

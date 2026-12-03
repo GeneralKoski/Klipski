@@ -13,12 +13,18 @@ sealed class SnippetFolder
 {
     [JsonPropertyName("name")] public string Name { get; set; } = "";
     [JsonPropertyName("snippets")] public List<Snippet> Snippets { get; set; } = new();
+    [JsonPropertyName("hotKeyCode"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public uint? HotKeyCode { get; set; }
+    [JsonPropertyName("hotKeyModifiers"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public uint? HotKeyModifiers { get; set; }
+
+    [JsonIgnore]
+    public HotKeyCombo? WindowsHotKey => HotKeyCode is { } code && HotKeyModifiers is { } modifiers ? MacKeys.ToWindows((int)code, (int)modifiers) : null;
 }
 
 /// Cartelle di snippet in snippets.json, stesso formato di SnippetStore.swift.
 sealed class SnippetStore
 {
     public List<SnippetFolder> Folders { get; private set; } = new();
+    public Action? OnChange { get; set; }
 
     private static string FilePath => AppPaths.File("snippets.json");
     private static readonly JsonSerializerOptions Options = new() { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
@@ -32,6 +38,14 @@ sealed class SnippetStore
     public void ReplaceAll(List<SnippetFolder> folders)
     {
         Folders = folders;
+        Save();
+    }
+
+    public void SetFolderHotKey(int index, HotKeyCombo? combo)
+    {
+        var mac = combo is { } c ? MacKeys.ToMac(c) : null;
+        Folders[index].HotKeyCode = mac is { } m ? (uint)m.Code : null;
+        Folders[index].HotKeyModifiers = mac is { } n ? (uint)n.Modifiers : null;
         Save();
     }
 
@@ -92,5 +106,6 @@ sealed class SnippetStore
             AppPaths.WriteAtomic(FilePath, JsonSerializer.SerializeToUtf8Bytes(Folders, Options));
         }
         catch (IOException) { }
+        OnChange?.Invoke();
     }
 }

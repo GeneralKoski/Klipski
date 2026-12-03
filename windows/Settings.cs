@@ -36,6 +36,8 @@ sealed class Settings
     public int TextLimit { get; set; } = 50;
     public int ImageLimit { get; set; } = 10;
     public bool AutoPaste { get; set; } = true;
+    public int TextPageSize { get; set; } = 20;
+    public bool AutoUpdate { get; set; } = true;
     public uint HotKeyModifiers { get; set; } = HotKeyCombo.Default.Modifiers;
     public uint HotKeyVk { get; set; } = HotKeyCombo.Default.Vk;
     public string? Language { get; set; }
@@ -75,6 +77,7 @@ sealed class Settings
         }
         settings.TextLimit = Math.Max(settings.TextLimit, 1);
         settings.ImageLimit = Math.Max(settings.ImageLimit, 1);
+        settings.TextPageSize = Math.Max(settings.TextPageSize, 0);
         return settings;
     }
 

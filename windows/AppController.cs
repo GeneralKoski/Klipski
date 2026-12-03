@@ -237,6 +237,7 @@ sealed class AppController
         }
         Snippets.ReplaceAll(backup.Snippets);
         Settings.AutoPaste = backup.AutoPaste;
+        if (backup.TextPageSize is { } pageSize) Settings.TextPageSize = Math.Max(pageSize, 0);
         SetLimits(backup.TextLimit, backup.ImageLimit);
         if (backup.WindowsHotKey() is { } combo) SetHotKey(combo);
         Dialog.Message(owner, Loc.L("Importazione completata"), Loc.L("Snippet e impostazioni ripristinati."));

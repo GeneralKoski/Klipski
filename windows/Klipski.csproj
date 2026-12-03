@@ -16,7 +16,7 @@
     <ApplicationIcon>Klipski.ico</ApplicationIcon>
     <AssemblyName>Klipski</AssemblyName>
     <RootNamespace>Klipski</RootNamespace>
-    <Version>1.0.10</Version>
+    <Version>1.2.0</Version>
     <Product>Klipski</Product>
   </PropertyGroup>
 
