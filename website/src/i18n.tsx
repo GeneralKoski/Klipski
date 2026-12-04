@@ -885,12 +885,8 @@ interface I18nValue {
 
 const I18nContext = createContext<I18nValue | null>(null);
 
-export function I18nProvider({ children }: { children: ReactNode }) {
-  const [lang, setLang] = useState<Lang>("en");
-
-  useEffect(() => {
-    setLang(detectLang());
-  }, []);
+export function I18nProvider({ children, initialLang }: { children: ReactNode; initialLang?: Lang }) {
+  const [lang, setLang] = useState<Lang>(() => initialLang ?? detectLang());
 
   useEffect(() => {
     const dir = LANGS.find((l) => l.code === lang)?.dir ?? "ltr";

@@ -13,3 +13,4 @@ website/.env
 
 *.dmg
 website/public/*.dmg
+website/dist-ssr/
