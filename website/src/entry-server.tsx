@@ -4,7 +4,7 @@ import App from "./App.tsx";
 
 export function render(): string {
   return renderToString(
-    <I18nProvider initialLang="it">
+    <I18nProvider initialLang="en">
       <App />
     </I18nProvider>
   );

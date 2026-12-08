@@ -6,7 +6,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const ssrDir = join(root, "dist-ssr");
 
 if (!globalThis.navigator) {
-  globalThis.navigator = { userAgent: "", language: "it", languages: ["it"] };
+  globalThis.navigator = { userAgent: "", language: "en", languages: ["en"] };
 }
 
 const { render } = await import(pathToFileURL(join(ssrDir, "entry-server.js")).href);
