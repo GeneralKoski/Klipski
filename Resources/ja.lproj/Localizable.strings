@@ -33,6 +33,7 @@
 "Titolo / contenuto" = "タイトル / 内容";
 "Rinomina" = "名称変更";
 "Salva snippet" = "スニペットを保存";
+"Esporta" = "書き出す";
 "Importa" = "読み込む";
 "In Clipy: icona nella barra → Edit Snippets… → menu Snippets → Export Snippets… e salva il file (consigliato: sul Desktop). Poi selezionalo qui." = "Clipy で：メニューバーのアイコン → Edit Snippets… → Snippets メニュー → Export Snippets… でファイルを保存（推奨：デスクトップ）。その後ここで選択してください。";
 "Nessuno snippet trovato nel file selezionato." = "選択したファイルにスニペットが見つかりませんでした。";

@@ -33,6 +33,7 @@
 "Titolo / contenuto" = "Título / contenido";
 "Rinomina" = "Renombrar";
 "Salva snippet" = "Guardar fragmento";
+"Esporta" = "Exportar";
 "Importa" = "Importar";
 "In Clipy: icona nella barra → Edit Snippets… → menu Snippets → Export Snippets… e salva il file (consigliato: sul Desktop). Poi selezionalo qui." = "En Clipy: icono de la barra → Edit Snippets… → menú Snippets → Export Snippets… y guarda el archivo (recomendado: en el Escritorio). Luego selecciónalo aquí.";
 "Nessuno snippet trovato nel file selezionato." = "No se encontraron fragmentos en el archivo seleccionado.";

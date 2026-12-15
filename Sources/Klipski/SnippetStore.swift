@@ -128,7 +128,7 @@ final class SnippetStore {
         // Primo avvio: cartella di esempio.
         folders = [
             SnippetFolder(name: L("Esempi"), snippets: [
-                Snippet(title: L("Email"), content: "martin.trajkovski@dieffe.tech"),
+                Snippet(title: L("Email"), content: "mtrajkovski1@outlook.com"),
                 Snippet(title: L("Saluto"), content: L("Buongiorno,\n\ngrazie per il messaggio.")),
                 Snippet(title: L("Lorem"), content: "Lorem ipsum dolor sit amet, consectetur adipiscing elit.")
             ])

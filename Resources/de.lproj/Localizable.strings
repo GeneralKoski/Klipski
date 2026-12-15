@@ -33,6 +33,7 @@
 "Titolo / contenuto" = "Titel / Inhalt";
 "Rinomina" = "Umbenennen";
 "Salva snippet" = "Snippet speichern";
+"Esporta" = "Exportieren";
 "Importa" = "Importieren";
 "In Clipy: icona nella barra → Edit Snippets… → menu Snippets → Export Snippets… e salva il file (consigliato: sul Desktop). Poi selezionalo qui." = "In Clipy: Menüleisten-Symbol → Edit Snippets… → Menü Snippets → Export Snippets… und Datei speichern (empfohlen: auf dem Schreibtisch). Dann hier auswählen.";
 "Nessuno snippet trovato nel file selezionato." = "Keine Snippets in der ausgewählten Datei gefunden.";

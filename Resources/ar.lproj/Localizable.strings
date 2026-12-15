@@ -33,6 +33,7 @@
 "Titolo / contenuto" = "العنوان / المحتوى";
 "Rinomina" = "إعادة تسمية";
 "Salva snippet" = "حفظ المقتطف";
+"Esporta" = "تصدير";
 "Importa" = "استيراد";
 "In Clipy: icona nella barra → Edit Snippets… → menu Snippets → Export Snippets… e salva il file (consigliato: sul Desktop). Poi selezionalo qui." = "في Clipy: أيقونة شريط القوائم ← Edit Snippets… ← قائمة Snippets ← Export Snippets… واحفظ الملف (يُفضّل: على سطح المكتب). ثم اختره هنا.";
 "Nessuno snippet trovato nel file selezionato." = "لم يُعثر على أي مقتطف في الملف المحدد.";

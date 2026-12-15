@@ -171,8 +171,9 @@ sealed class SettingsWindow : Window
 
     private FrameworkElement BackupPage() =>
         Page(Loc.L("Dati"),
-            Group(null,
-                Row(Loc.L("Esporta dati"), Loc.L("Snippet e impostazioni in un file JSON"), MakeButton(Loc.L("Esporta…"), () => app.ExportData(this))),
+            Group(Loc.L("Esporta"),
+                Row(Loc.L("Esporta dati"), Loc.L("Snippet e impostazioni in un file JSON"), MakeButton(Loc.L("Esporta…"), () => app.ExportData(this)))),
+            Group(Loc.L("Importa"),
                 Row(Loc.L("Importa dati"), Loc.L("Ripristina da un file Klipski-backup.json"), MakeButton(Loc.L("Importa…"), ImportData)),
                 Row(Loc.L("Importa da Clipy"), Loc.L("Cartelle e snippet esportati da Clipy"), MakeButton(Loc.L("Importa…"), ImportFromClipy))));
 

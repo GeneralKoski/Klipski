@@ -100,7 +100,7 @@ sealed class SnippetStore
                 Name = Loc.L("Esempi"),
                 Snippets =
                 {
-                    new Snippet { Title = Loc.L("Email"), Content = "martin.trajkovski@dieffe.tech" },
+                    new Snippet { Title = Loc.L("Email"), Content = "mtrajkovski1@outlook.com" },
                     new Snippet { Title = Loc.L("Saluto"), Content = Loc.L("Buongiorno,\n\ngrazie per il messaggio.") },
                     new Snippet { Title = Loc.L("Lorem"), Content = "Lorem ipsum dolor sit amet, consectetur adipiscing elit." }
                 }

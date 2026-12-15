@@ -33,6 +33,7 @@
 "Titolo / contenuto" = "标题 / 内容";
 "Rinomina" = "重命名";
 "Salva snippet" = "保存片段";
+"Esporta" = "导出";
 "Importa" = "导入";
 "In Clipy: icona nella barra → Edit Snippets… → menu Snippets → Export Snippets… e salva il file (consigliato: sul Desktop). Poi selezionalo qui." = "在 Clipy 中：菜单栏图标 → Edit Snippets… → Snippets 菜单 → Export Snippets… 并保存文件（建议保存到桌面）。然后在此选择它。";
 "Nessuno snippet trovato nel file selezionato." = "在所选文件中未找到任何片段。";

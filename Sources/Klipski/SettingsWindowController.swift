@@ -246,8 +246,10 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTa
             return b
         }
         return page(L("Dati"), [
-            group(nil, [
-                row(L("Esporta dati"), L("Snippet e impostazioni in un file JSON"), button(L("Esporta…"), #selector(exportData))),
+            group(L("Esporta"), [
+                row(L("Esporta dati"), L("Snippet e impostazioni in un file JSON"), button(L("Esporta…"), #selector(exportData)))
+            ]),
+            group(L("Importa"), [
                 row(L("Importa dati"), L("Ripristina da un file Klipski-backup.json"), button(L("Importa…"), #selector(importData))),
                 row(L("Importa da Clipy"), L("Cartelle e snippet esportati da Clipy"), button(L("Importa…"), #selector(importFromClipy)))
             ])
