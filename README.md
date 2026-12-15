@@ -62,6 +62,7 @@ npm run dev
 
 Complete and working. Releases are automated in GitHub Actions: bumping the
 version in `website/package.json` and pushing to `main` creates the matching
-`vX.Y.Z` tag and publishes a release with the macOS DMG and the Windows zip.
+`vX.Y.Z` tag and publishes a release with the macOS DMG and the Windows zip (only the zip when the
+version in `build.sh` is left behind).
 
 Licensed under MIT.

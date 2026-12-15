@@ -11,7 +11,8 @@ Clipboard manager. Tre componenti nello stesso repo:
 Ogni modifica a funzioni, finestre, testi o guida va fatta su entrambi i client nella stessa versione:
 non si rilascia una novità solo per Mac o solo per Windows. Se una parte non ha senso sull'altro
 sistema (es. il DMG, il permesso Accessibilità) va detto prima del rilascio, e si fa comunque
-l'equivalente dove esiste. Prima del bump controllare: Swift, C#, `Resources/*.lproj`, le guide Mac e
+l'equivalente dove esiste. Eccezione: una correzione che serve a un solo sistema può uscire solo lì, se lo
+chiede l'utente (vedi "Release solo Windows"). Prima del bump controllare: Swift, C#, `Resources/*.lproj`, le guide Mac e
 Windows in `website/src/i18n.tsx`, `windows/README.md`.
 
 ## Release (importante)
@@ -171,7 +172,10 @@ macOS e lo zip Windows (`Klipski_X.Y.Z_windows_x64.zip`, job `windows` dopo quel
 - Se il rettangolo del cursore è vuoto (Slack a campo vuoto) il menu va sotto il campo,
   purché sia alto al massimo 120 punti; il Terminale (area grande) resta al mouse, voluto.
 - VS Code non dichiara il campo nemmeno con `AXManualAccessibility`: lì il menu va al mouse.
-- Windows: l'utente lo usa ogni giorno su Windows. 1.2.0 rilasciata il 03/12/2026 con la parità con il
-  Mac 1.1.9: da qui in poi il client Windows si aggiorna da solo.
+- Windows: l'utente lo usa ogni giorno; dalla 1.2.0 si aggiorna da solo. La 1.2.3 l'ha provata sul suo PC: tutto a
+  posto tranne l'anteprima delle immagini, corretta nella 1.2.4.
+- Da fare alla prossima release Mac: riportare `build.sh` al numero comune. Fino ad allora i Mac sotto la 1.2.3 non si
+  aggiornano da soli, perché l'ultima release non ha il DMG. Idea proposta, non decisa: copia automatica degli snippet
+  prima di un'eliminazione, con "Annulla" (il 15/12 l'utente ha perso una cartella per sbaglio).
 - Firma: dal 01/12/2026 Developer ID Dieffetech + notarizzazione (vedi sezione Release),
   esito "Notarized Developer ID". La prima release firmata dalla CI è stata la 1.1.3.
