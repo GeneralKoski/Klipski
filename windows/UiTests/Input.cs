@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media.Imaging;
+using System.Windows.Threading;
 
 namespace Klipski;
 
@@ -33,6 +34,8 @@ static class Input
             keybd_event(vk, 0, extended, UIntPtr.Zero);
             keybd_event(vk, 0, extended | KeyUp, UIntPtr.Zero);
             await Task.Delay(220);
+            // Su una macchina lenta la finestra può non essere ancora disegnata: il tasto dopo parte solo quando la UI è ferma.
+            await Application.Current.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
         }
     }
 
