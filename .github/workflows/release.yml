@@ -49,6 +49,8 @@ jobs:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       # Firma Developer ID: attiva solo se il secret MACOS_CERT_P12 è impostato,
       # altrimenti build.sh ripiega sulla firma ad-hoc come prima.
@@ -78,7 +80,9 @@ jobs:
       - name: Crea il DMG
         run: |
           VERSION="${TAG#v}"
-          pipx run dmgbuild==2.0.0 -s Tools/dmg_settings.py Klipski "Klipski_${VERSION}.dmg"
+          python3 -m venv "$RUNNER_TEMP/dmg"
+          "$RUNNER_TEMP/dmg/bin/pip" install --require-hashes --only-binary :all: -r Tools/requirements-dmg.txt
+          "$RUNNER_TEMP/dmg/bin/dmgbuild" -s Tools/dmg_settings.py Klipski "Klipski_${VERSION}.dmg"
         env:
           TAG: ${{ needs.check.outputs.tag }}
 

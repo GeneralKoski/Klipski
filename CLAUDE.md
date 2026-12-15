@@ -37,7 +37,8 @@ macOS e lo zip Windows (`Klipski_X.Y.Z_windows_x64.zip`, job `windows` dopo quel
   `Tools/dmg_settings.py`; lo sfondo in `Resources/dmg/` si rigenera con
   `swift Tools/generate_dmg_background.swift Resources/dmg`. `Klipski.app` deve restare nella radice
   del DMG, perché l'aggiornamento automatico la cerca lì. Prova in locale: `INSTALL=0 ./build.sh`, poi
-  `pipx run dmgbuild==2.0.0 -s Tools/dmg_settings.py Klipski prova.dmg`.
+  `uvx dmgbuild==2.0.0 -s Tools/dmg_settings.py Klipski prova.dmg`. In CI `dmgbuild` e le dipendenze
+  sono bloccate con gli hash in `Tools/requirements-dmg.txt`, perché lì il certificato è già sbloccato.
 - Il sito **non** si aggiorna col workflow: la versione mostrata è compilata da `website/package.json`. Dopo il push va lanciato `deploy.sh` sul server (`ssh root@koski /srv/apps/Klipski/deploy.sh`), che fa solo pull + build del sito.
 
 ## Note app macOS
