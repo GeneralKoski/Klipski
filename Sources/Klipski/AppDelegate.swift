@@ -11,6 +11,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let clipboard: ClipboardManager
     private var hotKey: HotKeyManager!
     private var settingsController: SettingsWindowController?
+    private var welcomeController: WelcomeWindowController?
+    private let isFirstLaunch: Bool
     private let imageMenuDelegate = ImageMenuHighlightDelegate()
     private let textMenuDelegate = TextMenuDelegate()
     private lazy var arrowWrapper = MenuArrowWrapper(menu: menu)
@@ -49,6 +51,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     override init() {
+        isFirstLaunch = defaults.object(forKey: textLimitKey) == nil
         if defaults.object(forKey: textLimitKey) == nil {
             defaults.set(50, forKey: textLimitKey)
         }
@@ -128,7 +131,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         // Auto-incolla attivo di default: registra l'app tra le app Accessibilità
         // (mostra il prompt di sistema se il permesso non è ancora stato concesso).
-        if autoPaste {
+        // Al primo avvio lo chiede la finestra di benvenuto, che spiega a cosa serve.
+        if isFirstLaunch {
+            let welcome = WelcomeWindowController(host: self)
+            welcomeController = welcome
+            NSApp.activate(ignoringOtherApps: true)
+            welcome.showWindow(nil)
+        } else if autoPaste {
             Paster.ensureAccessibility(prompt: true)
         }
     }
@@ -619,10 +628,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         alert.runModal()
     }
 
-    /// Aggiornamento automatico: non a menu o Impostazioni aperti, lì si riprova al controllo successivo.
+    /// Aggiornamento automatico: non a menu, Impostazioni o benvenuto aperti, lì si riprova al controllo successivo.
     private func installInBackground(_ update: Updater.Update) {
         guard defaults.bool(forKey: autoUpdateKey), !menuIsOpen,
-              settingsController?.window?.isVisible != true else { return }
+              settingsController?.window?.isVisible != true,
+              welcomeController?.window?.isVisible != true else { return }
         Task { try? await updater.install(update) }
     }
 

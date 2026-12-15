@@ -87,6 +87,10 @@ macOS e lo zip Windows (`Klipski_X.Y.Z_windows_x64.zip`, job `windows` dopo quel
   l'elenco snippet mostra solo il titolo (il contenuto può essere riservato), riordino
   trascinando. Il menu tiene solo pagine/Testi, Immagini, cartelle, Impostazioni…, Pulisci
   cronologia, Esci: gli interruttori sono solo nelle Impostazioni.
+- Benvenuto: `WelcomeWindowController` si apre solo al primo avvio (nessuna chiave `textLimit` nei
+  defaults), quindi chi aggiorna non la vede. Dice dove sta la K e raccoglie scorciatoia, permesso
+  Accessibilità (al primo avvio il prompt di sistema parte solo dal suo pulsante) e avvio al login.
+  Le righe sono in `FormLayout.swift`, in comune con le Impostazioni.
 
 ## Note client Windows
 
