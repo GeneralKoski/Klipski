@@ -155,6 +155,15 @@ sealed class MenuController
                 if (entry.Submenu != null) EnterChild(popup);
                 else Invoke(entry);
                 break;
+            case Key.Delete:
+                // Con testo dopo il cursore Canc corregge la ricerca; tenendolo premuto si toglie comunque una voce sola.
+                if (popup.SelectedEntry?.Remove is not { } remove || Keyboard.Modifiers != ModifierKeys.None) return;
+                if (popup.Search is { } search && (search.SelectionLength > 0 || search.CaretIndex < search.Text.Length)) return;
+                if (e.IsRepeat) break;
+                remove();
+                popup.RebuildAfterRemove();
+                if (popup.Level > 0) stack[popup.Level - 1].RefreshTitle(stack[popup.Level - 1].ChildRow);
+                break;
             case Key.Home:
             case Key.End:
                 if (popup.Search != null) return;

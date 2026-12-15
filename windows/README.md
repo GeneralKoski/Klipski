@@ -12,7 +12,8 @@ menu and settings as the macOS app in `../Sources/Klipski`, which is the spec.
   a search field that looks through the whole history; Images with preview;
   snippet folders (folder icon, their own shortcut on the right); Settings…
   (`Ctrl+V` with the menu open); the update entry, only when one is available;
-  Clear history; Quit (`Ctrl+Q`).
+  Clear history; Quit (`Ctrl+Q`). `Delete` removes the highlighted text or image
+  from the history and keeps the menu open.
 - Welcome window on the very first launch only: where to find the tray icon,
   shortcut and launch at login.
 - Settings window with a sidebar: General (shortcut, language, launch at login,

@@ -25,6 +25,8 @@ enum MenuHighlighter {
 @MainActor
 final class MenuSearchField: NSView, NSSearchFieldDelegate {
     private let field = NSSearchField()
+    /// La finestra di un menu non è mai quella attiva, quindi il campo non disegna il suo cursore: lo si mette sopra.
+    private let caret = NSTextInsertionIndicator(frame: .zero)
     var onChange: ((String) -> Void)?
 
     override init(frame frameRect: NSRect) {
@@ -39,11 +41,55 @@ final class MenuSearchField: NSView, NSSearchFieldDelegate {
         field.sendsWholeSearchString = false
         field.refusesFirstResponder = true
         addSubview(field)
+        caret.displayMode = .visible
+        caret.isHidden = true
+        caret.wantsLayer = true
+        addSubview(caret)
+        NotificationCenter.default.addObserver(self, selector: #selector(selectionChanged),
+                                               name: NSTextView.didChangeSelectionNotification, object: nil)
     }
 
     required init?(coder: NSCoder) { fatalError() }
 
+    var isSearching: Bool { !field.stringValue.trimmingCharacters(in: .whitespaces).isEmpty }
+
+    var hasTextAfterCursor: Bool {
+        guard let editor = field.currentEditor() else { return false }
+        let range = editor.selectedRange
+        return range.length > 0 || range.location < (field.stringValue as NSString).length
+    }
+
+    @objc private func selectionChanged(_ note: Notification) {
+        guard let editor = field.currentEditor(), note.object as? NSText === editor else { return }
+        updateCaret()
+    }
+
+    private func updateCaret() {
+        guard let window, let editor = field.currentEditor() as? NSTextView,
+              editor.selectedRange().length == 0 else {
+            caret.isHidden = true
+            return
+        }
+        let text = convert(field.searchTextBounds, from: field)
+        var x = userInterfaceLayoutDirection == .rightToLeft ? text.maxX - 1 : text.minX - 1
+        if !editor.string.isEmpty {
+            let onScreen = editor.firstRect(forCharacterRange: editor.selectedRange(), actualRange: nil)
+            x = convert(window.convertFromScreen(onScreen), from: nil).minX
+        }
+        caret.frame = NSRect(x: x, y: field.frame.midY - 8, width: 2, height: 16)
+        caret.isHidden = false
+        // Fuori dalla finestra attiva non lampeggia da solo. Riparte acceso a ogni spostamento, come quello di sistema.
+        let blink = CAKeyframeAnimation(keyPath: "opacity")
+        blink.values = [1, 0]
+        blink.keyTimes = [0, 0.5, 1]
+        blink.calculationMode = .discrete
+        blink.duration = 1.1
+        blink.repeatCount = .infinity
+        caret.layer?.add(blink, forKey: "blink")
+    }
+
     func noteHighlight(_ item: NSMenuItem?) {
+        defer { updateCaret() }
         guard item != nil else {
             field.refusesFirstResponder = true
             return
@@ -73,6 +119,7 @@ final class MenuSearchField: NSView, NSSearchFieldDelegate {
         let win = window
         field.refusesFirstResponder = true
         win?.makeFirstResponder(nil)
+        updateCaret()
         DispatchQueue.main.async {
             if let event = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],
                                             timestamp: ProcessInfo.processInfo.systemUptime,
@@ -179,6 +226,8 @@ final class MenuArrowWrapper {
     private var tap: CFMachPort?
     /// Scorciatoie a menu aperto: restituisce true se ha gestito il tasto (che allora non va oltre).
     var onShortcut: ((Int, CGEventFlags) -> Bool)?
+    /// ⌘⌫ o Canc a menu aperto (Canc, tasto tenuto premuto): restituisce true se ha tolto la voce evidenziata.
+    var onRemove: ((Bool, Bool) -> Bool)?
     private var active = false
 
     init(menu: NSMenu) {
@@ -230,6 +279,11 @@ final class MenuArrowWrapper {
         // La scorciatoia a menu aperto lo chiude (toggle) invece di finire in coda e riaprirlo dopo.
         if onShortcut?(Int(keyCode), event.flags) == true {
             return true
+        }
+        let modifiers = event.flags.intersection([.maskCommand, .maskShift, .maskAlternate, .maskControl])
+        if (keyCode == 51 && modifiers == .maskCommand) || (keyCode == 117 && modifiers.isEmpty) { // ⌘⌫, Canc
+            let isRepeat = event.getIntegerValueField(.keyboardEventAutorepeat) != 0
+            return onRemove?(keyCode == 117, isRepeat) ?? false
         }
         guard keyCode == 125 || keyCode == 126 else { return false } // giù, su
 

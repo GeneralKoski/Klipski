@@ -160,6 +160,7 @@ sealed class AppController
         {
             Title = title,
             Searchable = true,
+            LiveTitle = page == null ? () => Loc.L("Testi (%d)", texts.Count) : null,
             Submenu = query =>
             {
                 var filtered = HistoryPaging.Filter(texts, query, page);
@@ -170,8 +171,13 @@ sealed class AppController
                     // Elemento riservato (es. password): titolo oscurato, il contenuto si incolla normalmente.
                     Title = item.Concealed == true ? MaskedTitle(item.Text ?? "") : Truncate(item.Text ?? ""),
                     Detail = RelativeTime.Format(item.CreatedAt),
-                    Action = () => SelectHistoryItem(item)
-                }).ToList();
+                    Action = () => SelectHistoryItem(item),
+                    Remove = () =>
+                    {
+                        History.Remove(item);
+                        texts.Remove(item);
+                    }
+                }).Concat(RemoveHint()).ToList();
             }
         };
     }
@@ -183,6 +189,7 @@ sealed class AppController
         return new MenuEntry
         {
             Title = Loc.L("Immagini (%d)", images.Count),
+            LiveTitle = () => Loc.L("Immagini (%d)", images.Count),
             Submenu = _ => images.Count == 0
                 ? new List<MenuEntry> { new() { Title = Loc.L("Vuoto"), Enabled = false } }
                 : images.Select(i => new MenuEntry
@@ -191,10 +198,21 @@ sealed class AppController
                     Detail = RelativeTime.Format(i.item.CreatedAt),
                     Thumbnail = ImageCache.Thumbnail(i.path),
                     Preview = () => ImageCache.Load(i.path),
-                    Action = () => SelectHistoryItem(i.item)
-                }).ToList()
+                    Action = () => SelectHistoryItem(i.item),
+                    Remove = () =>
+                    {
+                        History.Remove(i.item);
+                        images.Remove(i);
+                    }
+                }).Concat(RemoveHint()).ToList()
         };
     }
+
+    private static MenuEntry[] RemoveHint() => new[]
+    {
+        MenuEntry.Divider,
+        new MenuEntry { Title = Loc.L("%@ rimuove la voce evidenziata", new HotKeyCombo(0, 0x2E)), Enabled = false }
+    };
 
     private IEnumerable<MenuEntry> SnippetFolders()
     {

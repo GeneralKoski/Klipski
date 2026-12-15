@@ -5,7 +5,7 @@ history of copied text and images, holds reusable snippets in folders, and paste
 the selected item automatically. It lives in the status bar and has no Dock icon.
 
 Main features: separate history limits for text and images (50 and 10 by
-default), snippet folders shown directly in the menu, a configurable global
+default), removal of a single history item with `Cmd+Delete`, snippet folders shown directly in the menu, a configurable global
 hotkey (`Cmd+Shift+V` by default), auto-paste, an option to open the menu at
 the text caret instead of under the status bar icon, import of snippet folders from a
 Clipy XML export, and launch at login.

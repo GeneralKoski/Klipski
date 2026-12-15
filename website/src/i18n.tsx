@@ -91,7 +91,7 @@ export const DICTS: Record<Lang, Dict> = {
         {
           title: "Cronologia",
           items: [
-            { title: "Testi e immagini", body: "Tiene gli ultimi 50 testi e 10 immagini, senza doppioni, e mostra da quanto tempo li hai copiati. I limiti si cambiano nelle preferenze, i dati restano sul tuo computer." },
+            { title: "Testi e immagini", body: "Tiene gli ultimi 50 testi e 10 immagini, senza doppioni, e mostra da quanto tempo li hai copiati. I limiti si cambiano nelle preferenze, i dati restano sul tuo computer. Con ⌘⌫ su Mac e Canc su Windows ne togli uno solo." },
             { title: "Ricerca e anteprima", body: "Il campo in cima ai testi filtra mentre scrivi. Passando su un'immagine, anche con le frecce, ne vedi un'anteprima ingrandita." },
             { title: "Password oscurate", body: "Quello che arriva da un password manager compare nel menu come p••••6, ma si incolla per intero. Su Windows, se il password manager chiede di escluderlo, non viene proprio salvato." },
           ],
@@ -167,7 +167,7 @@ export const DICTS: Record<Lang, Dict> = {
         {
           title: "History",
           items: [
-            { title: "Text and images", body: "Keeps your last 50 text items and 10 images, without duplicates, and shows how long ago you copied each one. Change the limits in the preferences; your data stays on your computer." },
+            { title: "Text and images", body: "Keeps your last 50 text items and 10 images, without duplicates, and shows how long ago you copied each one. Change the limits in the preferences; your data stays on your computer. ⌘⌫ on Mac and Delete on Windows remove a single item." },
             { title: "Search and preview", body: "The field at the top of the text list filters as you type. Hover an image, or reach it with the arrow keys, to see an enlarged preview." },
             { title: "Hidden passwords", body: "Anything copied from a password manager shows up in the menu as p••••6, but pastes in full. On Windows, if the password manager asks to exclude it, it is not saved at all." },
           ],
@@ -243,7 +243,7 @@ export const DICTS: Record<Lang, Dict> = {
         {
           title: "Historial",
           items: [
-            { title: "Textos e imágenes", body: "Guarda los últimos 50 textos y 10 imágenes, sin duplicados, y muestra cuánto hace que copiaste cada uno. Cambia los límites en las preferencias; tus datos se quedan en tu ordenador." },
+            { title: "Textos e imágenes", body: "Guarda los últimos 50 textos y 10 imágenes, sin duplicados, y muestra cuánto hace que copiaste cada uno. Cambia los límites en las preferencias; tus datos se quedan en tu ordenador. Con ⌘⌫ en Mac y Supr en Windows quitas solo uno." },
             { title: "Búsqueda y vista previa", body: "El campo de arriba en la lista de textos filtra mientras escribes. Pasa sobre una imagen, o llega a ella con las flechas, para verla ampliada." },
             { title: "Contraseñas ocultas", body: "Lo que copias desde un gestor de contraseñas aparece en el menú como p••••6, pero se pega completo. En Windows, si el gestor pide excluirlo, no se guarda en absoluto." },
           ],
@@ -319,7 +319,7 @@ export const DICTS: Record<Lang, Dict> = {
         {
           title: "Historique",
           items: [
-            { title: "Textes et images", body: "Garde vos 50 derniers textes et 10 dernières images, sans doublons, et indique depuis quand vous les avez copiés. Modifiez les limites dans les préférences ; vos données restent sur votre ordinateur." },
+            { title: "Textes et images", body: "Garde vos 50 derniers textes et 10 dernières images, sans doublons, et indique depuis quand vous les avez copiés. Modifiez les limites dans les préférences ; vos données restent sur votre ordinateur. ⌘⌫ sur Mac et Suppr sur Windows n'en suppriment qu'un." },
             { title: "Recherche et aperçu", body: "Le champ en haut de la liste des textes filtre pendant la saisie. Survolez une image, ou atteignez-la avec les flèches, pour la voir en grand." },
             { title: "Mots de passe masqués", body: "Ce qui vient d'un gestionnaire de mots de passe apparaît dans le menu sous la forme p••••6, mais se colle en entier. Sous Windows, si le gestionnaire demande de l'exclure, il n'est pas enregistré du tout." },
           ],
@@ -395,7 +395,7 @@ export const DICTS: Record<Lang, Dict> = {
         {
           title: "Verlauf",
           items: [
-            { title: "Texte und Bilder", body: "Behält die letzten 50 Texte und 10 Bilder ohne Duplikate und zeigt, wann du sie kopiert hast. Die Limits änderst du in den Einstellungen; deine Daten bleiben auf deinem Computer." },
+            { title: "Texte und Bilder", body: "Behält die letzten 50 Texte und 10 Bilder ohne Duplikate und zeigt, wann du sie kopiert hast. Die Limits änderst du in den Einstellungen; deine Daten bleiben auf deinem Computer. Mit ⌘⌫ am Mac und Entf unter Windows entfernst du einen einzelnen Eintrag." },
             { title: "Suche und Vorschau", body: "Das Feld oben in der Textliste filtert beim Tippen. Fahre über ein Bild oder wähle es mit den Pfeiltasten, um es vergrößert zu sehen." },
             { title: "Verdeckte Passwörter", body: "Was aus einem Passwortmanager kommt, erscheint im Menü als p••••6, wird aber vollständig eingefügt. Unter Windows wird es gar nicht gespeichert, wenn der Passwortmanager das verlangt." },
           ],
@@ -471,7 +471,7 @@ export const DICTS: Record<Lang, Dict> = {
         {
           title: "Histórico",
           items: [
-            { title: "Textos e imagens", body: "Guarda os últimos 50 textos e 10 imagens, sem duplicados, e mostra há quanto tempo você copiou cada um. Mude os limites nas preferências; seus dados ficam no seu computador." },
+            { title: "Textos e imagens", body: "Guarda os últimos 50 textos e 10 imagens, sem duplicados, e mostra há quanto tempo você copiou cada um. Mude os limites nas preferências; seus dados ficam no seu computador. Com ⌘⌫ no Mac e Delete no Windows remove apenas um." },
             { title: "Busca e pré-visualização", body: "O campo no topo da lista de textos filtra enquanto você digita. Passe sobre uma imagem, ou chegue a ela com as setas, para vê-la ampliada." },
             { title: "Senhas ocultas", body: "O que vem de um gerenciador de senhas aparece no menu como p••••6, mas é colado por inteiro. No Windows, se o gerenciador pedir para excluí-lo, ele nem é salvo." },
           ],
@@ -547,7 +547,7 @@ export const DICTS: Record<Lang, Dict> = {
         {
           title: "История",
           items: [
-            { title: "Тексты и изображения", body: "Хранит последние 50 текстов и 10 изображений без дублей и показывает, как давно вы их скопировали. Лимиты меняются в настройках, данные остаются на вашем компьютере." },
+            { title: "Тексты и изображения", body: "Хранит последние 50 текстов и 10 изображений без дублей и показывает, как давно вы их скопировали. Лимиты меняются в настройках, данные остаются на вашем компьютере. ⌘⌫ на Mac и Delete в Windows удаляют один элемент." },
             { title: "Поиск и просмотр", body: "Поле вверху списка текстов фильтрует по мере ввода. Наведите на изображение или выберите его стрелками, чтобы увидеть его крупно." },
             { title: "Скрытые пароли", body: "То, что скопировано из менеджера паролей, показывается в меню как p••••6, но вставляется целиком. В Windows, если менеджер паролей просит исключить запись, она вообще не сохраняется." },
           ],
@@ -623,7 +623,7 @@ export const DICTS: Record<Lang, Dict> = {
         {
           title: "履歴",
           items: [
-            { title: "テキストと画像", body: "直近のテキスト50件と画像10件を重複なしで保存し、コピーしてからの経過時間を表示します。上限は環境設定で変更でき、データはパソコンの中に留まります。" },
+            { title: "テキストと画像", body: "直近のテキスト50件と画像10件を重複なしで保存し、コピーしてからの経過時間を表示します。上限は環境設定で変更でき、データはパソコンの中に留まります。Mac では ⌘⌫、Windows では Delete で 1 件だけ削除できます。" },
             { title: "検索とプレビュー", body: "テキスト一覧の上部の検索欄で、入力しながら絞り込めます。画像にポインタを合わせるか矢印キーで選ぶと、拡大プレビューが表示されます。" },
             { title: "パスワードを伏せ字に", body: "パスワード管理アプリからコピーした内容はメニューに p••••6 のように表示され、ペーストすると全文が入ります。Windows では、パスワード管理アプリが除外を指定した内容は保存されません。" },
           ],
@@ -699,7 +699,7 @@ export const DICTS: Record<Lang, Dict> = {
         {
           title: "历史记录",
           items: [
-            { title: "文本与图片", body: "保留最近 50 条文本和 10 张图片，自动去重，并显示每项复制于多久之前。上限可在偏好设置中修改，数据只保存在你的电脑上。" },
+            { title: "文本与图片", body: "保留最近 50 条文本和 10 张图片，自动去重，并显示每项复制于多久之前。上限可在偏好设置中修改，数据只保存在你的电脑上。在 Mac 上按 ⌘⌫、在 Windows 上按 Delete 可只移除一条。" },
             { title: "搜索与预览", body: "文本列表顶部的搜索框会随输入即时筛选。将指针移到图片上或用方向键选中，即可查看放大预览。" },
             { title: "隐藏密码", body: "从密码管理器复制的内容在菜单中显示为 p••••6，但粘贴时是完整内容。在 Windows 上，如果密码管理器要求排除，则完全不会保存。" },
           ],
@@ -775,7 +775,7 @@ export const DICTS: Record<Lang, Dict> = {
         {
           title: "السجل",
           items: [
-            { title: "النصوص والصور", body: "يحتفظ بآخر 50 نصًا و10 صور دون تكرار، ويعرض منذ متى نسخت كل عنصر. يمكنك تغيير الحدود من التفضيلات، وتبقى بياناتك على جهازك." },
+            { title: "النصوص والصور", body: "يحتفظ بآخر 50 نصًا و10 صور دون تكرار، ويعرض منذ متى نسخت كل عنصر. يمكنك تغيير الحدود من التفضيلات، وتبقى بياناتك على جهازك. يمكنك إزالة عنصر واحد بـ ⌘⌫ على Mac وDelete على Windows." },
             { title: "البحث والمعاينة", body: "حقل البحث أعلى قائمة النصوص يصفّي النتائج أثناء الكتابة. مرّر المؤشر فوق صورة، أو انتقل إليها بالأسهم، لتراها مكبّرة." },
             { title: "كلمات مرور مخفية", body: "ما تنسخه من مدير كلمات المرور يظهر في القائمة بشكل p••••6، لكنه يُلصق كاملًا. وعلى Windows، إذا طلب مدير كلمات المرور استبعاده فلن يُحفظ إطلاقًا." },
           ],

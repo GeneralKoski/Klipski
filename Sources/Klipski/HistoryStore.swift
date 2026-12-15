@@ -145,6 +145,16 @@ final class HistoryStore {
         return ThumbnailData(image: cg, size: NSSize(width: CGFloat(cg.width) * factor, height: CGFloat(cg.height) * factor))
     }
 
+    func remove(id: UUID) {
+        guard let index = items.firstIndex(where: { $0.id == id }) else { return }
+        let item = items.remove(at: index)
+        if let file = item.imageFile, let url = imageURL(for: item) {
+            thumbnails[file] = nil
+            try? FileManager.default.removeItem(at: url)
+        }
+        save()
+    }
+
     func clear() {
         thumbnails.removeAll()
         for item in items where item.kind == .image {

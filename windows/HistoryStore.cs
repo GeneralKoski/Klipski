@@ -88,6 +88,13 @@ sealed class HistoryStore
     public string? ImagePath(ClipItem item) =>
         item.ImageFile == null ? null : Path.Combine(AppPaths.ImagesDirectory, item.ImageFile);
 
+    public void Remove(ClipItem item)
+    {
+        if (Items.RemoveAll(i => i.Id == item.Id) == 0) return;
+        DeleteImage(item);
+        Save();
+    }
+
     public void Clear()
     {
         foreach (var item in Items.Where(i => i.Kind == ClipKind.Image)) DeleteImage(item);

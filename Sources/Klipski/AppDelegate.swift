@@ -114,6 +114,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             return true
         }
 
+        arrowWrapper.onRemove = { [weak self] forwardDelete, isRepeat in
+            self?.removeHighlightedItem(forwardDelete: forwardDelete, isRepeat: isRepeat) ?? false
+        }
+
         snippets.onChange = { [weak self] in self?.registerFolderHotKeys() }
         registerFolderHotKeys()
         updater.onUpdateFound = { [weak self] update in self?.installInBackground(update) }
@@ -391,9 +395,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             empty.isEnabled = false
             submenu.addItem(empty)
         } else {
-            for (index, item) in filtered {
-                submenu.addItem(makeHistoryItem(item, index: index))
+            for (_, item) in filtered {
+                submenu.addItem(makeHistoryItem(item))
             }
+            addRemoveHint(to: submenu)
             if highlightFirst {
                 MenuHighlighter.highlightFirstResult(in: submenu)
             }
@@ -410,22 +415,71 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             empty.isEnabled = false
             submenu.addItem(empty)
         } else {
-            for (index, item) in entries {
+            for (_, item) in entries {
                 guard let url = history.imageURL(for: item), let thumb = history.thumbnail(for: item) else { continue }
                 let menuItem = NSMenuItem(title: L("Immagine"), action: #selector(selectHistoryItem(_:)), keyEquivalent: "")
                 menuItem.attributedTitle = titleWithTimestamp(L("Immagine"), date: item.createdAt)
                 menuItem.target = self
-                menuItem.tag = index
+                menuItem.identifier = NSUserInterfaceItemIdentifier(item.id.uuidString)
                 menuItem.image = thumb
                 menuItem.representedObject = url // usata dal delegate per l'anteprima
                 submenu.addItem(menuItem)
             }
+            addRemoveHint(to: submenu)
         }
         parent.submenu = submenu
         return parent
     }
 
-    private func makeHistoryItem(_ item: ClipItem, index: Int) -> NSMenuItem {
+    /// Suggerimento in fondo alle voci; senza permesso Accessibilità il tasto non arriva, quindi non si mostra.
+    private func addRemoveHint(to submenu: NSMenu) {
+        guard Paster.isTrusted else { return }
+        let hint = NSMenuItem(title: "", action: nil, keyEquivalent: "")
+        hint.attributedTitle = NSAttributedString(string: L("%@ rimuove la voce evidenziata", "⌘⌫"), attributes: [
+            .font: NSFont.menuFont(ofSize: NSFont.smallSystemFontSize),
+            .foregroundColor: NSColor.secondaryLabelColor
+        ])
+        hint.isEnabled = false
+        submenu.addItem(.separator())
+        submenu.addItem(hint)
+    }
+
+    /// Toglie dallo storico la voce evidenziata lasciando il menu aperto; false se il tasto non è per lei.
+    private func removeHighlightedItem(forwardDelete: Bool, isRepeat: Bool) -> Bool {
+        guard let parent = menu.highlightedItem, let submenu = parent.submenu,
+              let item = submenu.highlightedItem,
+              let id = item.identifier.flatMap({ UUID(uuidString: $0.rawValue) }) else { return false }
+        // Canc serve anche a correggere la ricerca, finché c'è testo dopo il cursore.
+        let search = submenu.items.first?.view as? MenuSearchField
+        if forwardDelete, search?.hasTextAfterCursor == true { return false }
+        // Tenendo premuto se ne toglie comunque una sola.
+        guard !isRepeat else { return true }
+
+        // Subito dopo una rimozione il menu può indicare ancora la voce appena tolta.
+        let siblings = submenu.items.filter { $0.identifier != nil }
+        guard let index = siblings.firstIndex(of: item) else { return true }
+        history.remove(id: id)
+        let next = index + 1 < siblings.count ? siblings[index + 1] : (index > 0 ? siblings[index - 1] : nil)
+        submenu.removeItem(item)
+        if let next {
+            MenuHighlighter.highlight(next, in: submenu)
+        } else {
+            while let last = submenu.items.last, last.view == nil { submenu.removeItem(last) }
+            let empty = NSMenuItem(title: search?.isSearching == true ? L("Nessun risultato") : L("Vuoto"), action: nil, keyEquivalent: "")
+            empty.isEnabled = false
+            submenu.addItem(empty)
+            submenu.delegate?.menu?(submenu, willHighlight: nil)
+        }
+        // Le pagine ("1–20"...) si ricalcolano alla prossima apertura, i conteggi subito.
+        if submenu.delegate === imageMenuDelegate {
+            parent.title = L("Immagini (%d)", history.imageItems.count)
+        } else if defaults.integer(forKey: textPageSizeKey) == 0 {
+            parent.title = L("Testi (%d)", history.textItems.count)
+        }
+        return true
+    }
+
+    private func makeHistoryItem(_ item: ClipItem) -> NSMenuItem {
         switch item.kind {
         case .text:
             // Elemento riservato (es. password da un password manager): titolo oscurato,
@@ -435,19 +489,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 let menuItem = NSMenuItem(title: masked, action: #selector(selectHistoryItem(_:)), keyEquivalent: "")
                 menuItem.attributedTitle = titleWithTimestamp(masked, date: item.createdAt)
                 menuItem.target = self
-                menuItem.tag = index
+                menuItem.identifier = NSUserInterfaceItemIdentifier(item.id.uuidString)
                 return menuItem
             }
             let menuItem = NSMenuItem(title: truncate(item.text ?? ""), action: #selector(selectHistoryItem(_:)), keyEquivalent: "")
             menuItem.attributedTitle = titleWithTimestamp(truncate(item.text ?? ""), date: item.createdAt)
             menuItem.target = self
-            menuItem.tag = index
+            menuItem.identifier = NSUserInterfaceItemIdentifier(item.id.uuidString)
             return menuItem
         case .image:
             let menuItem = NSMenuItem(title: L("Immagine"), action: #selector(selectHistoryItem(_:)), keyEquivalent: "")
             menuItem.attributedTitle = titleWithTimestamp(L("Immagine"), date: item.createdAt)
             menuItem.target = self
-            menuItem.tag = index
+            menuItem.identifier = NSUserInterfaceItemIdentifier(item.id.uuidString)
             menuItem.image = history.thumbnail(for: item)
             return menuItem
         }
@@ -492,8 +546,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     // MARK: - Actions
 
     @objc private func selectHistoryItem(_ sender: NSMenuItem) {
-        guard history.items.indices.contains(sender.tag) else { return }
-        let item = history.items[sender.tag]
+        guard let item = history.items.first(where: { $0.id.uuidString == sender.identifier?.rawValue }) else { return }
         switch item.kind {
         case .text:
             clipboard.setText(item.text ?? "")

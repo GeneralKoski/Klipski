@@ -22,6 +22,10 @@ sealed class MenuEntry
     public Func<string, List<MenuEntry>>? Submenu;
     public bool Searchable;
     public Action? Action;
+    /// Canc sulla voce evidenziata la toglie dallo storico.
+    public Action? Remove;
+    /// Titolo ricalcolato dopo una rimozione ("Immagini (3)").
+    public Func<string>? LiveTitle;
 
     public bool Selectable => !Separator && Enabled;
     public static MenuEntry Divider => new() { Separator = true };
@@ -45,6 +49,7 @@ sealed class MenuPopup : Window
     private readonly StackPanel list = new();
     private readonly ScrollViewer scroll;
     private readonly List<(MenuEntry Entry, FrameworkElement View)> rows = new();
+    private Native.POINT? stillCursor;
 
     public MenuEntry? SelectedEntry => Selected >= 0 ? rows[Selected].Entry : null;
     public IEnumerable<MenuEntry> Entries => rows.Select(r => r.Entry);
@@ -97,7 +102,7 @@ sealed class MenuPopup : Window
 
         PreviewKeyDown += (_, e) => controller.OnKey(this, e);
         MouseEnter += (_, _) => controller.Entered(this);
-        MouseLeave += (_, _) => { if (Child == null) Select(-1); };
+        MouseLeave += (_, _) => { if (Child == null && CursorMoved()) Select(-1); };
         Deactivated += (_, _) => controller.CheckDeactivation();
         Rebuild("", highlightFirst: false);
     }
@@ -129,6 +134,31 @@ sealed class MenuPopup : Window
         }
         if (highlightFirst) SelectFirst();
         controller.SelectionChanged();
+    }
+
+    /// Dopo una rimozione: rilegge le voci ed evidenzia quella che ha preso il posto della tolta.
+    public void RebuildAfterRemove()
+    {
+        var row = Selected;
+        stillCursor = Native.CursorPosition();
+        Rebuild(Search?.Text ?? "", highlightFirst: false);
+        Select(rows.FindLastIndex(Math.Min(row, rows.Count - 1), r => r.Entry.Selectable));
+    }
+
+    public void RefreshTitle(int index)
+    {
+        if (index >= 0 && rows[index].Entry.LiveTitle is { } title
+            && rows[index].View is Border { Tag: RowParts { Label.Inlines.FirstInline: Run run } }) run.Text = Bidi(title());
+    }
+
+    /// Le righe ricreate sotto un mouse fermo (o la finestra che si accorcia) non devono cambiare l'evidenziazione: il Canc dopo toglierebbe la voce sbagliata.
+    private bool CursorMoved()
+    {
+        if (stillCursor is not { } still) return true;
+        var now = Native.CursorPosition();
+        if (now.X == still.X && now.Y == still.Y) return false;
+        stillCursor = null;
+        return true;
     }
 
     public void SelectFirst()
@@ -269,7 +299,7 @@ sealed class MenuPopup : Window
         };
         if (entry.Selectable)
         {
-            row.MouseEnter += (_, _) => controller.Hover(this, index);
+            row.MouseEnter += (_, _) => { if (CursorMoved()) controller.Hover(this, index); };
             row.MouseLeftButtonUp += (_, _) => controller.Click(this, index);
         }
         return row;

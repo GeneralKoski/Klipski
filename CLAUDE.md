@@ -95,6 +95,13 @@ macOS e lo zip Windows (`Klipski_X.Y.Z_windows_x64.zip`, job `windows` dopo quel
   l'elenco snippet mostra solo il titolo (il contenuto può essere riservato), riordino
   trascinando. Il menu tiene solo pagine/Testi, Immagini, cartelle, Impostazioni…, Pulisci
   cronologia, Esci: gli interruttori sono solo nelle Impostazioni.
+- Rimozione di una voce (1.2.1): ⌘⌫ (o Canc) sulla voce evidenziata di Testi e Immagini la toglie e lascia
+  il menu aperto. Il tasto arriva dal tap di `MenuArrowWrapper`, quindi serve l'Accessibilità: senza, il
+  suggerimento in fondo alle voci non compare. Canc corregge la ricerca finché c'è testo dopo il cursore;
+  ⌫ da solo non toglie mai nulla, e tenendo premuto se ne toglie una sola. Le voci si ritrovano per id
+  (`NSMenuItem.identifier`), non per posizione.
+- Il cursore del campo di ricerca è disegnato da `MenuSearchField`: la finestra di un menu non è mai
+  attiva e macOS lì non lo mostra.
 - Benvenuto: `WelcomeWindowController` si apre solo al primo avvio (nessuna chiave `textLimit` nei
   defaults), quindi chi aggiorna non la vede. Dice dove sta la K e raccoglie scorciatoia, permesso
   Accessibilità (al primo avvio il prompt di sistema parte solo dal suo pulsante) e avvio al login.
@@ -113,6 +120,8 @@ macOS e lo zip Windows (`Klipski_X.Y.Z_windows_x64.zip`, job `windows` dopo quel
 - Le scorciatoie per cartella stanno in `snippets.json` nel formato Mac (codici tasto Carbon,
   modificatori cmd/shift/option/control) e si convertono con `MacKeys` (`Backup.cs`), così il file
   resta leggibile dal Mac e dalle versioni precedenti.
+- Rimozione di una voce (1.2.1): Canc, stesse regole del Mac (`MenuController.OnKey`, `MenuEntry.Remove`).
+  Dopo la rimozione il mouse fermo non sposta l'evidenziazione (`MenuPopup.CursorMoved`).
 - Benvenuto (1.2.1): `WelcomeWindow.cs`, solo al primissimo avvio (manca `snippets.json`), con scorciatoia
   e avvio al login; nessun permesso da chiedere. Riusa righe e gruppi di `SettingsWindow`.
 - "Importa da Clipy" (`windows/ClipyImporter.cs`, Impostazioni › Snippet e Backup) legge l'XML
@@ -124,7 +133,7 @@ macOS e lo zip Windows (`Klipski_X.Y.Z_windows_x64.zip`, job `windows` dopo quel
   pubblicata: la 1.1.5 è uscita subito per provare l'aggiornamento dalla 1.1.4 locale. 1.1.6 rilasciata il 01/12 con le scorciatoie per cartella, 1.1.7 con il ricontrollo al clic su aggiorna, 1.1.8 senza cache nel controllo, 1.1.9 il 03/12 con paginazione, nuove Impostazioni, menu
   ripulito e aggiornamento automatico. 1.2.0 il 03/12: client Windows alla pari con il Mac.
 - 1.2.1 il 15/12/2026: DMG con la finestra "trascina in Applicazioni", finestra di benvenuto al primo avvio
-  su Mac e Windows, guida del sito corretta (via "Apri comunque" su Mac, "Impostazioni…" su Windows).
+  su Mac e Windows, rimozione di una singola voce dallo storico, cursore visibile nella ricerca, guida del sito corretta (via "Apri comunque" su Mac, "Impostazioni…" su Windows).
 - Chrome ed Electron: non dichiarano il campo attivo finché la loro accessibilità è spenta.
   Con "Apri dove sto scrivendo" attivo, quando un'app passa in primo piano
   `Paster.enableAccessibility` imposta `AXManualAccessibility` (Electron; le app native lo

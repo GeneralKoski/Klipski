@@ -19,6 +19,7 @@ static class Tests
             Run(root, "persistenza cronologia", HistoryRoundTrip);
             Run(root, "history.json scritto dal Mac", MacHistory);
             Run(root, "pulisci cronologia", ClearHistory);
+            Run(root, "rimozione di una voce", RemoveItem);
             Run(root, "snippet: primo avvio e round-trip", SnippetsRoundTrip);
             Run(root, "snippet: migrazione dal formato piatto", SnippetsMigration);
             Run(root, "impostazioni: default e round-trip", SettingsRoundTrip);
@@ -149,6 +150,22 @@ static class Tests
         Check(h.Items[0].Text == "ciao" && h.Items[0].Concealed == null, "voce senza concealed");
         Check(h.Items[1].Concealed == true, "voce riservata");
         Check(h.Items[0].CreatedAt.ToUniversalTime() == new DateTime(2025, 10, 13, 12, 0, 0, DateTimeKind.Utc), "data dal riferimento 2001");
+    }
+
+    private static void RemoveItem()
+    {
+        var h = new HistoryStore(50, 10);
+        h.AddText("resta");
+        h.AddText("via");
+        h.AddImage(Png(8));
+        h.AddImage(Png(9));
+        h.Remove(h.TextItems.First());
+        Check(h.TextItems.Select(i => i.Text).SequenceEqual(new[] { "resta" }), "tolto solo il testo scelto");
+        var kept = h.ImageItems.Last();
+        h.Remove(h.ImageItems.First());
+        Check(h.ImageItems.Single().Id == kept.Id, "tolta solo l'immagine scelta");
+        Check(Directory.GetFiles(AppPaths.ImagesDirectory).Single() == h.ImagePath(kept), "cancellato solo il suo file");
+        Check(new HistoryStore(50, 10).Items.Count == 2, "rimozione salvata su disco");
     }
 
     private static void ClearHistory()
