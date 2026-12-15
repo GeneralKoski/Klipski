@@ -64,6 +64,8 @@ final class Updater {
     }
 
     func install(_ update: Update) async throws {
+        // Un secondo clic mentre si installa farebbe due scambi insieme, con copie e dischi montati lasciati in giro.
+        guard !isInstalling else { return }
         let target = URL(fileURLWithPath: Bundle.main.bundlePath)
         guard FileManager.default.isWritableFile(atPath: target.deletingLastPathComponent().path) else {
             throw Failure(errorDescription: L("Non ho i permessi per sostituire l'app."))
@@ -93,11 +95,12 @@ final class Updater {
         if mv "$1" "$1.old"; then
           if mv "$2" "$1"; then rm -rf "$1.old"; else mv "$1.old" "$1"; fi
         fi
+        rm -rf "$4"
         open "$1"
         """
         let swap = Process()
         swap.executableURL = URL(fileURLWithPath: "/bin/sh")
-        swap.arguments = ["-c", script, "sh", target.path, newApp.path, String(ProcessInfo.processInfo.processIdentifier)]
+        swap.arguments = ["-c", script, "sh", target.path, newApp.path, String(ProcessInfo.processInfo.processIdentifier), work.path]
         try swap.run()
         NSApp.terminate(nil)
     }
