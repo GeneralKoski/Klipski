@@ -106,7 +106,7 @@ export const DICTS: Record<Lang, Dict> = {
         {
           title: "L'app",
           items: [
-            { title: "Backup e import da Clipy", body: "Salva snippet e impostazioni in un file JSON e ripristinali anche sull'altro sistema. Su Mac puoi importare le cartelle esportate da Clipy." },
+            { title: "Backup e import da Clipy", body: "Salva snippet e impostazioni in un file JSON e ripristinali anche sull'altro sistema. Puoi anche importare le cartelle esportate da Clipy." },
             { title: "In 10 lingue", body: "Segue la lingua del sistema, oppure la scegli nelle preferenze." },
             { title: "Leggero e nativo", body: "Scritto in Swift su Mac e in C# su Windows. Vive nella barra dei menu o nell'area di notifica e può avviarsi al login." },
           ],
@@ -182,7 +182,7 @@ export const DICTS: Record<Lang, Dict> = {
         {
           title: "The app",
           items: [
-            { title: "Backup and Clipy import", body: "Save snippets and settings to a JSON file and restore them, even on the other system. On the Mac you can import the folders exported from Clipy." },
+            { title: "Backup and Clipy import", body: "Save snippets and settings to a JSON file and restore them, even on the other system. You can also import the folders exported from Clipy." },
             { title: "In 10 languages", body: "Follows the system language, or choose one in the preferences." },
             { title: "Light and native", body: "Written in Swift on the Mac and C# on Windows. It lives in the menu bar or the notification area and can launch at login." },
           ],
@@ -258,7 +258,7 @@ export const DICTS: Record<Lang, Dict> = {
         {
           title: "La app",
           items: [
-            { title: "Copia de seguridad e importación de Clipy", body: "Guarda snippets y ajustes en un archivo JSON y restáuralos, también en el otro sistema. En Mac puedes importar las carpetas exportadas desde Clipy." },
+            { title: "Copia de seguridad e importación de Clipy", body: "Guarda snippets y ajustes en un archivo JSON y restáuralos, también en el otro sistema. También puedes importar las carpetas exportadas desde Clipy." },
             { title: "En 10 idiomas", body: "Sigue el idioma del sistema, o elige uno en las preferencias." },
             { title: "Ligero y nativo", body: "Escrito en Swift en Mac y en C# en Windows. Vive en la barra de menús o en el área de notificación y puede abrirse al iniciar sesión." },
           ],
@@ -334,7 +334,7 @@ export const DICTS: Record<Lang, Dict> = {
         {
           title: "L'app",
           items: [
-            { title: "Sauvegarde et import Clipy", body: "Enregistrez snippets et réglages dans un fichier JSON et restaurez-les, même sur l'autre système. Sur Mac, vous pouvez importer les dossiers exportés depuis Clipy." },
+            { title: "Sauvegarde et import Clipy", body: "Enregistrez snippets et réglages dans un fichier JSON et restaurez-les, même sur l'autre système. Vous pouvez aussi importer les dossiers exportés depuis Clipy." },
             { title: "En 10 langues", body: "Suit la langue du système, ou choisissez-en une dans les préférences." },
             { title: "Léger et natif", body: "Écrit en Swift sur Mac et en C# sous Windows. Il vit dans la barre des menus ou la zone de notification et peut s'ouvrir à la connexion." },
           ],
@@ -410,7 +410,7 @@ export const DICTS: Record<Lang, Dict> = {
         {
           title: "Die App",
           items: [
-            { title: "Backup und Clipy-Import", body: "Sichere Snippets und Einstellungen in einer JSON-Datei und stelle sie wieder her, auch auf dem anderen System. Auf dem Mac importierst du die aus Clipy exportierten Ordner." },
+            { title: "Backup und Clipy-Import", body: "Sichere Snippets und Einstellungen in einer JSON-Datei und stelle sie wieder her, auch auf dem anderen System. Auch aus Clipy exportierte Ordner lassen sich importieren." },
             { title: "In 10 Sprachen", body: "Folgt der Systemsprache, oder du wählst eine in den Einstellungen." },
             { title: "Leicht und nativ", body: "In Swift auf dem Mac und in C# unter Windows geschrieben. Lebt in der Menüleiste bzw. im Infobereich und kann bei der Anmeldung starten." },
           ],
@@ -486,7 +486,7 @@ export const DICTS: Record<Lang, Dict> = {
         {
           title: "O app",
           items: [
-            { title: "Backup e importação do Clipy", body: "Salve snippets e configurações em um arquivo JSON e restaure, inclusive no outro sistema. No Mac, você pode importar as pastas exportadas do Clipy." },
+            { title: "Backup e importação do Clipy", body: "Salve snippets e configurações em um arquivo JSON e restaure, inclusive no outro sistema. Você também pode importar as pastas exportadas do Clipy." },
             { title: "Em 10 idiomas", body: "Segue o idioma do sistema, ou escolha um nas preferências." },
             { title: "Leve e nativo", body: "Escrito em Swift no Mac e em C# no Windows. Vive na barra de menus ou na área de notificação e pode abrir ao iniciar sessão." },
           ],
@@ -562,7 +562,7 @@ export const DICTS: Record<Lang, Dict> = {
         {
           title: "Приложение",
           items: [
-            { title: "Резервная копия и импорт из Clipy", body: "Сохраняйте сниппеты и настройки в файл JSON и восстанавливайте их, в том числе на другой системе. На Mac можно импортировать папки, экспортированные из Clipy." },
+            { title: "Резервная копия и импорт из Clipy", body: "Сохраняйте сниппеты и настройки в файл JSON и восстанавливайте их, в том числе на другой системе. Можно также импортировать папки, экспортированные из Clipy." },
             { title: "На 10 языках", body: "Использует язык системы, или выберите язык в настройках." },
             { title: "Лёгкий и нативный", body: "Написан на Swift для Mac и на C# для Windows. Живёт в строке меню или в области уведомлений и может запускаться при входе." },
           ],
@@ -638,7 +638,7 @@ export const DICTS: Record<Lang, Dict> = {
         {
           title: "アプリ",
           items: [
-            { title: "バックアップと Clipy からの読み込み", body: "スニペットと設定を JSON ファイルに保存し、もう一方のシステムでも復元できます。Mac では Clipy から書き出したフォルダーを読み込めます。" },
+            { title: "バックアップと Clipy からの読み込み", body: "スニペットと設定を JSON ファイルに保存し、もう一方のシステムでも復元できます。Clipy から書き出したフォルダーも読み込めます。" },
             { title: "10 言語に対応", body: "システムの言語に従うか、環境設定で言語を選べます。" },
             { title: "軽量＆ネイティブ", body: "Mac 版は Swift、Windows 版は C# で書かれています。メニューバーまたは通知領域に常駐し、ログイン時に起動できます。" },
           ],
@@ -714,7 +714,7 @@ export const DICTS: Record<Lang, Dict> = {
         {
           title: "应用",
           items: [
-            { title: "备份与从 Clipy 导入", body: "将片段和设置保存为 JSON 文件，可在另一个系统上恢复。在 Mac 上还能导入从 Clipy 导出的文件夹。" },
+            { title: "备份与从 Clipy 导入", body: "将片段和设置保存为 JSON 文件，可在另一个系统上恢复。还能导入从 Clipy 导出的文件夹。" },
             { title: "支持 10 种语言", body: "跟随系统语言，也可以在偏好设置中选择。" },
             { title: "轻量且原生", body: "Mac 版使用 Swift，Windows 版使用 C# 编写。常驻菜单栏或通知区域，可在登录时启动。" },
           ],
@@ -790,7 +790,7 @@ export const DICTS: Record<Lang, Dict> = {
         {
           title: "التطبيق",
           items: [
-            { title: "النسخ الاحتياطي والاستيراد من Clipy", body: "احفظ المقتطفات والإعدادات في ملف JSON واستعدها، حتى على النظام الآخر. على Mac يمكنك استيراد المجلدات المُصدَّرة من Clipy." },
+            { title: "النسخ الاحتياطي والاستيراد من Clipy", body: "احفظ المقتطفات والإعدادات في ملف JSON واستعدها، حتى على النظام الآخر. يمكنك أيضًا استيراد المجلدات المُصدَّرة من Clipy." },
             { title: "بـ 10 لغات", body: "يتبع لغة النظام، أو اختر لغة من التفضيلات." },
             { title: "خفيف وأصلي", body: "مكتوب بلغة Swift على Mac وبلغة C# على Windows. يعيش في شريط القوائم أو منطقة الإشعارات ويمكن تشغيله عند تسجيل الدخول." },
           ],

@@ -42,7 +42,7 @@ menu and settings as the macOS app in `../Sources/Klipski`, which is the spec.
 Data lives in `%APPDATA%\Klipski`: `history.json`, `snippets.json` and
 `images\*.png` with the same format as the Mac, plus `settings.json` (keys
 `textLimit`, `imageLimit`, `textPageSize`, `autoPaste`, `autoUpdate`,
-`hotKeyModifiers`, `hotKeyVk`, `language`).
+`snippetPreview`, `hotKeyModifiers`, `hotKeyVk`, `language`).
 
 ## Build
 
@@ -52,9 +52,14 @@ Requires the .NET 8 SDK on Windows (`winget install Microsoft.DotNet.SDK.8`).
 cd windows
 dotnet publish -c Release -o publish
 dotnet run -c Release --project Tests   # logic tests, no UI
+dotnet run -c Release --project UiTests # opens the real UI and drives it with keyboard and mouse
 ```
 
-The result is a single `publish\Klipski.exe` of about 360 KB. It is
+The UI test needs a Windows desktop and takes over the keyboard and the mouse while
+it runs. GitHub runs it on every push that touches the Windows client (workflow
+"Windows UI") and keeps its screenshots as an artifact.
+
+The result is a single `publish\Klipski.exe` of about 450 KB. It is
 framework-dependent: it needs the .NET 8 Desktop Runtime, which Windows offers
 to download on first launch if it is missing. Releases attach it as
 `Klipski_<version>_windows_x64.zip`.

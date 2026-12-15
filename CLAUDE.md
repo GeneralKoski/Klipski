@@ -21,9 +21,15 @@ Il rilascio è **automatico al bump di versione**, gestito da `.github/workflows
 Flusso per pubblicare una nuova versione:
 
 1. Fai le modifiche.
-2. **Bump della versione** in `website/package.json`.
-3. Committa includendo il bump.
-4. L'utente fa `git push origin main` (il push lo fa sempre l'utente: a Claude i `git push` sono bloccati dai permessi).
+2. Push senza bump e attesa del workflow "Windows UI" verde (vedi Note client Windows).
+3. **Bump della versione** in `website/package.json`, `website/package-lock.json` (due righe in testa), `build.sh`
+   e `windows/Klipski.csproj`.
+4. Commit e push su `main` con l'account GitHub GeneralKoski. Il rilascio e il deploy del sito si fanno solo con
+   l'ok esplicito dell'utente, ogni volta.
+5. A release uscita, deploy del sito (ultimo punto qui sotto).
+
+Se il job macOS viene annullato senza aver eseguito passi (runner in coda oltre 15 minuti) basta
+`gh run rerun <id> --failed`.
 
 Il workflow legge la versione da `website/package.json` e, se il tag `vX.Y.Z`
 non esiste ancora, lo crea da solo e pubblica la GitHub Release con il DMG
@@ -69,8 +75,8 @@ macOS e lo zip Windows (`Klipski_X.Y.Z_windows_x64.zip`, job `windows` dopo quel
   Impostazioni aperti: lì riprova al controllo successivo. Al clic ricontrolla sempre GitHub,
   senza cache HTTP. Scarica il DMG,
   verifica con `codesign -R` che sia firmato dal team GRWGWQY5N5, e una shell staccata
-  sostituisce il bundle dopo l'uscita (rimette il vecchio se lo spostamento fallisce) e
-  riavvia. Le release devono quindi restare firmate Developer ID, altrimenti l'aggiornamento
+  sostituisce il bundle dopo l'uscita (rimette il vecchio se lo spostamento fallisce), toglie i file
+  temporanei e riavvia. Un'installazione alla volta: un secondo clic mentre è in corso non fa nulla (1.2.3). Le release devono quindi restare firmate Developer ID, altrimenti l'aggiornamento
   le rifiuta.
 - Scorciatoia (1.1.5): toggle. A menu aperto `MenuArrowWrapper` intercetta la scorciatoia e
   chiude il menu; le pressioni entro 0,3 s dalla chiusura sono ignorate. Il tap agisce e si
@@ -137,7 +143,6 @@ macOS e lo zip Windows (`Klipski_X.Y.Z_windows_x64.zip`, job `windows` dopo quel
   la linea di inserimento `InsertionLine`.
 - "Importa da Clipy" (`windows/ClipyImporter.cs`, Impostazioni › Dati) legge l'XML
   esportato da Clipy sul Mac e aggiunge le cartelle in coda, come `ClipyImporter.swift`.
-
 - Prova della UI senza un PC: `windows/UiTests` apre menu e Impostazioni su un desktop Windows vero con tastiera
   e mouse simulati. Gira nel workflow "Windows UI" a ogni push che tocca `windows/` o `Resources/` e lascia le
   foto nell'artifact `ui-shots`. Prima di alzare la versione: push senza bump, aspettare che sia verde, guardare le foto.
@@ -151,6 +156,8 @@ macOS e lo zip Windows (`Klipski_X.Y.Z_windows_x64.zip`, job `windows` dopo quel
   su Mac e Windows, rimozione di una singola voce dallo storico, cursore visibile nella ricerca, guida del sito corretta (via "Apri comunque" su Mac, "Impostazioni…" su Windows).
 - 1.2.2 il 15/12/2026: pagine aggiornate dal vivo, anteprime, Impostazioni › Snippet da tastiera, pagina Dati
   (ex Backup) divisa in Esporta e Importa.
+- 1.2.3 il 15/12/2026: su Mac due clic su "Controlla ora" non fanno più partire due aggiornamenti insieme (su
+  Windows il blocco c'era già). Nessun'altra novità per Windows. Lo storico resta in chiaro sul disco, per scelta dell'utente.
 - Chrome ed Electron: non dichiarano il campo attivo finché la loro accessibilità è spenta.
   Con "Apri dove sto scrivendo" attivo, quando un'app passa in primo piano
   `Paster.enableAccessibility` imposta `AXManualAccessibility` (Electron; le app native lo
@@ -162,5 +169,4 @@ macOS e lo zip Windows (`Klipski_X.Y.Z_windows_x64.zip`, job `windows` dopo quel
 - Windows: l'utente lo usa ogni giorno su Windows. 1.2.0 rilasciata il 03/12/2026 con la parità con il
   Mac 1.1.9: da qui in poi il client Windows si aggiorna da solo.
 - Firma: dal 01/12/2026 Developer ID Dieffetech + notarizzazione (vedi sezione Release),
-  provata in locale con esito "Notarized Developer ID". La prima release firmata dalla CI
-  sarà la 1.1.3.
+  esito "Notarized Developer ID". La prima release firmata dalla CI è stata la 1.1.3.

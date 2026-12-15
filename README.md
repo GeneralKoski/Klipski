@@ -5,8 +5,9 @@ history of copied text and images, holds reusable snippets in folders, and paste
 the selected item automatically. It lives in the status bar and has no Dock icon.
 
 Main features: separate history limits for text and images (50 and 10 by
-default), removal of a single history item with `Cmd+Delete`, image preview with `Space`, a text preview of the highlighted snippet, snippet folders shown directly in the menu, a configurable global
-hotkey (`Cmd+Shift+V` by default), auto-paste, an option to open the menu at
+default), removal of a single history item with `Cmd+Delete`, image preview with
+`Space`, a text preview of the highlighted snippet, snippet folders shown directly in
+the menu, a configurable global hotkey (`Cmd+Shift+V` by default), auto-paste, an option to open the menu at
 the text caret instead of under the status bar icon, import of snippet folders from a
 Clipy XML export, and launch at login.
 
@@ -33,8 +34,9 @@ not needed.
 ./build.sh
 ```
 
-This builds in release mode, assembles `Klipski.app`, signs it ad-hoc, copies it
-to `/Applications` and launches it.
+This builds in release mode, assembles `Klipski.app`, signs it (with a Developer ID
+certificate if the keychain has one, ad-hoc otherwise), copies it to `/Applications`
+and launches it.
 
 Auto-paste simulates `Cmd+V` and needs the Accessibility permission
 (System Settings, Privacy and Security, Accessibility). Grant it and restart the
@@ -45,8 +47,8 @@ text caret of the focused app, read through the same Accessibility permission.
 When the app does not expose the caret, or the permission is missing, the menu
 opens at the mouse pointer.
 
-Note: each rebuild changes the ad-hoc signature, so macOS resets the
-Accessibility permission and it has to be granted again.
+Note: with the ad-hoc signature each rebuild has a new identity, so macOS resets the
+Accessibility permission and it has to be granted again. With a Developer ID it stays.
 
 For the landing page:
 
