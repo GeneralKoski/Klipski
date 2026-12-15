@@ -3,7 +3,7 @@ import { useI18n } from "../i18n";
 
 // Riproduce il menu della barra di stato com'è costruito in AppDelegate.menuNeedsUpdate:
 // Testi (N) con campo di ricerca, Immagini (N), cartelle snippet,
-// Impostazioni…, Pulisci cronologia, Esci (⌘Q). Si apre da solo su Testi, poi si può navigare.
+// Impostazioni…, Esci (⌘Q). Si apre da solo su Testi, poi si può navigare.
 function ago(lang: string, value: number, unit: Intl.RelativeTimeFormatUnit): string {
   try {
     return new Intl.RelativeTimeFormat(lang, { style: "short" }).format(-value, unit);
@@ -27,17 +27,13 @@ export function MenuMockup() {
   const [live, setLive] = useState(false);
   const [open, setOpen] = useState<Sub>("text");
   const [query, setQuery] = useState("");
-  const [cleared, setCleared] = useState(false);
 
-  const texts = cleared
-    ? []
-    : [
-        { label: "npm install", time: m.now },
-        { label: "https://klipski.martin-trajkovski.it", time: ago(lang, 2, "minute") },
-        { label: "p••••••••••6", time: ago(lang, 5, "minute") },
-        { label: 'git commit -m "Wrap menu"', time: ago(lang, 1, "hour") },
-      ];
-  const images = cleared ? [] : IMAGES;
+  const texts = [
+    { label: "npm install", time: m.now },
+    { label: "https://klipski.martin-trajkovski.it", time: ago(lang, 2, "minute") },
+    { label: "p••••••••••6", time: ago(lang, 5, "minute") },
+    { label: 'git commit -m "Wrap menu"', time: ago(lang, 1, "hour") },
+  ];
   const shown = texts.filter((it) => it.label.toLowerCase().includes(query.trim().toLowerCase()));
 
   const go = (sub: Sub) => {
@@ -86,7 +82,7 @@ export function MenuMockup() {
             </>
           )}
           {open === "images" &&
-            images.map((img) => (
+            IMAGES.map((img) => (
               <div className="m-row m-img" key={img.size}>
                 <span className="m-gutter" />
                 <span className="m-thumb" style={{ background: `linear-gradient(135deg, ${img.colors[0]}, ${img.colors[1]})` }} />
@@ -104,7 +100,7 @@ export function MenuMockup() {
                 </span>
               </div>
             ))}
-          {((open === "text" && shown.length === 0) || (open === "images" && images.length === 0)) && (
+          {open === "text" && shown.length === 0 && (
             <div className="m-row m-empty">
               <span className="m-gutter" />
               <span className="m-label">-</span>
@@ -114,18 +110,11 @@ export function MenuMockup() {
 
         <div className="menu menu-main">
           <Row label={`${m.text} (${texts.length})`} submenu open={open === "text"} onPick={() => go("text")} />
-          <Row label={`${m.images} (${images.length})`} submenu open={open === "images"} onPick={() => go("images")} />
+          <Row label={`${m.images} (${IMAGES.length})`} submenu open={open === "images"} onPick={() => go("images")} />
           <div className="m-sep" />
           <Row label={m.folder} submenu open={open === "folder"} onPick={() => go("folder")} />
           <div className="m-sep" />
           <Row label={m.customize} shortcut="⌘V" />
-          <Row
-            label={m.clear}
-            onClick={() => {
-              setLive(true);
-              setCleared(true);
-            }}
-          />
           <Row label={m.quit} shortcut="⌘Q" />
         </div>
       </div>
@@ -140,7 +129,6 @@ function Row({
   checked,
   shortcut,
   onPick,
-  onClick,
 }: {
   label: string;
   submenu?: boolean;
@@ -148,10 +136,9 @@ function Row({
   checked?: boolean;
   shortcut?: string;
   onPick?: () => void;
-  onClick?: () => void;
 }) {
   return (
-    <div className={`m-row${open ? " is-open" : ""}`} onMouseEnter={onPick} onClick={onPick ?? onClick}>
+    <div className={`m-row${open ? " is-open" : ""}`} onMouseEnter={onPick} onClick={onPick}>
       <span className="m-gutter">{checked ? "✓" : ""}</span>
       <span className="m-label">{label}</span>
       {submenu && <span className="m-chev">›</span>}

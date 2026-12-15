@@ -51,7 +51,7 @@ final class MenuSearchField: NSView, NSSearchFieldDelegate {
 
     required init?(coder: NSCoder) { fatalError() }
 
-    var isSearching: Bool { !field.stringValue.trimmingCharacters(in: .whitespaces).isEmpty }
+    var query: String { field.stringValue }
 
     var hasTextAfterCursor: Bool {
         guard let editor = field.currentEditor() else { return false }
@@ -143,14 +143,25 @@ final class TextMenuDelegate: NSObject, NSMenuDelegate {
     }
 }
 
-/// Delegate del sottomenu Immagini: mostra un'anteprima ingrandita dell'immagine
-/// evidenziata (sia col mouse sia con le frecce), accanto al cursore.
+/// Delegate del sottomenu Immagini: Spazio apre e chiude l'anteprima ingrandita dell'immagine evidenziata,
+/// come nel Finder; finché è aperta segue il mouse e le frecce.
 @MainActor
 final class ImageMenuHighlightDelegate: NSObject, NSMenuDelegate {
     private var previewWindow: NSWindow?
+    private var isPreviewing = false
+
+    func togglePreview(of item: NSMenuItem) {
+        isPreviewing.toggle()
+        if isPreviewing, let url = item.representedObject as? URL {
+            showPreview(url)
+        } else {
+            hidePreview()
+        }
+    }
 
     func menu(_ menu: NSMenu, willHighlight item: NSMenuItem?) {
-        if let url = item?.representedObject as? URL {
+        // Senza permesso Accessibilità Spazio non arriva: lì l'anteprima resta automatica.
+        if isPreviewing || !Paster.isTrusted, let url = item?.representedObject as? URL {
             showPreview(url)
         } else {
             hidePreview()
@@ -158,6 +169,7 @@ final class ImageMenuHighlightDelegate: NSObject, NSMenuDelegate {
     }
 
     func menuDidClose(_ menu: NSMenu) {
+        isPreviewing = false
         hidePreview()
     }
 
@@ -228,6 +240,8 @@ final class MenuArrowWrapper {
     var onShortcut: ((Int, CGEventFlags) -> Bool)?
     /// ⌘⌫ o Canc a menu aperto (Canc, tasto tenuto premuto): restituisce true se ha tolto la voce evidenziata.
     var onRemove: ((Bool, Bool) -> Bool)?
+    /// Spazio a menu aperto (tasto tenuto premuto): restituisce true se riguarda un'immagine.
+    var onPreview: ((Bool) -> Bool)?
     private var active = false
 
     init(menu: NSMenu) {
@@ -281,6 +295,9 @@ final class MenuArrowWrapper {
             return true
         }
         let modifiers = event.flags.intersection([.maskCommand, .maskShift, .maskAlternate, .maskControl])
+        if keyCode == 49 && modifiers.isEmpty { // Spazio
+            return onPreview?(event.getIntegerValueField(.keyboardEventAutorepeat) != 0) ?? false
+        }
         if (keyCode == 51 && modifiers == .maskCommand) || (keyCode == 117 && modifiers.isEmpty) { // ⌘⌫, Canc
             let isRepeat = event.getIntegerValueField(.keyboardEventAutorepeat) != 0
             return onRemove?(keyCode == 117, isRepeat) ?? false

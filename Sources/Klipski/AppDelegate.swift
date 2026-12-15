@@ -15,6 +15,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let isFirstLaunch: Bool
     private let imageMenuDelegate = ImageMenuHighlightDelegate()
     private let textMenuDelegate = TextMenuDelegate()
+    private let snippetMenuDelegate = SnippetMenuDelegate()
+    /// Sottomenu di testi del menu aperto: uno per pagina, oppure uno solo con start nil.
+    private struct TextPage {
+        let item: NSMenuItem
+        let start: Int?
+        let search: MenuSearchField
+    }
+    private var textPages: [TextPage] = []
     private lazy var arrowWrapper = MenuArrowWrapper(menu: menu)
     private let updater = Updater()
     private var menuIsOpen = false
@@ -39,6 +47,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let languageOverrideKey = "languageOverride"
     private let textPageSizeKey = "textPageSize"
     private let autoUpdateKey = "autoUpdate"
+    private let snippetPreviewKey = "snippetPreview"
 
     private var autoPaste: Bool {
         get { defaults.bool(forKey: autoPasteKey) }
@@ -60,6 +69,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         if defaults.object(forKey: textPageSizeKey) == nil {
             defaults.set(20, forKey: textPageSizeKey)
+        }
+        if defaults.object(forKey: snippetPreviewKey) == nil {
+            defaults.set(SnippetPreviewMode.immediate.rawValue, forKey: snippetPreviewKey)
         }
         if defaults.object(forKey: autoUpdateKey) == nil {
             defaults.set(true, forKey: autoUpdateKey)
@@ -117,6 +129,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         arrowWrapper.onRemove = { [weak self] forwardDelete, isRepeat in
             self?.removeHighlightedItem(forwardDelete: forwardDelete, isRepeat: isRepeat) ?? false
         }
+
+        arrowWrapper.onPreview = { [weak self] isRepeat in
+            guard let self, let submenu = self.menu.highlightedItem?.submenu,
+                  submenu.delegate === self.imageMenuDelegate, let item = submenu.highlightedItem else { return false }
+            if !isRepeat { self.imageMenuDelegate.togglePreview(of: item) }
+            return true
+        }
+        snippetMenuDelegate.content = { [weak self] item in self?.snippet(of: item)?.content }
+        snippetMenuDelegate.delay = { [weak self] in self?.snippetPreview.delay }
 
         snippets.onChange = { [weak self] in self?.registerFolderHotKeys() }
         registerFolderHotKeys()
@@ -308,10 +329,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             menu.addItem(updateItem)
         }
 
-        let clearItem = NSMenuItem(title: L("Pulisci cronologia"), action: #selector(clearHistory), keyEquivalent: "")
-        clearItem.target = self
-        menu.addItem(clearItem)
-
         let quitItem = NSMenuItem(title: L("Esci"), action: #selector(quit), keyEquivalent: "q")
         quitItem.target = self
         menu.addItem(quitItem)
@@ -340,20 +357,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     /// Con la paginazione le pagine ("1–20", "21–40"...) stanno direttamente nel menu al posto di "Testi (N)".
     private func addTextMenus(to menu: NSMenu) {
-        let count = history.items.lazy.filter { $0.kind == .text }.count
-        let pageSize = defaults.integer(forKey: textPageSizeKey)
-        guard pageSize > 0, count > 0 else {
-            menu.addItem(makeTextMenu(title: L("Testi (%d)", count), page: nil))
+        textPages = []
+        let count = history.textItems.count
+        guard textPageSize > 0, count > 0 else {
+            menu.addItem(makeTextMenu(start: nil))
             return
         }
-        for start in stride(from: 0, to: count, by: pageSize) {
-            let end = min(start + pageSize, count)
-            menu.addItem(makeTextMenu(title: "\(start + 1)–\(end)", page: start..<end))
+        for start in stride(from: 0, to: count, by: textPageSize) {
+            menu.addItem(makeTextMenu(start: start))
         }
     }
 
-    private func makeTextMenu(title: String, page: Range<Int>?) -> NSMenuItem {
-        let parent = NSMenuItem(title: title, action: nil, keyEquivalent: "")
+    private func textMenuTitle(start: Int?) -> String {
+        let count = history.textItems.count
+        guard let start, count > 0 else { return L("Testi (%d)", count) }
+        return "\(start + 1)–\(min(start + textPageSize, count))"
+    }
+
+    private func makeTextMenu(start: Int?) -> NSMenuItem {
+        let parent = NSMenuItem(title: textMenuTitle(start: start), action: nil, keyEquivalent: "")
         let submenu = NSMenu()
         submenu.delegate = textMenuDelegate
 
@@ -361,13 +383,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let searchView = MenuSearchField(frame: NSRect(x: 0, y: 0, width: 260, height: 36))
         searchView.onChange = { [weak self, weak submenu] query in
             guard let self, let submenu else { return }
-            self.populateTextMenu(submenu, query: query, page: page, highlightFirst: true)
+            self.populateTextMenu(submenu, query: query, start: start, highlightFirst: true)
         }
         searchItem.view = searchView
         submenu.addItem(searchItem)
 
-        populateTextMenu(submenu, query: "", page: page, highlightFirst: false)
+        populateTextMenu(submenu, query: "", start: start, highlightFirst: false)
         parent.submenu = submenu
+        textPages.append(TextPage(item: parent, start: start, search: searchView))
         return parent
     }
 
@@ -375,17 +398,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     /// (o tutti), con la ricerca i risultati di tutto lo storico.
     /// `highlightFirst` solo mentre si digita: all'apertura automatica del sottomenu
     /// evidenziare il primo risultato darebbe due selezioni colorate insieme.
-    private func populateTextMenu(_ submenu: NSMenu, query: String, page: Range<Int>?, highlightFirst: Bool) {
+    private func populateTextMenu(_ submenu: NSMenu, query: String, start: Int?, highlightFirst: Bool) {
         while submenu.items.count > 1 {
             submenu.removeItem(at: 1)
         }
-        let entries = Array(history.items.enumerated().filter { $0.element.kind == .text })
+        let entries = history.textItems
         let q = query.trimmingCharacters(in: .whitespaces).lowercased()
-        let filtered: [(offset: Int, element: ClipItem)]
+        let filtered: [ClipItem]
         if !q.isEmpty {
-            filtered = entries.filter { ($0.element.text ?? "").lowercased().contains(q) }
-        } else if let page {
-            filtered = Array(entries[page.clamped(to: 0..<entries.count)])
+            filtered = entries.filter { ($0.text ?? "").lowercased().contains(q) }
+        } else if let start {
+            filtered = Array(entries.dropFirst(start).prefix(textPageSize))
         } else {
             filtered = entries
         }
@@ -395,10 +418,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             empty.isEnabled = false
             submenu.addItem(empty)
         } else {
-            for (_, item) in filtered {
+            for item in filtered {
                 submenu.addItem(makeHistoryItem(item))
             }
-            addRemoveHint(to: submenu)
+            addHint(L("%@ rimuove la voce evidenziata", "⌘⌫"), to: submenu)
             if highlightFirst {
                 MenuHighlighter.highlightFirstResult(in: submenu)
             }
@@ -425,17 +448,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 menuItem.representedObject = url // usata dal delegate per l'anteprima
                 submenu.addItem(menuItem)
             }
-            addRemoveHint(to: submenu)
+            addHint(L("Spazio ingrandisce, %@ rimuove la voce evidenziata", "⌘⌫"), to: submenu)
         }
         parent.submenu = submenu
         return parent
     }
 
     /// Suggerimento in fondo alle voci; senza permesso Accessibilità il tasto non arriva, quindi non si mostra.
-    private func addRemoveHint(to submenu: NSMenu) {
+    private func addHint(_ text: String, to submenu: NSMenu) {
         guard Paster.isTrusted else { return }
         let hint = NSMenuItem(title: "", action: nil, keyEquivalent: "")
-        hint.attributedTitle = NSAttributedString(string: L("%@ rimuove la voce evidenziata", "⌘⌫"), attributes: [
+        hint.attributedTitle = NSAttributedString(string: text, attributes: [
             .font: NSFont.menuFont(ofSize: NSFont.smallSystemFontSize),
             .foregroundColor: NSColor.secondaryLabelColor
         ])
@@ -456,27 +479,48 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         guard !isRepeat else { return true }
 
         // Subito dopo una rimozione il menu può indicare ancora la voce appena tolta.
+        guard item.menu === submenu else { return true }
         let siblings = submenu.items.filter { $0.identifier != nil }
-        guard let index = siblings.firstIndex(of: item) else { return true }
+        let index = siblings.firstIndex(of: item) ?? 0
         history.remove(id: id)
-        let next = index + 1 < siblings.count ? siblings[index + 1] : (index > 0 ? siblings[index - 1] : nil)
+        if submenu.delegate === imageMenuDelegate {
+            removeImageItem(item, from: submenu, next: index + 1 < siblings.count ? siblings[index + 1] : (index > 0 ? siblings[index - 1] : nil))
+            parent.title = L("Immagini (%d)", history.imageItems.count)
+        } else {
+            refreshTextMenus(current: parent, row: index)
+        }
+        return true
+    }
+
+    private func removeImageItem(_ item: NSMenuItem, from submenu: NSMenu, next: NSMenuItem?) {
         submenu.removeItem(item)
         if let next {
             MenuHighlighter.highlight(next, in: submenu)
-        } else {
-            while let last = submenu.items.last, last.view == nil { submenu.removeItem(last) }
-            let empty = NSMenuItem(title: search?.isSearching == true ? L("Nessun risultato") : L("Vuoto"), action: nil, keyEquivalent: "")
-            empty.isEnabled = false
-            submenu.addItem(empty)
-            submenu.delegate?.menu?(submenu, willHighlight: nil)
+            return
         }
-        // Le pagine ("1–20"...) si ricalcolano alla prossima apertura, i conteggi subito.
-        if submenu.delegate === imageMenuDelegate {
-            parent.title = L("Immagini (%d)", history.imageItems.count)
-        } else if defaults.integer(forKey: textPageSizeKey) == 0 {
-            parent.title = L("Testi (%d)", history.textItems.count)
+        submenu.removeAllItems()
+        let empty = NSMenuItem(title: L("Vuoto"), action: nil, keyEquivalent: "")
+        empty.isEnabled = false
+        submenu.addItem(empty)
+        imageMenuDelegate.menu(submenu, willHighlight: nil)
+    }
+
+    /// Dopo una rimozione i testi scorrono tra le pagine: si aggiornano tutte, con i titoli, e l'ultima sparisce se resta vuota.
+    private func refreshTextMenus(current: NSMenuItem, row: Int) {
+        let count = history.textItems.count
+        for (index, page) in textPages.enumerated() {
+            guard let submenu = page.item.submenu else { continue }
+            if let start = page.start, start > 0, start >= count {
+                if page.item === current { MenuHighlighter.highlight(textPages[index - 1].item, in: menu) }
+                page.item.isHidden = true
+                continue
+            }
+            page.item.title = textMenuTitle(start: page.start)
+            populateTextMenu(submenu, query: page.search.query, start: page.start, highlightFirst: false)
+            guard page.item === current else { continue }
+            let items = submenu.items.filter { $0.identifier != nil }
+            if !items.isEmpty { MenuHighlighter.highlight(items[min(row, items.count - 1)], in: submenu) }
         }
-        return true
     }
 
     private func makeHistoryItem(_ item: ClipItem) -> NSMenuItem {
@@ -525,6 +569,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         parent.image = NSImage(systemSymbolName: "folder", accessibilityDescription: nil)?
             .withSymbolConfiguration(.init(pointSize: 13, weight: .regular))
         let submenu = NSMenu()
+        submenu.delegate = snippetMenuDelegate
 
         if folder.snippets.isEmpty {
             let empty = NSMenuItem(title: L("Vuota"), action: nil, keyEquivalent: "")
@@ -560,13 +605,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         pasteIfNeeded()
     }
 
-    @objc private func selectSnippet(_ sender: NSMenuItem) {
-        guard let ref = sender.representedObject as? String else { return }
+    private func snippet(of item: NSMenuItem) -> Snippet? {
+        guard let ref = item.representedObject as? String else { return nil }
         let parts = ref.split(separator: ":").compactMap { Int($0) }
         guard parts.count == 2,
               snippets.folders.indices.contains(parts[0]),
-              snippets.folders[parts[0]].snippets.indices.contains(parts[1]) else { return }
-        let content = snippets.folders[parts[0]].snippets[parts[1]].content
+              snippets.folders[parts[0]].snippets.indices.contains(parts[1]) else { return nil }
+        return snippets.folders[parts[0]].snippets[parts[1]]
+    }
+
+    @objc private func selectSnippet(_ sender: NSMenuItem) {
+        guard let content = snippet(of: sender)?.content else { return }
         clipboard.setText(content)
         history.addText(content, concealed: false)
         pasteIfNeeded()
@@ -611,6 +660,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         var autoPaste: Bool
         var openAtCaret: Bool?
         var textPageSize: Int?
+        var snippetPreview: Int?
         var hotKeyCode: Int
         var hotKeyModifiers: Int
     }
@@ -623,6 +673,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             autoPaste: autoPaste,
             openAtCaret: openAtCaret,
             textPageSize: defaults.integer(forKey: textPageSizeKey),
+            snippetPreview: snippetPreview.rawValue,
             hotKeyCode: defaults.integer(forKey: hotKeyCodeKey),
             hotKeyModifiers: defaults.integer(forKey: hotKeyModifiersKey)
         )
@@ -663,6 +714,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         if let value = backup.textPageSize {
             defaults.set(value, forKey: textPageSizeKey)
+        }
+        if let mode = backup.snippetPreview.flatMap(SnippetPreviewMode.init) {
+            snippetPreview = mode
         }
 
         history.updateLimits(textLimit: backup.textLimit, imageLimit: backup.imageLimit)
@@ -762,6 +816,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
 }
 
+/// Anteprima degli snippet nel menu (Impostazioni › Generale).
+enum SnippetPreviewMode: Int, CaseIterable {
+    case never, delayed, immediate
+
+    var delay: TimeInterval? {
+        switch self {
+        case .never: nil
+        case .delayed: 0.7
+        case .immediate: 0
+        }
+    }
+}
+
 extension AppDelegate: SettingsHost {
     var hotKeyCode: UInt32 { UInt32(defaults.integer(forKey: hotKeyCodeKey)) }
     var hotKeyModifiers: UInt32 { UInt32(defaults.integer(forKey: hotKeyModifiersKey)) }
@@ -794,6 +861,11 @@ extension AppDelegate: SettingsHost {
     var launchAtLogin: Bool {
         get { LoginItemManager.isEnabled }
         set { LoginItemManager.setEnabled(newValue) }
+    }
+
+    var snippetPreview: SnippetPreviewMode {
+        get { SnippetPreviewMode(rawValue: defaults.integer(forKey: snippetPreviewKey)) ?? .immediate }
+        set { defaults.set(newValue.rawValue, forKey: snippetPreviewKey) }
     }
 
     var textPageSize: Int {

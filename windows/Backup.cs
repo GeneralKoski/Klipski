@@ -14,6 +14,7 @@ sealed class KlipskiBackup
     [JsonPropertyName("hotKeyCode")] public int HotKeyCode { get; set; }
     [JsonPropertyName("hotKeyModifiers")] public int HotKeyModifiers { get; set; }
     [JsonPropertyName("textPageSize")] public int? TextPageSize { get; set; }
+    [JsonPropertyName("snippetPreview")] public int? SnippetPreview { get; set; }
 
     private static readonly string[] Required = { "snippets", "textLimit", "imageLimit", "autoPaste", "hotKeyCode", "hotKeyModifiers" };
     private static readonly JsonSerializerOptions Options = new()
@@ -35,7 +36,8 @@ sealed class KlipskiBackup
             AutoPaste = settings.AutoPaste,
             HotKeyCode = code,
             HotKeyModifiers = modifiers,
-            TextPageSize = settings.TextPageSize
+            TextPageSize = settings.TextPageSize,
+            SnippetPreview = settings.SnippetPreview
         };
     }
 

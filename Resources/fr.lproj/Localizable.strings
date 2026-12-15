@@ -117,3 +117,9 @@
 "Concedi…" = "Autoriser…";
 "Inizia" = "Commencer";
 "%@ rimuove la voce evidenziata" = "%@ supprime l'élément en surbrillance";
+"Anteprima degli snippet" = "Aperçu des snippets";
+"Il testo compare accanto alla voce mentre scorri il menu" = "Le texte s'affiche à côté de l'élément pendant que vous parcourez le menu";
+"Mai" = "Jamais";
+"Con ritardo" = "Avec un délai";
+"Subito" = "Immédiatement";
+"Spazio ingrandisce, %@ rimuove la voce evidenziata" = "Espace agrandit, %@ supprime l'élément en surbrillance";

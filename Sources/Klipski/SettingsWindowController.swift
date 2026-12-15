@@ -13,6 +13,7 @@ protocol SettingsHost: AnyObject {
     var openAtCaretEnabled: Bool { get set }
     var launchAtLogin: Bool { get set }
     var textPageSize: Int { get set }
+    var snippetPreview: SnippetPreviewMode { get set }
     func saveLimits(text: Int, image: Int)
     func clearHistory()
     func exportData()
@@ -23,7 +24,7 @@ protocol SettingsHost: AnyObject {
 
 @MainActor
 final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTableViewDataSource,
-                                      NSTableViewDelegate, NSTextFieldDelegate, NSMenuDelegate {
+                                      NSTableViewDelegate, NSTextFieldDelegate, NSTextViewDelegate, NSMenuDelegate {
     private let snippets: SnippetStore
     private let history: HistoryStore
     private weak var host: SettingsHost?
@@ -41,7 +42,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTa
         (L("Snippet"), "folder"), (L("Backup"), "externaldrive")
     ]
 
-    private let sidebarTable = NSTableView()
+    private let sidebarTable = KeyTableView()
     private let pageContainer = NSView()
     private var pages: [NSView] = []
 
@@ -55,16 +56,17 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTa
     private let textLimitPopup = NSPopUpButton()
     private let imageLimitPopup = NSPopUpButton()
     private let pageSizeControl = NSSegmentedControl()
+    private let snippetPreviewControl = NSSegmentedControl()
 
-    private let foldersTable = DeletableTableView()
-    private let snippetsTable = DeletableTableView()
+    private let foldersTable = KeyTableView()
+    private let snippetsTable = KeyTableView()
     private let snippetsHeader = SettingsWindowController.subtitle("")
-    private let titleField = NSTextField()
     private let contentTextView = NSTextView()
-    private let folderActionsButton = NSButton()
 
     private var editingFolder: Int?
     private var editingSnippet: Int?
+    /// Durante un riordino la selezione si sposta con la riga: non è un cambio di scelta dell'utente.
+    private var isReordering = false
 
     private static let rowDragType = NSPasteboard.PasteboardType("com.klipski.settings.row")
 
@@ -179,6 +181,12 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTa
             toggle.action = action
         }
 
+        let previewModes = [L("Mai"), L("Con ritardo"), L("Subito")]
+        snippetPreviewControl.segmentCount = previewModes.count
+        for (i, title) in previewModes.enumerated() { snippetPreviewControl.setLabel(title, forSegment: i) }
+        snippetPreviewControl.target = self
+        snippetPreviewControl.action = #selector(snippetPreviewChanged)
+
         let checkButton = NSButton(title: L("Controlla ora"), target: self, action: #selector(checkUpdates))
         checkButton.bezelStyle = .rounded
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
@@ -186,6 +194,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTa
         return page(L("Generale"), [
             group(nil, [
                 row(L("Scorciatoia per aprire il menu"), L("Clicca e premi la combinazione, Esc annulla"), hotKeyRecorder),
+                row(L("Anteprima degli snippet"), L("Il testo compare accanto alla voce mentre scorri il menu"), snippetPreviewControl),
                 row(L("Lingua"), nil, languagePopup),
                 row(L("Avvia al login"), nil, loginSwitch)
             ]),
@@ -254,44 +263,35 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTa
 
         configure(foldersTable, rowHeight: 28) { [weak self] in self?.removeFolder() }
         configure(snippetsTable, rowHeight: 28) { [weak self] in self?.removeSnippet() }
-        // Gli snippet si rinominano dal campo Titolo dell'editor, non con il doppio clic.
-        snippetsTable.doubleAction = nil
-        let foldersMenu = NSMenu()
-        foldersMenu.delegate = self
-        foldersTable.menu = foldersMenu
-
-        folderActionsButton.title = "⋯"
-        folderActionsButton.isBordered = false
-        folderActionsButton.font = .systemFont(ofSize: 15)
-        folderActionsButton.setAccessibilityLabel(L("Altre azioni"))
-        folderActionsButton.target = self
-        folderActionsButton.action = #selector(showFolderActions(_:))
+        // Frecce destra e sinistra tra le colonne: sezioni, cartelle, snippet, contenuto (da cui si esce con Esc).
+        sidebarTable.onForward = { [weak self] in
+            guard let self, self.sidebarTable.selectedRow == 2 else { return }
+            self.focus(self.foldersTable)
+        }
+        foldersTable.onBack = { [weak self] in self.map { $0.focus($0.sidebarTable) } }
+        foldersTable.onForward = { [weak self] in self.map { $0.focus($0.snippetsTable) } }
+        snippetsTable.onBack = { [weak self] in self.map { $0.focus($0.foldersTable) } }
+        snippetsTable.onForward = { [weak self] in
+            guard let self, self.editingSnippet != nil else { return }
+            self.window?.makeFirstResponder(self.contentTextView)
+        }
 
         let foldersBox = listBox(Self.subtitle(L("Cartelle")), foldersTable,
-                                 [barButton("+", #selector(addFolder)), barButton("−", #selector(removeFolder)), folderActionsButton])
+                                 [barButton("+", #selector(addFolder)), barButton("−", #selector(removeFolder))])
         let snippetsBox = listBox(snippetsHeader, snippetsTable,
                                   [barButton("+", #selector(addSnippet)), barButton("−", #selector(removeSnippet))])
 
-        titleField.placeholderString = L("Titolo")
-        titleField.delegate = self
         let scroll = NSScrollView()
         scroll.hasVerticalScroller = true
-        scroll.borderType = .bezelBorder
+        scroll.drawsBackground = false
+        contentTextView.drawsBackground = false
         contentTextView.isRichText = false
         contentTextView.font = .systemFont(ofSize: 13)
-        contentTextView.textContainerInset = NSSize(width: 4, height: 6)
+        contentTextView.textContainerInset = NSSize(width: 8, height: 12)
         contentTextView.autoresizingMask = [.width]
+        contentTextView.delegate = self
         scroll.documentView = contentTextView
-        let editor = NSStackView(views: [Self.subtitle(L("Titolo")), titleField, Self.subtitle(L("Contenuto")), scroll])
-        editor.orientation = .vertical
-        editor.alignment = .leading
-        editor.spacing = 6
-        editor.edgeInsets = NSEdgeInsets(top: 14, left: 14, bottom: 14, right: 14)
-        editor.setCustomSpacing(12, after: titleField)
-        for view in [titleField, scroll] {
-            view.widthAnchor.constraint(equalTo: editor.widthAnchor, constant: -28).isActive = true
-        }
-        let editorBox = Self.roundedBox(editor)
+        let editorBox = Self.roundedBox(scroll)
 
         let columns = NSStackView(views: [foldersBox, snippetsBox, editorBox])
         columns.orientation = .horizontal
@@ -326,7 +326,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTa
         return stack
     }
 
-    private func configure(_ table: DeletableTableView, rowHeight: CGFloat, onDelete: @escaping () -> Void) {
+    private func configure(_ table: KeyTableView, rowHeight: CGFloat, onDelete: @escaping () -> Void) {
         table.onDelete = onDelete
         table.addTableColumn(NSTableColumn(identifier: .init("col")))
         table.headerView = nil
@@ -337,7 +337,14 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTa
         table.doubleAction = #selector(beginRename(_:))
         table.registerForDraggedTypes([Self.rowDragType])
         table.setDraggingSourceOperationMask(.move, forLocal: true)
-        table.draggingDestinationFeedbackStyle = .gap
+        table.draggingDestinationFeedbackStyle = .regular
+        table.onReturn = { [weak self, weak table] in
+            guard let self, let table else { return }
+            self.startRename(in: table, row: table.selectedRow)
+        }
+        let menu = NSMenu()
+        menu.delegate = self
+        table.menu = menu
     }
 
     private func barButton(_ title: String, _ action: Selector) -> NSButton {
@@ -394,6 +401,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTa
         refreshPermission()
         textLimitPopup.selectItem(withTitle: String(history.textLimit))
         imageLimitPopup.selectItem(withTitle: String(history.imageLimit))
+        snippetPreviewControl.selectedSegment = host.snippetPreview.rawValue
         pageSizeControl.selectedSegment = (pagePresets.firstIndex(of: host.textPageSize) ?? -1) + 1
         foldersTable.reloadData()
         snippetsTable.reloadData()
@@ -428,13 +436,11 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTa
     private func clearEditor() {
         editingFolder = nil
         editingSnippet = nil
-        titleField.stringValue = ""
         contentTextView.string = ""
         updateEditorEnabled(false)
     }
 
     private func updateEditorEnabled(_ enabled: Bool) {
-        titleField.isEnabled = enabled
         contentTextView.isEditable = enabled
     }
 
@@ -446,18 +452,17 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTa
         }
         editingFolder = folderIndex
         editingSnippet = snippetIndex
-        let snippet = snippets.folders[folderIndex].snippets[snippetIndex]
-        titleField.stringValue = snippet.title
-        contentTextView.string = snippet.content
+        contentTextView.string = snippets.folders[folderIndex].snippets[snippetIndex].content
         updateEditorEnabled(true)
     }
 
     /// Salva l'editor corrente sul modello (auto-salvataggio prima di cambiare selezione).
     private func commitEditor() {
-        guard let f = editingFolder, let s = editingSnippet else { return }
-        let title = titleField.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !title.isEmpty else { return }
-        snippets.updateSnippet(folderIndex: f, snippetIndex: s, title: title, content: contentTextView.string)
+        guard let f = editingFolder, let s = editingSnippet, snippets.folders.indices.contains(f),
+              snippets.folders[f].snippets.indices.contains(s) else { return }
+        let snippet = snippets.folders[f].snippets[s]
+        guard snippet.content != contentTextView.string else { return }
+        snippets.updateSnippet(folderIndex: f, snippetIndex: s, title: snippet.title, content: contentTextView.string)
     }
 
     /// Ricarica una tabella lasciando selezionata la riga indicata.
@@ -492,6 +497,10 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTa
     @objc private func pageSizeChanged() {
         let index = pageSizeControl.selectedSegment
         host?.textPageSize = index > 0 ? pagePresets[index - 1] : 0
+    }
+
+    @objc private func snippetPreviewChanged() {
+        host?.snippetPreview = SnippetPreviewMode(rawValue: snippetPreviewControl.selectedSegment) ?? .immediate
     }
 
     @objc private func limitsChanged() {
@@ -544,7 +553,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTa
             // ricadere commitEditor() su indici che non esistono più.
             self.clearEditor()
             self.snippets.deleteFolder(at: index)
-            self.foldersTable.reloadData()
+            self.reload(self.foldersTable, selecting: min(index, self.snippets.folders.count - 1))
             self.snippetsTable.reloadData()
             self.refreshSnippetsHeader()
         }
@@ -558,10 +567,10 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTa
         commitEditor()
         snippets.addSnippet(folderIndex: index, title: L("Nuovo snippet"), content: "")
         let last = snippets.folders[index].snippets.count - 1
-        reload(foldersTable, selecting: index)
+        refreshFolderRow(index)
         reload(snippetsTable, selecting: last)
         populateEditor(folderIndex: index, snippetIndex: last)
-        window?.makeFirstResponder(titleField)
+        startRename(in: snippetsTable, row: last)
     }
 
     @objc private func removeSnippet() {
@@ -569,50 +578,46 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTa
         let row = snippetsTable.selectedRow
         clearEditor()
         snippets.deleteSnippet(folderIndex: folder, snippetIndex: row)
-        reload(foldersTable, selecting: folder)
-        snippetsTable.reloadData()
+        refreshFolderRow(folder)
+        let next = min(row, snippets.folders[folder].snippets.count - 1)
+        reload(snippetsTable, selecting: next)
+        if next >= 0 { populateEditor(folderIndex: folder, snippetIndex: next) }
+    }
+
+    /// Numero di snippet o scorciatoia a destra della cartella, e intestazione della colonna accanto.
+    private func refreshFolderRow(_ index: Int) {
+        foldersTable.reloadData(forRowIndexes: [index], columnIndexes: [0])
         refreshSnippetsHeader()
     }
 
-    @objc private func showFolderActions(_ sender: NSButton) {
-        let menu = NSMenu()
-        fillFolderActions(menu, folder: selectedFolder)
-        menu.popUp(positioning: nil, at: NSPoint(x: 0, y: sender.bounds.height + 4), in: sender)
-    }
-
-    /// Azioni sulla cartella: dal pulsante ⋯ e dal clic destro sulla cartella.
-    private func fillFolderActions(_ menu: NSMenu, folder: Int?) {
+    /// Clic destro su una cartella o su uno snippet: seleziona la riga e mostra le sue azioni.
+    func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
-        guard let folder, snippets.folders.indices.contains(folder) else {
-            let none = NSMenuItem(title: L("Seleziona prima una cartella."), action: nil, keyEquivalent: "")
-            none.isEnabled = false
-            menu.addItem(none)
-            return
-        }
+        let table: NSTableView = menu === foldersTable.menu ? foldersTable : snippetsTable
+        let row = table.clickedRow
+        guard row >= 0 else { return }
+        if row != table.selectedRow { table.selectRowIndexes([row], byExtendingSelection: false) }
         func item(_ title: String, _ action: Selector, enabled: Bool = true) {
             let entry = NSMenuItem(title: title, action: enabled ? action : nil, keyEquivalent: "")
             entry.target = self
-            entry.tag = folder
+            entry.tag = row
+            entry.representedObject = table
             menu.addItem(entry)
         }
-        let hasHotKey = snippets.folders[folder].hotKeyCode != nil
-        item(L("Rinomina"), #selector(renameFolderAction(_:)))
-        item(L("Imposta scorciatoia…"), #selector(setFolderHotKeyAction(_:)))
-        item(L("Rimuovi scorciatoia"), #selector(removeFolderHotKeyAction(_:)), enabled: hasHotKey)
-        menu.addItem(.separator())
-        item(L("Sposta su"), #selector(moveFolderUpAction(_:)), enabled: folder > 0)
-        item(L("Sposta giù"), #selector(moveFolderDownAction(_:)), enabled: folder < snippets.folders.count - 1)
-    }
-
-    func menuNeedsUpdate(_ menu: NSMenu) {
-        let row = foldersTable.clickedRow
-        if row >= 0, row != foldersTable.selectedRow {
-            foldersTable.selectRowIndexes([row], byExtendingSelection: false)
+        item(L("Rinomina"), #selector(renameAction(_:)))
+        if table === foldersTable {
+            item(L("Imposta scorciatoia…"), #selector(setFolderHotKeyAction(_:)))
+            item(L("Rimuovi scorciatoia"), #selector(removeFolderHotKeyAction(_:)), enabled: snippets.folders[row].hotKeyCode != nil)
         }
-        fillFolderActions(menu, folder: row >= 0 ? row : selectedFolder)
+        menu.addItem(.separator())
+        item(L("Sposta su"), #selector(moveUpAction(_:)), enabled: row > 0)
+        item(L("Sposta giù"), #selector(moveDownAction(_:)), enabled: row < table.numberOfRows - 1)
     }
 
-    @objc private func renameFolderAction(_ sender: NSMenuItem) { startRename(in: foldersTable, row: sender.tag) }
+    @objc private func renameAction(_ sender: NSMenuItem) {
+        guard let table = sender.representedObject as? NSTableView else { return }
+        startRename(in: table, row: sender.tag)
+    }
 
     @objc private func setFolderHotKeyAction(_ sender: NSMenuItem) {
         let index = sender.tag
@@ -644,38 +649,56 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTa
         reload(foldersTable, selecting: sender.tag)
     }
 
-    @objc private func moveFolderUpAction(_ sender: NSMenuItem) { moveFolder(from: sender.tag, to: sender.tag - 1) }
-    @objc private func moveFolderDownAction(_ sender: NSMenuItem) { moveFolder(from: sender.tag, to: sender.tag + 1) }
+    @objc private func moveUpAction(_ sender: NSMenuItem) { move(sender, by: -1) }
+    @objc private func moveDownAction(_ sender: NSMenuItem) { move(sender, by: 1) }
 
-    /// Sposta una cartella e mantiene selezionata la cartella spostata.
-    private func moveFolder(from source: Int, to destination: Int) {
-        guard snippets.folders.indices.contains(destination), destination != source else { return }
-        commitEditor()
-        snippets.moveFolder(from: source, to: destination)
-        clearEditor()
-        reload(foldersTable, selecting: destination)
-        snippetsTable.reloadData()
+    private func move(_ sender: NSMenuItem, by offset: Int) {
+        guard let table = sender.representedObject as? NSTableView else { return }
+        moveRow(in: table, from: sender.tag, to: sender.tag + offset)
     }
 
-    /// Sposta uno snippet nella cartella selezionata e lo mantiene selezionato.
-    private func moveSnippet(from source: Int, to destination: Int) {
-        guard let folder = selectedFolder,
-              snippets.folders[folder].snippets.indices.contains(destination),
-              destination != source else { return }
+    /// Sposta una cartella o uno snippet. Selezione ed editor restano su quello che era scelto, qualunque riga si sposti.
+    private func moveRow(in table: NSTableView, from source: Int, to destination: Int) {
+        guard source != destination, (0..<table.numberOfRows).contains(source),
+              (0..<table.numberOfRows).contains(destination) else { return }
+        func moved(_ index: Int) -> Int {
+            if index == source { return destination }
+            if source < index, index <= destination { return index - 1 }
+            if destination <= index, index < source { return index + 1 }
+            return index
+        }
         commitEditor()
-        snippets.moveSnippet(folderIndex: folder, from: source, to: destination)
-        clearEditor()
-        reload(snippetsTable, selecting: destination)
+        let selected = table.selectedRow
+        if table === foldersTable {
+            snippets.moveFolder(from: source, to: destination)
+            editingFolder = editingFolder.map(moved)
+        } else {
+            guard let folder = selectedFolder else { return }
+            snippets.moveSnippet(folderIndex: folder, from: source, to: destination)
+            editingSnippet = editingSnippet.map(moved)
+        }
+        isReordering = true
+        table.moveRow(at: source, to: destination)
+        if selected >= 0 { table.selectRowIndexes([moved(selected)], byExtendingSelection: false) }
+        isReordering = false
+        table.scrollRowToVisible(destination)
     }
 
-    // MARK: - Rinomina con doppio clic
+    // MARK: - Tastiera e rinomina sul posto (Invio o doppio clic)
+
+    private func focus(_ table: NSTableView) {
+        if table.selectedRow < 0, table.numberOfRows > 0 { table.selectRowIndexes([0], byExtendingSelection: false) }
+        window?.makeFirstResponder(table)
+    }
 
     @objc private func beginRename(_ sender: NSTableView) {
         startRename(in: sender, row: sender.clickedRow)
     }
 
     private func startRename(in table: NSTableView, row: Int) {
-        guard row >= 0, let cell = table.view(atColumn: 0, row: row, makeIfNecessary: false) as? NSTableCellView,
+        guard row >= 0 else { return }
+        table.scrollRowToVisible(row)
+        guard let cell = table.view(atColumn: 0, row: row, makeIfNecessary: true) as? NSTableCellView,
               let field = cell.textField else { return }
         field.isEditable = true
         field.delegate = self
@@ -683,28 +706,49 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTa
         field.currentEditor()?.selectAll(nil)
     }
 
+    /// Esc durante la rinomina rimette il nome di prima.
+    func control(_ control: NSControl, textView: NSTextView, doCommandBy commandSelector: Selector) -> Bool {
+        guard commandSelector == #selector(NSResponder.cancelOperation(_:)), let field = control as? NSTextField else { return false }
+        field.abortEditing()
+        endRename(of: field, newName: nil)
+        return true
+    }
+
+    func textView(_ textView: NSTextView, doCommandBy commandSelector: Selector) -> Bool {
+        guard commandSelector == #selector(NSResponder.cancelOperation(_:)) else { return false }
+        commitEditor()
+        focus(snippetsTable)
+        return true
+    }
+
     func controlTextDidEndEditing(_ notification: Notification) {
         guard let field = notification.object as? NSTextField else { return }
-        if field === titleField {
-            commitEditor()
-            if let row = editingSnippet { reload(snippetsTable, selecting: row) }
-            return
-        }
+        let name = field.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
+        endRename(of: field, newName: name.isEmpty ? nil : name,
+                  refocus: (notification.userInfo?["NSTextMovement"] as? Int) == NSTextMovement.return.rawValue)
+    }
+
+    private func endRename(of field: NSTextField, newName: String?, refocus: Bool = true) {
         field.isEditable = false
-        let text = field.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
+        let table: NSTableView
         if let row = rowOf(field, in: foldersTable) {
-            if !text.isEmpty { snippets.renameFolder(at: row, to: text) }
-            reload(foldersTable, selecting: row)
+            table = foldersTable
+            if let newName { snippets.renameFolder(at: row, to: newName) }
+            field.stringValue = snippets.folders[row].name
             refreshSnippetsHeader()
         } else if let row = rowOf(field, in: snippetsTable), let folder = selectedFolder,
                   snippets.folders[folder].snippets.indices.contains(row) {
-            if !text.isEmpty {
-                let content = snippets.folders[folder].snippets[row].content
-                snippets.updateSnippet(folderIndex: folder, snippetIndex: row, title: text, content: content)
+            table = snippetsTable
+            let snippet = snippets.folders[folder].snippets[row]
+            if let newName {
+                snippets.updateSnippet(folderIndex: folder, snippetIndex: row, title: newName, content: snippet.content)
             }
-            reload(snippetsTable, selecting: row)
-            populateEditor(folderIndex: folder, snippetIndex: row)
+            field.stringValue = newName ?? snippet.title
+        } else {
+            return
         }
+        // Le frecce e un altro Invio devono tornare all'elenco, ma solo quando la rinomina finisce da tastiera.
+        if refocus { DispatchQueue.main.async { [weak self] in self?.window?.makeFirstResponder(table) } }
     }
 
     private func rowOf(_ field: NSTextField, in table: NSTableView) -> Int? {
@@ -788,6 +832,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTa
             showPage(max(sidebarTable.selectedRow, 0))
             return
         }
+        guard !isReordering else { return }
         commitEditor()
         if table === foldersTable {
             snippetsTable.reloadData()
@@ -811,23 +856,27 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTa
 
     func tableView(_ tableView: NSTableView, validateDrop info: NSDraggingInfo,
                    proposedRow row: Int, proposedDropOperation dropOperation: NSTableView.DropOperation) -> NSDragOperation {
-        guard dropOperation == .above, (info.draggingSource as? NSTableView) === tableView else { return [] }
-        return .move
+        guard (info.draggingSource as? NSTableView) === tableView, let source = Self.draggedRow(info) else { return [] }
+        var target = row < 0 ? tableView.numberOfRows : row
+        // Sopra una riga conta la metà in cui si trova il mouse: così ogni punto dell'elenco è una posizione valida.
+        if dropOperation == .on, row >= 0 {
+            let y = tableView.convert(info.draggingLocation, from: nil).y
+            target = y > tableView.rect(ofRow: row).midY ? row + 1 : row
+        }
+        tableView.setDropRow(target, dropOperation: .above)
+        return target == source || target == source + 1 ? [] : .move
     }
 
     func tableView(_ tableView: NSTableView, acceptDrop info: NSDraggingInfo,
                    row: Int, dropOperation: NSTableView.DropOperation) -> Bool {
-        guard let source = Int(info.draggingPasteboard.pasteboardItems?.first?.string(forType: Self.rowDragType) ?? "") else {
-            return false
-        }
+        guard let source = Self.draggedRow(info) else { return false }
         // `row` è l'indice di inserimento: se si sposta in basso va corretto di uno.
-        let destination = row > source ? row - 1 : row
-        if tableView === foldersTable {
-            moveFolder(from: source, to: destination)
-        } else {
-            moveSnippet(from: source, to: destination)
-        }
+        moveRow(in: tableView, from: source, to: row > source ? row - 1 : row)
         return true
+    }
+
+    private static func draggedRow(_ info: NSDraggingInfo) -> Int? {
+        info.draggingPasteboard.pasteboardItems?.first?.string(forType: rowDragType).flatMap { Int($0) }
     }
 
     // MARK: - NSWindowDelegate
@@ -889,16 +938,23 @@ private final class DetailCellView: NSTableCellView {
     required init?(coder: NSCoder) { fatalError() }
 }
 
-/// Tabella che elimina la riga selezionata con Backspace o Canc.
-final class DeletableTableView: NSTableView {
+/// Tabella usabile da tastiera: Backspace o Canc elimina la riga, Invio la rinomina, le frecce laterali cambiano colonna.
+final class KeyTableView: NSTableView {
     var onDelete: (() -> Void)?
+    var onReturn: (() -> Void)?
+    var onBack: (() -> Void)?
+    var onForward: (() -> Void)?
 
     override func keyDown(with event: NSEvent) {
-        // 51 = backspace, 117 = canc.
-        if (event.keyCode == 51 || event.keyCode == 117), selectedRow >= 0 {
-            onDelete?()
-            return
+        let rightToLeft = userInterfaceLayoutDirection == .rightToLeft
+        let action: (() -> Void)?
+        switch event.keyCode {
+        case 51, 117: action = selectedRow >= 0 ? onDelete : nil
+        case 36, 76: action = selectedRow >= 0 ? onReturn : nil
+        case 123: action = rightToLeft ? onForward : onBack
+        case 124: action = rightToLeft ? onBack : onForward
+        default: action = nil
         }
-        super.keyDown(with: event)
+        if let action { action() } else { super.keyDown(with: event) }
     }
 }

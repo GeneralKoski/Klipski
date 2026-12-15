@@ -16,8 +16,16 @@ sealed class MenuController
     private MenuPopup? focus;
     private readonly DispatcherTimer hoverTimer = new() { Interval = TimeSpan.FromMilliseconds(160) };
     private Action? pendingHover;
-    private readonly ImagePreview preview = new();
+    private ImagePreview? preview;
     private MenuEntry? previewEntry;
+    /// Spazio apre e chiude l'anteprima delle immagini; finché è aperta segue mouse e frecce.
+    private bool previewing;
+    private SnippetPreview? note;
+    private MenuEntry? noteEntry;
+    private readonly DispatcherTimer noteTimer = new();
+
+    /// Attesa prima di mostrare il testo dello snippet evidenziato, null = mai.
+    public Func<TimeSpan?>? SnippetPreviewDelay;
 
     public bool IsOpen => stack.Count > 0;
     public IEnumerable<MenuEntry>? RootEntries => stack.Count > 0 ? stack[0].Entries : null;
@@ -32,6 +40,7 @@ sealed class MenuController
             pendingHover = null;
             action?.Invoke();
         };
+        noteTimer.Tick += (_, _) => ShowNote();
     }
 
     /// Apre il menu principale al mouse oppure, con atCaret, dove si sta scrivendo (al mouse se l'app non lo dichiara).
@@ -73,8 +82,10 @@ sealed class MenuController
     {
         hoverTimer.Stop();
         pendingHover = null;
+        previewing = false;
         previewEntry = null;
-        preview.Hide();
+        preview?.Hide();
+        HideNote();
         var windows = stack.ToList();
         if (windows.Count > 0) ClosedAt = DateTime.Now;
         stack.Clear();
@@ -161,8 +172,24 @@ sealed class MenuController
                 if (popup.Search is { } search && (search.SelectionLength > 0 || search.CaretIndex < search.Text.Length)) return;
                 if (e.IsRepeat) break;
                 remove();
-                popup.RebuildAfterRemove();
-                if (popup.Level > 0) stack[popup.Level - 1].RefreshTitle(stack[popup.Level - 1].ChildRow);
+                var parent = stack[popup.Level - 1];
+                var parentRow = parent.ChildRow;
+                parent.RefreshTitles();
+                if (parent.IsSelectable(parentRow))
+                {
+                    popup.RebuildAfterRemove();
+                    break;
+                }
+                // Tolto l'ultimo testo dell'ultima pagina: si torna su quella prima.
+                Back(popup);
+                parent.SelectNear(parentRow);
+                Schedule(() => SyncChild(parent));
+                break;
+            case Key.Space:
+                if (popup.SelectedEntry?.Preview == null) return;
+                if (e.IsRepeat) break;
+                previewing = !previewing;
+                SelectionChanged();
                 break;
             case Key.Home:
             case Key.End:
@@ -237,6 +264,7 @@ sealed class MenuController
         }
         popup.Child = null;
         popup.ChildRow = -1;
+        previewing = false;
         SelectionChanged();
     }
 
@@ -270,16 +298,26 @@ sealed class MenuController
         });
     }
 
-    // MARK: - Anteprima immagini
+    // MARK: - Anteprima di immagini e snippet
 
     public void SelectionChanged()
     {
         var deepest = stack.LastOrDefault(p => p.Selected >= 0);
         var entry = deepest?.SelectedEntry;
-        if (entry?.Preview == null || deepest == null)
+        if (entry != noteEntry)
+        {
+            HideNote();
+            if (entry?.Note is { } text && text.Trim().Length > 0 && SnippetPreviewDelay?.Invoke() is { } delay)
+            {
+                noteEntry = entry;
+                noteTimer.Interval = delay;
+                noteTimer.Start();
+            }
+        }
+        if (!previewing || entry?.Preview == null || deepest == null)
         {
             previewEntry = null;
-            preview.Hide();
+            preview?.Hide();
             return;
         }
         if (entry == previewEntry) return;
@@ -287,12 +325,33 @@ sealed class MenuController
         // L'immagine intera si carica solo quando la voce viene evidenziata.
         if (entry.Preview() is not { } image)
         {
-            preview.Hide();
+            preview?.Hide();
             return;
         }
-        preview.Show(image, deepest.Hwnd);
+        (preview ??= new ImagePreview()).Show(image, deepest.Hwnd);
         foreach (var popup in stack)
             Native.SetWindowPos(popup.Hwnd, Native.HWND_TOPMOST, 0, 0, 0, 0, Native.SWP_NOMOVE | Native.SWP_NOSIZE | Native.SWP_NOACTIVATE);
+    }
+
+    private void ShowNote()
+    {
+        noteTimer.Stop();
+        if (stack.LastOrDefault(p => p.Selected >= 0) is not { } popup || popup.SelectedEntry != noteEntry || noteEntry?.Note is not { } text) return;
+        Native.GetWindowRect(popup.Hwnd, out var area);
+        foreach (var other in stack)
+        {
+            Native.GetWindowRect(other.Hwnd, out var rect);
+            area.Left = Math.Min(area.Left, rect.Left);
+            area.Right = Math.Max(area.Right, rect.Right);
+        }
+        (note ??= new SnippetPreview()).Show(text.Trim(), area, (int)popup.RowTopOnScreen(popup.Selected).Y, popup.Hwnd);
+    }
+
+    private void HideNote()
+    {
+        noteTimer.Stop();
+        noteEntry = null;
+        note?.Hide();
     }
 
     // MARK: - Posizione (in pixel fisici, per monitor)
@@ -366,67 +425,4 @@ sealed class MenuController
 
     private static void Move(MenuPopup popup, int x, int y) =>
         Native.SetWindowPos(popup.Hwnd, IntPtr.Zero, x, y, 0, 0, Native.SWP_NOSIZE | Native.SWP_NOZORDER | Native.SWP_NOACTIVATE);
-}
-
-/// Anteprima ingrandita dell'immagine evidenziata, al centro dello schermo (come ImageMenuHighlightDelegate).
-/// Non prende il fuoco e lascia passare i clic.
-sealed class ImagePreview
-{
-    private Window? window;
-    private Image? image;
-    private Border? frame;
-    private IntPtr hwnd;
-
-    public void Show(ImageSource source, IntPtr near)
-    {
-        if (window == null) Create();
-        image!.Source = source;
-        frame!.Background = new SolidColorBrush(Theme.Dark ? Color.FromRgb(0x2B, 0x2B, 0x2B) : Color.FromRgb(0xF3, 0xF3, 0xF3));
-        frame.BorderBrush = Theme.Rule;
-
-        var (work, scale) = Native.MonitorOf(near);
-        var (width, height) = source is BitmapSource bitmap ? (bitmap.PixelWidth, bitmap.PixelHeight) : (source.Width, source.Height);
-        // Fino al 90% del lato più corto dell'area visibile, ingrandendo al massimo 3x le immagini piccole.
-        var maxSide = Math.Min(work.Width, work.Height) * 0.9;
-        var factor = Math.Min(Math.Min(maxSide / Math.Max(width, 1), maxSide / Math.Max(height, 1)), 3);
-        var inset = 8 * scale;
-        var w = (int)(width * factor + inset * 2);
-        var h = (int)(height * factor + inset * 2);
-        window!.Width = w / scale;
-        window.Height = h / scale;
-        if (!window.IsVisible) window.Show();
-        Native.SetWindowPos(hwnd, Native.HWND_TOPMOST, work.Left + (work.Width - w) / 2, work.Top + (work.Height - h) / 2, w, h, Native.SWP_NOACTIVATE);
-    }
-
-    public void Hide() => window?.Hide();
-
-    private void Create()
-    {
-        image = new Image { Stretch = Stretch.Uniform };
-        RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.HighQuality);
-        frame = new Border
-        {
-            CornerRadius = new CornerRadius(8),
-            BorderThickness = new Thickness(1),
-            Padding = new Thickness(7),
-            Child = image
-        };
-        window = new Window
-        {
-            WindowStyle = WindowStyle.None,
-            AllowsTransparency = true,
-            Background = Brushes.Transparent,
-            ResizeMode = ResizeMode.NoResize,
-            ShowInTaskbar = false,
-            ShowActivated = false,
-            Topmost = true,
-            IsHitTestVisible = false,
-            Content = frame
-        };
-        window.SourceInitialized += (_, _) =>
-        {
-            hwnd = new WindowInteropHelper(window).Handle;
-            Native.AddExStyle(hwnd, Native.WS_EX_TOOLWINDOW | Native.WS_EX_NOACTIVATE | Native.WS_EX_TRANSPARENT | Native.WS_EX_LAYERED);
-        };
-    }
 }

@@ -117,3 +117,9 @@
 "Concedi…" = "允许…";
 "Inizia" = "开始使用";
 "%@ rimuove la voce evidenziata" = "%@ 移除高亮的条目";
+"Anteprima degli snippet" = "片段预览";
+"Il testo compare accanto alla voce mentre scorri il menu" = "浏览菜单时，文本会显示在条目旁边";
+"Mai" = "从不";
+"Con ritardo" = "延迟";
+"Subito" = "立即";
+"Spazio ingrandisce, %@ rimuove la voce evidenziata" = "空格键放大，%@ 移除高亮的条目";

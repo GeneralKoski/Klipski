@@ -215,7 +215,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="ListBoxItem">
                     <Grid>
-                        <Border x:Name="Fill" Background="Transparent" CornerRadius="4" />
+                        <Border x:Name="Fill" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="4" />
                         <Border x:Name="Pill" Width="3" Height="16" CornerRadius="1.5" HorizontalAlignment="Left"
                                 Background="{DynamicResource AccentFill}" Visibility="Collapsed" />
                         <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center" />
@@ -227,6 +227,10 @@
                         <Trigger Property="IsSelected" Value="True">
                             <Setter TargetName="Fill" Property="Background" Value="{DynamicResource SubtleHover}" />
                             <Setter TargetName="Pill" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <!-- Colonna in cui si sta navigando con le frecce -->
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Fill" Property="BorderBrush" Value="{DynamicResource AccentFill}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

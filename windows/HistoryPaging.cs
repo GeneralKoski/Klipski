@@ -11,6 +11,10 @@ static class HistoryPaging
         return pages;
     }
 
+    /// Titolo della pagina che parte da `start`, ricalcolato dopo una rimozione; null se la pagina non esiste più.
+    public static string? Title(int start, int count, int pageSize) =>
+        start > 0 && start >= count ? null : $"{start + 1}\u2013{Math.Min(start + pageSize, count)}";
+
     public static List<ClipItem> Filter(IReadOnlyList<ClipItem> texts, string query, (int Start, int End)? page)
     {
         query = query.Trim();

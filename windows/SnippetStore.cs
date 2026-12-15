@@ -20,6 +20,18 @@ sealed class SnippetFolder
     public HotKeyCombo? WindowsHotKey => HotKeyCode is { } code && HotKeyModifiers is { } modifiers ? MacKeys.ToWindows((int)code, (int)modifiers) : null;
 }
 
+static class Reorder
+{
+    /// Nuova posizione dell'elemento `index` dopo lo spostamento di un elemento da `from` a `to`.
+    public static int Moved(int index, int from, int to)
+    {
+        if (index == from) return to;
+        if (from < index && index <= to) return index - 1;
+        if (to <= index && index < from) return index + 1;
+        return index;
+    }
+}
+
 /// Cartelle di snippet in snippets.json, stesso formato di SnippetStore.swift.
 sealed class SnippetStore
 {

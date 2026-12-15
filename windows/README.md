@@ -9,17 +9,19 @@ menu and settings as the macOS app in `../Sources/Klipski`, which is the spec.
   mouse cursor when the app does not expose it) or from the tray icon. The
   shortcut is a toggle: pressed with the menu open it closes it. Entries:
   text pages "1–20", "21–40"... (or "Texts (N)" when paging is off), each with
-  a search field that looks through the whole history; Images with preview;
-  snippet folders (folder icon, their own shortcut on the right); Settings…
+  a search field that looks through the whole history; Images (`Space`
+  enlarges the highlighted one); snippet folders (folder icon, their own shortcut
+  on the right, the text of the highlighted snippet shown beside); Settings…
   (`Ctrl+V` with the menu open); the update entry, only when one is available;
-  Clear history; Quit (`Ctrl+Q`). `Delete` removes the highlighted text or image
+  Quit (`Ctrl+Q`). `Delete` removes the highlighted text or image
   from the history and keeps the menu open.
 - Welcome window on the very first launch only: where to find the tray icon,
   shortcut and launch at login.
-- Settings window with a sidebar: General (shortcut, language, launch at login,
-  paste automatically, updates), History (texts and images to keep, texts per
-  page, clear history), Snippets (folders, snippets, per-folder shortcuts: "⋯"
-  or right click on a folder, Import from Clipy…) and Backup (export, import,
+- Settings window with a sidebar: General (shortcut, snippet preview, language,
+  launch at login, paste automatically, updates), History (texts and images to keep, texts per
+  page, clear history), Snippets (folders, snippets, per-folder shortcuts: right
+  click on a row for its actions, `Enter` or `F2` renames in place, the arrow keys
+  move between the columns, drag to reorder; Import from Clipy…) and Backup (export, import,
   import from a Clipy XML export copied from the Mac).
 - Automatic updates: at startup and every 6 hours Klipski checks the latest
   GitHub release and, with Update automatically on, installs it when the menu,

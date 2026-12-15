@@ -1,9 +1,11 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Threading;
 
 namespace Klipski;
 
@@ -25,7 +27,6 @@ sealed class SettingsWindow : Window
     private readonly ListBox snippetsList = new();
     private readonly List<TextBlock> folderDetails = new();
     private readonly TextBlock snippetsHeader = Subtitle("");
-    private readonly TextBox titleField = new();
     private readonly TextBox contentField = new();
     private int? editingFolder, editingSnippet;
     private Point dragStart;
@@ -125,6 +126,12 @@ sealed class SettingsWindow : Window
         return Page(Loc.L("Generale"),
             Group(null,
                 HotKeyRow(app, recorder),
+                Row(Loc.L("Anteprima degli snippet"), Loc.L("Il testo compare accanto alla voce mentre scorri il menu"),
+                    Segmented(new[] { Loc.L("Mai"), Loc.L("Con ritardo"), Loc.L("Subito") }, app.Settings.SnippetPreview, mode =>
+                    {
+                        app.Settings.SnippetPreview = mode;
+                        app.Settings.Save();
+                    })),
                 Row(Loc.L("Lingua"), null, LanguagePicker()),
                 Row(Loc.L("Avvia al login"), null, Switch(LoginItem.IsEnabled, LoginItem.SetEnabled))),
             Group(Loc.L("Incolla"),
@@ -140,17 +147,13 @@ sealed class SettingsWindow : Window
 
     private FrameworkElement HistoryPage()
     {
-        var pageSize = new ListBox();
-        pageSize.SetResourceReference(StyleProperty, "Segmented");
-        pageSize.Items.Add(Loc.L("Non paginato"));
-        foreach (var size in pagePresets) pageSize.Items.Add(size.ToString());
-        pageSize.SelectedIndex = Array.IndexOf(pagePresets, app.Settings.TextPageSize) + 1;
         // 0 = tutti i testi in un'unica lista.
-        pageSize.SelectionChanged += (_, _) =>
+        var pageSize = Segmented(pagePresets.Select(size => size.ToString()).Prepend(Loc.L("Non paginato")),
+                                 Array.IndexOf(pagePresets, app.Settings.TextPageSize) + 1, index =>
         {
-            app.Settings.TextPageSize = pageSize.SelectedIndex > 0 ? pagePresets[pageSize.SelectedIndex - 1] : 0;
+            app.Settings.TextPageSize = index > 0 ? pagePresets[index - 1] : 0;
             app.Settings.Save();
-        };
+        });
         // Testo rosso come contentTintColor .systemRed: con una stringa vincerebbe lo stile implicito di TextBlock.
         var clearLabel = new TextBlock { Text = Loc.L("Pulisci") };
         clearLabel.SetResourceReference(TextBlock.ForegroundProperty, "TextCritical");
@@ -175,35 +178,16 @@ sealed class SettingsWindow : Window
 
     private FrameworkElement SnippetsPage()
     {
-        Button? actions = null;
-        actions = IconButton("", Loc.L("Altre azioni"), () =>
-        {
-            var menu = FolderActions();
-            menu.PlacementTarget = actions;
-            menu.Placement = PlacementMode.Bottom;
-            menu.IsOpen = true;
-        });
         var folders = ListColumn(Subtitle(Loc.L("Cartelle")), foldersList,
-            IconButton("", null, AddFolder), IconButton("", null, RemoveFolder), actions);
+            IconButton("\uE710", null, AddFolder), IconButton("\uE738", null, RemoveFolder));
         var snippets = ListColumn(snippetsHeader, snippetsList,
-            IconButton("", null, AddSnippet), IconButton("", null, RemoveSnippet));
+            IconButton("\uE710", null, AddSnippet), IconButton("\uE738", null, RemoveSnippet));
 
         contentField.AcceptsReturn = true;
         contentField.AcceptsTab = true;
         contentField.TextWrapping = TextWrapping.Wrap;
         contentField.VerticalContentAlignment = VerticalAlignment.Top;
-        contentField.Padding = new Thickness(8, 6, 6, 6);
-        var titleLabel = Subtitle(Loc.L("Titolo"));
-        titleLabel.Margin = new Thickness(0, 0, 0, 6);
-        var contentLabel = Subtitle(Loc.L("Contenuto"));
-        contentLabel.Margin = new Thickness(0, 12, 0, 6);
-        var editor = new DockPanel { Margin = new Thickness(14) };
-        foreach (var top in new FrameworkElement[] { titleLabel, titleField, contentLabel })
-        {
-            DockPanel.SetDock(top, Dock.Top);
-            editor.Children.Add(top);
-        }
-        editor.Children.Add(contentField);
+        contentField.Padding = new Thickness(12, 10, 10, 10);
 
         var grid = new Grid { Height = 470 };
         foreach (var width in new[] { 180, 10, 200, 10 }) grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(width) });
@@ -211,9 +195,8 @@ sealed class SettingsWindow : Window
         grid.Children.Add(folders);
         Grid.SetColumn(snippets, 2);
         grid.Children.Add(snippets);
-        var editorBox = Box(editor);
-        Grid.SetColumn(editorBox, 4);
-        grid.Children.Add(editorBox);
+        Grid.SetColumn(contentField, 4);
+        grid.Children.Add(contentField);
 
         foldersList.SelectionChanged += (_, _) =>
         {
@@ -227,21 +210,24 @@ sealed class SettingsWindow : Window
             if (SelectedFolder is { } folder && snippetsList.SelectedIndex >= 0) PopulateEditor(folder, snippetsList.SelectedIndex);
             else ClearEditor();
         };
-        titleField.LostKeyboardFocus += (_, _) => CommitEditor();
-        foldersList.KeyDown += (_, e) => { if (e.Key is Key.Delete or Key.Back) RemoveFolder(); if (e.Key == Key.F2) RenameFolder(); };
-        // Doppio clic rinomina solo le cartelle: gli snippet si rinominano dal campo Titolo.
-        foldersList.MouseDoubleClick += (_, e) => { if (RowAt(foldersList, e.OriginalSource) >= 0) RenameFolder(); };
-        // Il menu vero si costruisce all'apertura: questo vuoto serve solo a far scattare l'evento.
-        foldersList.ContextMenu = new ContextMenu();
-        foldersList.ContextMenuOpening += (_, e) =>
+        // Frecce laterali tra le colonne: sezioni, cartelle, snippet, contenuto (da cui si esce con Esc).
+        sidebar.PreviewKeyDown += (_, e) =>
         {
+            if (Side(e.Key) != Key.Right || sidebar.SelectedIndex != 2) return;
+            FocusRow(foldersList, foldersList.SelectedIndex);
             e.Handled = true;
-            var menu = FolderActions();
-            menu.PlacementTarget = foldersList;
-            menu.Placement = PlacementMode.MousePoint;
-            menu.IsOpen = true;
         };
-        snippetsList.KeyDown += (_, e) => { if (e.Key is Key.Delete or Key.Back) RemoveSnippet(); };
+        EnableKeys(foldersList, RemoveFolder, back: () => FocusRow(sidebar, sidebar.SelectedIndex),
+                   forward: () => FocusRow(snippetsList, snippetsList.SelectedIndex));
+        EnableKeys(snippetsList, RemoveSnippet, back: () => FocusRow(foldersList, foldersList.SelectedIndex),
+                   forward: () => contentField.Focus());
+        contentField.PreviewKeyDown += (_, e) =>
+        {
+            if (e.Key != Key.Escape) return;
+            CommitEditor();
+            FocusRow(snippetsList, snippetsList.SelectedIndex);
+            e.Handled = true;
+        };
         EnableReorder(foldersList, FolderDrag, MoveFolder);
         EnableReorder(snippetsList, SnippetDrag, MoveSnippet);
 
@@ -365,6 +351,16 @@ sealed class SettingsWindow : Window
         return toggle;
     }
 
+    private static ListBox Segmented(IEnumerable<string> titles, int selected, Action<int> changed)
+    {
+        var control = new ListBox();
+        control.SetResourceReference(StyleProperty, "Segmented");
+        foreach (var title in titles) control.Items.Add(title);
+        control.SelectedIndex = selected;
+        control.SelectionChanged += (_, _) => changed(control.SelectedIndex);
+        return control;
+    }
+
     private static StackPanel Row(params FrameworkElement[] children)
     {
         var panel = new StackPanel { Orientation = Orientation.Horizontal };
@@ -481,7 +477,7 @@ sealed class SettingsWindow : Window
             DockPanel.SetDock(detail, Dock.Right);
             row.Children.Add(icon);
             row.Children.Add(detail);
-            row.Children.Add(new TextBlock { Text = folder.Name, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center });
+            row.Children.Add(NameCell(folder.Name));
             foldersList.Items.Add(row);
         }
         RefreshFolderDetails();
@@ -503,7 +499,7 @@ sealed class SettingsWindow : Window
         snippetsList.Items.Clear();
         if (SelectedFolder is { } folder)
             foreach (var snippet in Folders[folder].Snippets)
-                snippetsList.Items.Add(new TextBlock { Text = snippet.Title, TextTrimming = TextTrimming.CharacterEllipsis });
+                snippetsList.Items.Add(NameCell(snippet.Title));
         RefreshFolderDetails();
         if (select is { } index) snippetsList.SelectedIndex = index;
     }
@@ -512,14 +508,12 @@ sealed class SettingsWindow : Window
     {
         editingFolder = null;
         editingSnippet = null;
-        titleField.Text = "";
         contentField.Text = "";
         UpdateEditorEnabled(false);
     }
 
     private void UpdateEditorEnabled(bool enabled)
     {
-        titleField.IsEnabled = enabled;
         contentField.IsEnabled = enabled;
     }
 
@@ -527,7 +521,6 @@ sealed class SettingsWindow : Window
     {
         editingFolder = folder;
         editingSnippet = snippet;
-        titleField.Text = Folders[folder].Snippets[snippet].Title;
         contentField.Text = Folders[folder].Snippets[snippet].Content;
         UpdateEditorEnabled(true);
     }
@@ -537,36 +530,135 @@ sealed class SettingsWindow : Window
     {
         if (editingFolder is not { } f || editingSnippet is not { } s) return;
         if (f >= Folders.Count || s >= Folders[f].Snippets.Count) return;
-        var title = titleField.Text.Trim();
-        if (title.Length == 0) return;
-        if (Folders[f].Snippets[s].Title == title && Folders[f].Snippets[s].Content == contentField.Text) return;
-        Folders[f].Snippets[s] = new Snippet { Title = title, Content = contentField.Text };
+        if (Folders[f].Snippets[s].Content == contentField.Text) return;
+        Folders[f].Snippets[s].Content = contentField.Text;
         app.SaveSnippets();
-        if (SelectedFolder == f && s < snippetsList.Items.Count && snippetsList.Items[s] is TextBlock label) label.Text = title;
     }
 
-    /// Azioni sulla cartella: dal pulsante ⋯ e dal clic destro sulla cartella.
-    private ContextMenu FolderActions()
+    /// Clic destro su una cartella o su uno snippet (o tasto Menu): le azioni della riga selezionata.
+    private ContextMenu? RowActions(ListBox list)
     {
+        var row = list.SelectedIndex;
+        if (row < 0) return null;
         var menu = new ContextMenu { FlowDirection = FlowDirection };
-        if (SelectedFolder is not { } folder)
-        {
-            menu.Items.Add(new MenuItem { Header = Loc.L("Seleziona prima una cartella."), IsEnabled = false });
-            return menu;
-        }
         void Item(string title, Action action, bool enabled = true)
         {
             var item = new MenuItem { Header = title, IsEnabled = enabled };
             item.Click += (_, _) => action();
             menu.Items.Add(item);
         }
-        Item(Loc.L("Rinomina"), RenameFolder);
-        Item(Loc.L("Imposta scorciatoia…"), () => SetFolderHotKey(folder));
-        Item(Loc.L("Rimuovi scorciatoia"), () => RemoveFolderHotKey(folder), Folders[folder].HotKeyCode != null);
+        Action<int, int> move = list == foldersList ? MoveFolder : MoveSnippet;
+        // Dopo la chiusura del menu, che ridà il fuoco alla riga e chiuderebbe subito la rinomina.
+        Item(Loc.L("Rinomina"), () => Dispatcher.BeginInvoke(DispatcherPriority.Input, () => BeginRename(list, row)));
+        if (list == foldersList)
+        {
+            Item(Loc.L("Imposta scorciatoia…"), () => SetFolderHotKey(row));
+            Item(Loc.L("Rimuovi scorciatoia"), () => RemoveFolderHotKey(row), Folders[row].HotKeyCode != null);
+        }
         menu.Items.Add(new Separator());
-        Item(Loc.L("Sposta su"), () => MoveFolder(folder, folder - 1), folder > 0);
-        Item(Loc.L("Sposta giù"), () => MoveFolder(folder, folder + 1), folder < Folders.Count - 1);
+        Item(Loc.L("Sposta su"), () => move(row, row - 1), row > 0);
+        Item(Loc.L("Sposta giù"), () => move(row, row + 1), row < list.Items.Count - 1);
         return menu;
+    }
+
+    // MARK: - Tastiera e rinomina sul posto
+
+    /// In arabo le colonne vanno da destra a sinistra, e le frecce con loro.
+    private Key Side(Key key) => FlowDirection != FlowDirection.RightToLeft ? key : key switch { Key.Left => Key.Right, Key.Right => Key.Left, _ => key };
+
+    /// Invio, F2 o doppio clic rinominano, Canc o Backspace eliminano, le frecce laterali cambiano colonna, il clic destro apre le azioni.
+    private void EnableKeys(ListBox list, Action remove, Action back, Action forward)
+    {
+        list.PreviewKeyDown += (_, e) =>
+        {
+            // Durante la rinomina i tasti sono del campo di testo.
+            if (e.OriginalSource is TextBox) return;
+            switch (Side(e.Key))
+            {
+                case Key.Enter or Key.F2: BeginRename(list, list.SelectedIndex); break;
+                case Key.Delete or Key.Back: remove(); break;
+                case Key.Left: back(); break;
+                case Key.Right: forward(); break;
+                default: return;
+            }
+            e.Handled = true;
+        };
+        list.MouseDoubleClick += (_, e) => { if (e.OriginalSource is not TextBox) BeginRename(list, RowAt(list, e.OriginalSource)); };
+        // Il menu vero si costruisce all'apertura: questo vuoto serve solo a far scattare l'evento.
+        list.ContextMenu = new ContextMenu();
+        list.ContextMenuOpening += (_, e) =>
+        {
+            e.Handled = true;
+            var fromKeyboard = e.CursorLeft < 0;
+            if (!fromKeyboard && RowAt(list, e.OriginalSource) < 0) return;
+            if (RowActions(list) is not { } menu) return;
+            menu.PlacementTarget = list;
+            menu.Placement = fromKeyboard ? PlacementMode.Center : PlacementMode.MousePoint;
+            menu.IsOpen = true;
+        };
+    }
+
+    private static void FocusRow(ListBox list, int row)
+    {
+        if (list.Items.Count == 0)
+        {
+            list.Focus();
+            return;
+        }
+        row = Math.Max(row, 0);
+        list.SelectedIndex = row;
+        list.ScrollIntoView(list.Items[row]);
+        list.UpdateLayout();
+        (list.ItemContainerGenerator.ContainerFromIndex(row) as ListBoxItem)?.Focus();
+    }
+
+    /// Nome di una riga: un contenitore, così la rinomina ci mette dentro il campo di testo.
+    private static Grid NameCell(string name) => new()
+    {
+        Children = { new TextBlock { Text = name, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center } }
+    };
+
+    private void BeginRename(ListBox list, int row)
+    {
+        if (row < 0 || row >= list.Items.Count) return;
+        FocusRow(list, row);
+        var cell = list.Items[row] as Grid ?? ((DockPanel)list.Items[row]).Children.OfType<Grid>().Single();
+        if (cell.Children.Count > 1) return;
+        var label = (TextBlock)cell.Children[0];
+        // L'elemento, non la posizione: se nel frattempo l'elenco cambia il nome va comunque a quello giusto.
+        var folder = list == foldersList ? Folders[row] : null;
+        var snippet = folder == null && SelectedFolder is { } f ? Folders[f].Snippets[row] : null;
+        var field = new TextBox { Text = label.Text, MinHeight = 26, Padding = new Thickness(5, 2, 4, 2), Margin = new Thickness(-6, 0, 0, 0) };
+        var done = false;
+        void Finish(bool save, bool refocus)
+        {
+            if (done) return;
+            done = true;
+            var name = field.Text.Trim();
+            if (save && name.Length > 0 && name != label.Text)
+            {
+                if (folder != null) folder.Name = name;
+                if (snippet != null) snippet.Title = name;
+                label.Text = name;
+                app.SaveSnippets();
+                RefreshFolderDetails();
+            }
+            cell.Children.Remove(field);
+            label.Visibility = Visibility.Visible;
+            if (refocus) FocusRow(list, row);
+        }
+        field.PreviewKeyDown += (_, e) =>
+        {
+            if (e.Key is not (Key.Enter or Key.Escape)) return;
+            Finish(save: e.Key == Key.Enter, refocus: true);
+            e.Handled = true;
+        };
+        field.LostKeyboardFocus += (_, _) => Finish(save: true, refocus: false);
+        label.Visibility = Visibility.Hidden;
+        cell.Children.Add(field);
+        field.UpdateLayout();
+        field.Focus();
+        field.SelectAll();
     }
 
     private void SetFolderHotKey(int index)
@@ -614,16 +706,7 @@ sealed class SettingsWindow : Window
         Folders.RemoveAt(index);
         app.SaveSnippets();
         ReloadFolders();
-    }
-
-    private void RenameFolder()
-    {
-        if (SelectedFolder is not { } index) return;
-        var name = Dialog.Prompt(this, Loc.L("Rinomina cartella"), Folders[index].Name, Folders[index].Name);
-        if (string.IsNullOrEmpty(name)) return;
-        Folders[index].Name = name;
-        app.SaveSnippets();
-        ReloadFolders(index);
+        FocusRow(foldersList, Math.Min(index, Folders.Count - 1));
     }
 
     private void AddSnippet()
@@ -638,8 +721,7 @@ sealed class SettingsWindow : Window
         Folders[index].Snippets.Add(new Snippet { Title = Loc.L("Nuovo snippet") });
         app.SaveSnippets();
         ReloadSnippets(Folders[index].Snippets.Count - 1);
-        titleField.Focus();
-        titleField.SelectAll();
+        BeginRename(snippetsList, Folders[index].Snippets.Count - 1);
     }
 
     private void RemoveSnippet()
@@ -650,19 +732,23 @@ sealed class SettingsWindow : Window
         Folders[folder].Snippets.RemoveAt(row);
         app.SaveSnippets();
         ReloadSnippets();
+        FocusRow(snippetsList, Math.Min(row, Folders[folder].Snippets.Count - 1));
     }
 
-    /// Sposta una cartella e la mantiene selezionata.
+    /// Sposta una cartella. Restano scelti la cartella e lo snippet di prima, qualunque riga si sposti.
     private void MoveFolder(int source, int destination)
     {
         if (destination < 0 || destination >= Folders.Count || destination == source) return;
+        var (selected, snippet) = (SelectedFolder, snippetsList.SelectedIndex);
         CommitEditor();
         ClearEditor();
         var folder = Folders[source];
         Folders.RemoveAt(source);
         Folders.Insert(destination, folder);
         app.SaveSnippets();
-        ReloadFolders(destination);
+        ReloadFolders(selected is { } s ? Reorder.Moved(s, source, destination) : null);
+        snippetsList.SelectedIndex = snippet;
+        if (selected != null) FocusRow(foldersList, foldersList.SelectedIndex);
     }
 
     private void MoveSnippet(int source, int destination)
@@ -670,25 +756,37 @@ sealed class SettingsWindow : Window
         if (SelectedFolder is not { } folder) return;
         var list = Folders[folder].Snippets;
         if (destination < 0 || destination >= list.Count || destination == source) return;
+        var selected = snippetsList.SelectedIndex;
         CommitEditor();
         ClearEditor();
         var snippet = list[source];
         list.RemoveAt(source);
         list.Insert(destination, snippet);
         app.SaveSnippets();
-        ReloadSnippets(destination);
+        ReloadSnippets();
+        if (selected >= 0) FocusRow(snippetsList, Reorder.Moved(selected, source, destination));
     }
 
     // MARK: - Riordino trascinando
 
     private void EnableReorder(ListBox list, string format, Action<int, int> move)
     {
+        InsertionLine? line = null;
+        long lastScroll = 0;
+        void ShowLine(double? y)
+        {
+            if (line == null && y != null && AdornerLayer.GetAdornerLayer(list) is { } layer) layer.Add(line = new InsertionLine(list));
+            line?.MoveTo(y);
+        }
+
         list.AllowDrop = true;
         list.PreviewMouseLeftButtonDown += (_, e) =>
         {
             dragStart = e.GetPosition(list);
-            dragRow = RowAt(list, e.OriginalSource);
+            // Nel campo della rinomina il mouse seleziona il testo.
+            dragRow = IsInTextBox(e.OriginalSource) ? -1 : RowAt(list, e.OriginalSource);
         };
+        list.PreviewMouseLeftButtonUp += (_, _) => dragRow = -1;
         list.PreviewMouseMove += (_, e) =>
         {
             if (e.LeftButton != MouseButtonState.Pressed || dragRow < 0) return;
@@ -697,21 +795,67 @@ sealed class SettingsWindow : Window
             var row = dragRow;
             dragRow = -1;
             DragDrop.DoDragDrop(list, new DataObject(format, row), DragDropEffects.Move);
+            ShowLine(null);
         };
         list.DragOver += (_, e) =>
         {
-            e.Effects = e.Data.GetDataPresent(format) ? DragDropEffects.Move : DragDropEffects.None;
             e.Handled = true;
+            e.Effects = DragDropEffects.None;
+            if (e.Data.GetData(format) is not int source) return;
+            var y = e.GetPosition(list).Y;
+            // Vicino ai bordi l'elenco scorre, una riga alla volta.
+            if (Environment.TickCount64 - lastScroll > 120 && (y < 20 || y > list.ActualHeight - 20) && FindScroll(list) is { } scroll)
+            {
+                lastScroll = Environment.TickCount64;
+                if (y < 20) scroll.LineUp();
+                else scroll.LineDown();
+            }
+            var (insert, lineY) = InsertionAt(list, y);
+            var changes = insert != source && insert != source + 1;
+            if (changes) e.Effects = DragDropEffects.Move;
+            ShowLine(changes ? lineY : null);
         };
+        list.DragLeave += (_, _) => ShowLine(null);
         list.Drop += (_, e) =>
         {
+            ShowLine(null);
             if (e.Data.GetData(format) is not int source) return;
-            var item = ItemsControl.ContainerFromElement(list, e.OriginalSource as DependencyObject) as ListBoxItem;
-            // Indice di inserimento (sopra o sotto la riga sotto il mouse): se si sposta in basso va corretto di uno.
-            var insert = item == null ? list.Items.Count
-                : list.ItemContainerGenerator.IndexFromContainer(item) + (e.GetPosition(item).Y > item.ActualHeight / 2 ? 1 : 0);
+            // Indice di inserimento: se si sposta in basso va corretto di uno.
+            var (insert, _) = InsertionAt(list, e.GetPosition(list).Y);
             move(source, insert > source ? insert - 1 : insert);
         };
+    }
+
+    /// Posizione di inserimento all'altezza y: conta la metà della riga, quindi ogni punto dell'elenco è valido.
+    private static (int Index, double LineY) InsertionAt(ListBox list, double y)
+    {
+        var (index, lineY) = (0, 0.0);
+        for (var i = 0; i < list.Items.Count; i++)
+        {
+            // Le righe fuori dalla parte visibile non hanno un contenitore.
+            if (list.ItemContainerGenerator.ContainerFromIndex(i) is not ListBoxItem item) continue;
+            var top = item.TranslatePoint(new Point(0, 0), list).Y;
+            if (y < top + item.ActualHeight / 2) return (i, top);
+            (index, lineY) = (i + 1, top + item.ActualHeight);
+        }
+        return (index, lineY);
+    }
+
+    private static ScrollViewer? FindScroll(DependencyObject parent)
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+        {
+            var child = VisualTreeHelper.GetChild(parent, i);
+            if (child as ScrollViewer is { } scroll || (scroll = FindScroll(child)!) != null) return scroll;
+        }
+        return null;
+    }
+
+    private static bool IsInTextBox(object source)
+    {
+        for (var element = source as DependencyObject; element != null; element = element is Visual ? VisualTreeHelper.GetParent(element) : null)
+            if (element is TextBox) return true;
+        return false;
     }
 
     private static int RowAt(ListBox list, object source) =>
@@ -723,6 +867,27 @@ sealed class SettingsWindow : Window
         if (folder >= Folders.Count) return;
         foldersList.SelectedIndex = folder;
         if (snippet < Folders[folder].Snippets.Count) snippetsList.SelectedIndex = snippet;
+    }
+}
+
+/// Linea che mostra dove finirà la riga trascinata.
+sealed class InsertionLine : Adorner
+{
+    private double? y;
+
+    public InsertionLine(UIElement list) : base(list) => IsHitTestVisible = false;
+
+    public void MoveTo(double? position)
+    {
+        if (y == position) return;
+        y = position;
+        InvalidateVisual();
+    }
+
+    protected override void OnRender(DrawingContext context)
+    {
+        if (y is not { } line) return;
+        context.DrawRoundedRectangle((Brush)FindResource("AccentFill"), null, new Rect(6, Math.Max(line - 1, 0), Math.Max(AdornedElement.RenderSize.Width - 12, 0), 2), 1, 1);
     }
 }
 

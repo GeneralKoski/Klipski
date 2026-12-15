@@ -38,6 +38,8 @@ sealed class Settings
     public bool AutoPaste { get; set; } = true;
     public int TextPageSize { get; set; } = 20;
     public bool AutoUpdate { get; set; } = true;
+    /// Anteprima degli snippet nel menu: 0 mai, 1 con ritardo, 2 subito (come SnippetPreviewMode su Mac).
+    public int SnippetPreview { get; set; } = 2;
     public uint HotKeyModifiers { get; set; } = HotKeyCombo.Default.Modifiers;
     public uint HotKeyVk { get; set; } = HotKeyCombo.Default.Vk;
     public string? Language { get; set; }
@@ -78,6 +80,7 @@ sealed class Settings
         settings.TextLimit = Math.Max(settings.TextLimit, 1);
         settings.ImageLimit = Math.Max(settings.ImageLimit, 1);
         settings.TextPageSize = Math.Max(settings.TextPageSize, 0);
+        settings.SnippetPreview = Math.Clamp(settings.SnippetPreview, 0, 2);
         return settings;
     }
 

@@ -30,6 +30,7 @@ sealed class AppController
         Loc.Load(language ?? Settings.Language);
         History = new HistoryStore(Settings.TextLimit, Settings.ImageLimit);
         Snippets = new SnippetStore();
+        menu.SnippetPreviewDelay = () => Settings.SnippetPreview switch { 0 => null, 1 => TimeSpan.FromSeconds(0.7), _ => TimeSpan.Zero };
         updater = new Updater(() => Application.Current.Dispatcher.Invoke(Quit));
     }
 
@@ -136,7 +137,6 @@ sealed class AppController
                 Enabled = !updater.IsInstalling,
                 Action = CheckForUpdates
             });
-        entries.Add(new MenuEntry { Title = Loc.L("Pulisci cronologia"), Action = History.Clear });
         entries.Add(new MenuEntry { Title = Loc.L("Esci"), Shortcut = "Ctrl+Q", ShortcutKey = Key.Q, Action = Quit });
         return entries;
     }
@@ -145,22 +145,26 @@ sealed class AppController
     private List<MenuEntry> TextMenus()
     {
         var texts = History.TextItems.ToList();
-        var pages = HistoryPaging.Pages(texts.Count, Settings.TextPageSize);
-        if (pages.Count == 0) return new List<MenuEntry> { TextMenu(Loc.L("Testi (%d)", texts.Count), texts, null) };
-        return pages.Select(p => TextMenu($"{p.Start + 1}\u2013{p.End}", texts, p)).ToList();
+        var size = Settings.TextPageSize;
+        var pages = HistoryPaging.Pages(texts.Count, size);
+        if (pages.Count == 0) return new List<MenuEntry> { TextMenu(() => Loc.L("Testi (%d)", texts.Count), texts, null) };
+        // Dopo una rimozione i testi scorrono tra le pagine: titoli ricalcolati, e l'ultima sparisce se resta vuota.
+        return pages.Select(p => TextMenu(
+            () => texts.Count == 0 ? Loc.L("Testi (%d)", 0) : HistoryPaging.Title(p.Start, texts.Count, size),
+            texts, (p.Start, p.Start + size))).ToList();
     }
 
     /// Le cartelle iniziano dopo il primo separatore (quello sotto "Immagini"), contato sul menu davvero mostrato.
     private static int FolderRow(IEnumerable<MenuEntry> root, int index) => root.ToList().FindIndex(e => e.Separator) + 1 + index;
 
     /// Senza ricerca i testi della pagina (o tutti), con la ricerca i risultati di tutto lo storico.
-    private MenuEntry TextMenu(string title, List<ClipItem> texts, (int Start, int End)? page)
+    private MenuEntry TextMenu(Func<string?> title, List<ClipItem> texts, (int Start, int End)? page)
     {
         return new MenuEntry
         {
-            Title = title,
+            Title = title() ?? "",
             Searchable = true,
-            LiveTitle = page == null ? () => Loc.L("Testi (%d)", texts.Count) : null,
+            LiveTitle = title,
             Submenu = query =>
             {
                 var filtered = HistoryPaging.Filter(texts, query, page);
@@ -177,7 +181,7 @@ sealed class AppController
                         History.Remove(item);
                         texts.Remove(item);
                     }
-                }).Concat(RemoveHint()).ToList();
+                }).Concat(Hint("%@ rimuove la voce evidenziata")).ToList();
             }
         };
     }
@@ -204,14 +208,14 @@ sealed class AppController
                         History.Remove(i.item);
                         images.Remove(i);
                     }
-                }).Concat(RemoveHint()).ToList()
+                }).Concat(Hint("Spazio ingrandisce, %@ rimuove la voce evidenziata")).ToList()
         };
     }
 
-    private static MenuEntry[] RemoveHint() => new[]
+    private static MenuEntry[] Hint(string text) => new[]
     {
         MenuEntry.Divider,
-        new MenuEntry { Title = Loc.L("%@ rimuove la voce evidenziata", new HotKeyCombo(0, 0x2E)), Enabled = false }
+        new MenuEntry { Title = Loc.L(text, new HotKeyCombo(0, 0x2E)), Enabled = false }
     };
 
     private IEnumerable<MenuEntry> SnippetFolders()
@@ -225,7 +229,7 @@ sealed class AppController
             Shortcut = folder.WindowsHotKey?.ToString(),
             Submenu = _ => folder.Snippets.Count == 0
                 ? new List<MenuEntry> { new() { Title = Loc.L("Vuota"), Enabled = false } }
-                : folder.Snippets.Select(snippet => new MenuEntry { Title = snippet.Title, Action = () => SelectSnippet(snippet) }).ToList()
+                : folder.Snippets.Select(snippet => new MenuEntry { Title = snippet.Title, Note = snippet.Content, Action = () => SelectSnippet(snippet) }).ToList()
         });
     }
 
@@ -389,6 +393,7 @@ sealed class AppController
         Snippets.ReplaceAll(backup.Snippets);
         Settings.AutoPaste = backup.AutoPaste;
         if (backup.TextPageSize is { } pageSize) Settings.TextPageSize = Math.Max(pageSize, 0);
+        if (backup.SnippetPreview is { } preview and >= 0 and <= 2) Settings.SnippetPreview = preview;
         SetLimits(backup.TextLimit, backup.ImageLimit);
         if (backup.WindowsHotKey() is { } combo) SetHotKey(combo);
         Dialog.Message(owner, Loc.L("Importazione completata"), Loc.L("Snippet e impostazioni ripristinati."));

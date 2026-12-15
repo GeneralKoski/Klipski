@@ -117,3 +117,9 @@
 "Concedi…" = "許可…";
 "Inizia" = "始める";
 "%@ rimuove la voce evidenziata" = "%@ で選択中の項目を削除";
+"Anteprima degli snippet" = "スニペットのプレビュー";
+"Il testo compare accanto alla voce mentre scorri il menu" = "メニューを移動すると、項目の横にテキストが表示されます";
+"Mai" = "なし";
+"Con ritardo" = "少し待って";
+"Subito" = "すぐに";
+"Spazio ingrandisce, %@ rimuove la voce evidenziata" = "スペースで拡大、%@ で選択中の項目を削除";

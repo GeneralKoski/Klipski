@@ -117,3 +117,9 @@
 "Concedi…" = "Erlauben…";
 "Inizia" = "Los geht's";
 "%@ rimuove la voce evidenziata" = "%@ entfernt den markierten Eintrag";
+"Anteprima degli snippet" = "Snippet-Vorschau";
+"Il testo compare accanto alla voce mentre scorri il menu" = "Der Text erscheint neben dem Eintrag, während du das Menü durchgehst";
+"Mai" = "Nie";
+"Con ritardo" = "Verzögert";
+"Subito" = "Sofort";
+"Spazio ingrandisce, %@ rimuove la voce evidenziata" = "Leertaste vergrößert, %@ entfernt den markierten Eintrag";

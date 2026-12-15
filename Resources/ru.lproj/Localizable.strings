@@ -117,3 +117,9 @@
 "Concedi…" = "Разрешить…";
 "Inizia" = "Начать";
 "%@ rimuove la voce evidenziata" = "%@ удаляет выделенный элемент";
+"Anteprima degli snippet" = "Предпросмотр сниппетов";
+"Il testo compare accanto alla voce mentre scorri il menu" = "Текст появляется рядом с пунктом при перемещении по меню";
+"Mai" = "Никогда";
+"Con ritardo" = "С задержкой";
+"Subito" = "Сразу";
+"Spazio ingrandisce, %@ rimuove la voce evidenziata" = "Пробел увеличивает, %@ удаляет выделенный элемент";

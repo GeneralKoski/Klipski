@@ -117,3 +117,9 @@
 "Concedi…" = "Allow…";
 "Inizia" = "Get Started";
 "%@ rimuove la voce evidenziata" = "%@ removes the highlighted item";
+"Anteprima degli snippet" = "Snippet preview";
+"Il testo compare accanto alla voce mentre scorri il menu" = "The text appears next to the item as you move through the menu";
+"Mai" = "Never";
+"Con ritardo" = "Delayed";
+"Subito" = "Immediately";
+"Spazio ingrandisce, %@ rimuove la voce evidenziata" = "Space enlarges, %@ removes the highlighted item";

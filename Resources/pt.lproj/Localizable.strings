@@ -117,3 +117,9 @@
 "Concedi…" = "Permitir…";
 "Inizia" = "Começar";
 "%@ rimuove la voce evidenziata" = "%@ remove o item destacado";
+"Anteprima degli snippet" = "Pré-visualização dos trechos";
+"Il testo compare accanto alla voce mentre scorri il menu" = "O texto aparece ao lado do item enquanto você percorre o menu";
+"Mai" = "Nunca";
+"Con ritardo" = "Com atraso";
+"Subito" = "Imediatamente";
+"Spazio ingrandisce, %@ rimuove la voce evidenziata" = "Espaço amplia, %@ remove o item destacado";

@@ -29,6 +29,9 @@ static class Tests
             Run(root, "backup: scorciatoie andata e ritorno", BackupHotKeys);
             Run(root, "paginazione: pagine", PagingPages);
             Run(root, "paginazione: filtro e ricerca", PagingFilter);
+            Run(root, "paginazione: titoli dopo una rimozione", PagingTitles);
+            Run(root, "riordino: la scelta segue l'elemento", ReorderKeepsSelection);
+            Run(root, "anteprima snippet: impostazione e backup", SnippetPreviewSetting);
             Run(root, "impostazioni: pagina testi e aggiornamento automatico", SettingsNewDefaults);
             Run(root, "scorciatoie delle cartelle", FolderHotKeys);
             Run(root, "backup: testi per pagina", BackupPageSize);
@@ -252,7 +255,7 @@ static class Tests
         var folders = new List<SnippetFolder> { new() { Name = "Esempi", Snippets = { new Snippet { Title = "Email", Content = "a@b.it" } } } };
         using var doc = JsonDocument.Parse(KlipskiBackup.From(folders, settings).Serialize());
         var r = doc.RootElement;
-        Check(r.EnumerateObject().Select(p => p.Name).OrderBy(n => n).SequenceEqual(new[] { "autoPaste", "hotKeyCode", "hotKeyModifiers", "imageLimit", "snippets", "textLimit", "textPageSize" }),
+        Check(r.EnumerateObject().Select(p => p.Name).OrderBy(n => n).SequenceEqual(new[] { "autoPaste", "hotKeyCode", "hotKeyModifiers", "imageLimit", "snippetPreview", "snippets", "textLimit", "textPageSize" }),
               "esattamente i campi di KlipskiBackup");
         Check(r.GetProperty("hotKeyCode").GetInt32() == 9 && r.GetProperty("hotKeyModifiers").GetInt32() == 768, "Ctrl+Shift+V → ⌘⇧V (9, cmdKey|shiftKey)");
         Check(r.GetProperty("textLimit").GetInt32() == 50 && r.GetProperty("imageLimit").GetInt32() == 10 && r.GetProperty("autoPaste").GetBoolean(), "limiti e incolla automatico");
@@ -378,6 +381,38 @@ static class Tests
         Check(s.Folders[1].HotKeyCode == null && s.Folders[1].HotKeyModifiers == null && changes == 2, "campi a null e OnChange richiamato");
         s.SetFolderHotKey(1, new HotKeyCombo(Native.MOD_CONTROL, 0xE5));
         Check(s.Folders[1].HotKeyCode == null, "combinazione non mappabile → null");
+    }
+
+    private static void PagingTitles()
+    {
+        Check(HistoryPaging.Title(0, 41, 20) == "1\u201320" && HistoryPaging.Title(40, 41, 20) == "41\u201341", "prima della rimozione");
+        Check(HistoryPaging.Title(20, 40, 20) == "21\u201340" && HistoryPaging.Title(40, 40, 20) == null, "l'ultima pagina vuota sparisce");
+        Check(HistoryPaging.Title(80, 99, 20) == "81\u201399", "ultima pagina parziale");
+        var texts = Enumerable.Range(1, 41).Select(i => new ClipItem { Id = Guid.NewGuid(), Text = $"t{i}" }).ToList();
+        texts.RemoveAt(1);
+        var page = HistoryPaging.Filter(texts, "", (0, 20));
+        Check(page.Count == 20 && page[1].Text == "t3" && page[19].Text == "t21", "la pagina si riempie dalla successiva");
+    }
+
+    private static void ReorderKeepsSelection()
+    {
+        for (var from = 0; from < 5; from++)
+            for (var to = 0; to < 5; to++)
+            {
+                var list = new List<int> { 0, 1, 2, 3, 4 };
+                list.RemoveAt(from);
+                list.Insert(to, from);
+                for (var i = 0; i < 5; i++) Check(list[Reorder.Moved(i, from, to)] == i, $"{i} dopo {from}→{to}");
+            }
+    }
+
+    private static void SnippetPreviewSetting()
+    {
+        Check(Settings.Load().SnippetPreview == 2, "subito di default");
+        new Settings { SnippetPreview = 1 }.Save();
+        Check(Settings.Load().SnippetPreview == 1, "salvata");
+        var backup = KlipskiBackup.Parse(KlipskiBackup.From(new List<SnippetFolder>(), Settings.Load()).Serialize());
+        Check(backup?.SnippetPreview == 1, "nel backup");
     }
 
     private static void BackupPageSize()

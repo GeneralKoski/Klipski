@@ -117,3 +117,9 @@
 "Concedi…" = "السماح…";
 "Inizia" = "ابدأ";
 "%@ rimuove la voce evidenziata" = "%@ يزيل العنصر المحدد";
+"Anteprima degli snippet" = "معاينة المقتطفات";
+"Il testo compare accanto alla voce mentre scorri il menu" = "يظهر النص بجانب العنصر أثناء التنقل في القائمة";
+"Mai" = "أبدًا";
+"Con ritardo" = "بعد لحظة";
+"Subito" = "فورًا";
+"Spazio ingrandisce, %@ rimuove la voce evidenziata" = "المسافة للتكبير، و%@ لإزالة العنصر المحدد";

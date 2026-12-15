@@ -24,8 +24,10 @@ sealed class MenuEntry
     public Action? Action;
     /// Canc sulla voce evidenziata la toglie dallo storico.
     public Action? Remove;
-    /// Titolo ricalcolato dopo una rimozione ("Immagini (3)").
-    public Func<string>? LiveTitle;
+    /// Titolo ricalcolato dopo una rimozione ("Immagini (3)", "21–39"); null se la voce non serve più.
+    public Func<string?>? LiveTitle;
+    /// Testo mostrato di fianco mentre la voce è evidenziata (snippet).
+    public string? Note;
 
     public bool Selectable => !Separator && Enabled;
     public static MenuEntry Divider => new() { Separator = true };
@@ -142,14 +144,27 @@ sealed class MenuPopup : Window
         var row = Selected;
         stillCursor = Native.CursorPosition();
         Rebuild(Search?.Text ?? "", highlightFirst: false);
-        Select(rows.FindLastIndex(Math.Min(row, rows.Count - 1), r => r.Entry.Selectable));
+        SelectNear(row);
     }
 
-    public void RefreshTitle(int index)
+    /// Evidenzia la riga indicata o, se non si può, la prima selezionabile sopra.
+    public void SelectNear(int row) => Select(rows.FindLastIndex(Math.Min(row, rows.Count - 1), r => r.Entry.Selectable));
+
+    public void RefreshTitles()
     {
-        if (index >= 0 && rows[index].Entry.LiveTitle is { } title
-            && rows[index].View is Border { Tag: RowParts { Label.Inlines.FirstInline: Run run } }) run.Text = Bidi(title());
+        foreach (var (entry, view) in rows)
+        {
+            if (entry.LiveTitle == null) continue;
+            if (entry.LiveTitle() is not { } title)
+            {
+                entry.Enabled = false;
+                view.Visibility = Visibility.Collapsed;
+            }
+            else if (view is Border { Tag: RowParts { Label.Inlines.FirstInline: Run run } }) run.Text = Bidi(title);
+        }
     }
+
+    public bool IsSelectable(int row) => row >= 0 && rows[row].Entry.Selectable;
 
     /// Le righe ricreate sotto un mouse fermo (o la finestra che si accorcia) non devono cambiare l'evidenziazione: il Canc dopo toglierebbe la voce sbagliata.
     private bool CursorMoved()

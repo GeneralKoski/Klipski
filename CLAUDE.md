@@ -78,7 +78,7 @@ macOS e lo zip Windows (`Klipski_X.Y.Z_windows_x64.zip`, job `windows` dopo quel
   scorciatoia. Aperto dalla scorciatoia, il menu evidenzia la prima voce (Testi). Con il menu
   aperto ⌘V apre Impostazioni.
 - Scorciatoie per cartella (1.1.6): `SnippetFolder.hotKeyCode/hotKeyModifiers` (facoltativi in
-  snippets.json), impostate dal menu ⋯ sotto le cartelle (o clic destro) in Impostazioni ›
+  snippets.json), impostate con il clic destro sulla cartella in Impostazioni ›
   Snippet: "Imposta scorciatoia…" apre un dialogo con il registratore, "Rimuovi scorciatoia". Ogni cartella registra un `HotKeyManager` con id 100+indice; il gestore Carbon risponde
   solo al proprio id, le altre pressioni passano oltre. La scorciatoia apre il menu completo,
   evidenzia la cartella (tag 1000+indice) e la apre con una freccia destra simulata
@@ -90,11 +90,18 @@ macOS e lo zip Windows (`Klipski_X.Y.Z_windows_x64.zip`, job `windows` dopo quel
   di "Testi (N)"; ogni pagina ha in cima un campo di ricerca che cerca in tutto lo storico.
 - Impostazioni (1.1.9, ex Personalizza): `SettingsWindowController` con barra laterale
   (Generale, Cronologia, Snippet, Backup) e gruppi arrotondati (`NSBox` custom); parla con l'app
-  tramite il protocollo `SettingsHost`, implementato da `AppDelegate`. Snippet: tre colonne,
-  doppio clic sulla cartella la rinomina (sugli snippet no: si rinominano dal campo Titolo),
-  l'elenco snippet mostra solo il titolo (il contenuto può essere riservato), riordino
-  trascinando. Il menu tiene solo pagine/Testi, Immagini, cartelle, Impostazioni…, Pulisci
-  cronologia, Esci: gli interruttori sono solo nelle Impostazioni.
+  tramite il protocollo `SettingsHost`, implementato da `AppDelegate`. Il menu tiene solo
+  pagine/Testi, Immagini, cartelle, Impostazioni…, Esci: interruttori e "Pulisci cronologia" sono solo
+  nelle Impostazioni.
+- Impostazioni › Snippet (1.2.2): tre colonne, l'ultima è solo il contenuto. Invio o doppio clic rinominano
+  sul posto cartelle e snippet (Esc annulla), → e ← passano da una colonna all'altra, Esc esce dal contenuto,
+  il clic destro dà le azioni della riga (scorciatoie solo sulle cartelle). Il riordino passa tutto da `moveRow`:
+  selezione, `editingFolder` ed `editingSnippet` seguono l'elemento, non la posizione.
+- Pagine (1.2.2): dopo una rimozione `refreshTextMenus` ricalcola titoli e contenuto di tutte le pagine del
+  menu aperto; l'ultima, se resta vuota, si nasconde.
+- Anteprime (1.2.2): immagini con Spazio (dal tap, quindi con l'Accessibilità; senza resta automatica), come
+  nel Finder; finché è aperta segue l'evidenziazione. Snippet: `SnippetPreview.swift`, testo accanto ai menu,
+  chiave `snippetPreview` (0 mai, 1 con ritardo, 2 subito, default 2), anche nel backup.
 - Rimozione di una voce (1.2.1): ⌘⌫ (o Canc) sulla voce evidenziata di Testi e Immagini la toglie e lascia
   il menu aperto. Il tasto arriva dal tap di `MenuArrowWrapper`, quindi serve l'Accessibilità: senza, il
   suggerimento in fondo alle voci non compare. Canc corregge la ricerca finché c'è testo dopo il cursore;
@@ -124,6 +131,9 @@ macOS e lo zip Windows (`Klipski_X.Y.Z_windows_x64.zip`, job `windows` dopo quel
   Dopo la rimozione il mouse fermo non sposta l'evidenziazione (`MenuPopup.CursorMoved`).
 - Benvenuto (1.2.1): `WelcomeWindow.cs`, solo al primissimo avvio (manca `snippets.json`), con scorciatoia
   e avvio al login; nessun permesso da chiedere. Riusa righe e gruppi di `SettingsWindow`.
+- 1.2.2: stesse novità del Mac. Pagine con `MenuEntry.LiveTitle` (null = pagina sparita), anteprime in
+  `Overlay.cs`, rinomina e tastiera in `SettingsWindow.BeginRename/EnableKeys` (anche F2), trascinamento con
+  la linea di inserimento `InsertionLine`.
 - "Importa da Clipy" (`windows/ClipyImporter.cs`, Impostazioni › Snippet e Backup) legge l'XML
   esportato da Clipy sul Mac e aggiunge le cartelle in coda, come `ClipyImporter.swift`.
 
@@ -134,6 +144,8 @@ macOS e lo zip Windows (`Klipski_X.Y.Z_windows_x64.zip`, job `windows` dopo quel
   ripulito e aggiornamento automatico. 1.2.0 il 03/12: client Windows alla pari con il Mac.
 - 1.2.1 il 15/12/2026: DMG con la finestra "trascina in Applicazioni", finestra di benvenuto al primo avvio
   su Mac e Windows, rimozione di una singola voce dallo storico, cursore visibile nella ricerca, guida del sito corretta (via "Apri comunque" su Mac, "Impostazioni…" su Windows).
+- 1.2.2 pronta in locale il 15/12/2026, da rilasciare: pagine aggiornate dal vivo, anteprime, Impostazioni ›
+  Snippet da tastiera. L'interfaccia Windows è compilata ma non ancora provata su un PC.
 - Chrome ed Electron: non dichiarano il campo attivo finché la loro accessibilità è spenta.
   Con "Apri dove sto scrivendo" attivo, quando un'app passa in primo piano
   `Paster.enableAccessibility` imposta `AXManualAccessibility` (Electron; le app native lo
