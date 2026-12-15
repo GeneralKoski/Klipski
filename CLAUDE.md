@@ -28,6 +28,10 @@ Flusso per pubblicare una nuova versione:
    l'ok esplicito dell'utente, ogni volta.
 5. A release uscita, deploy del sito (ultimo punto qui sotto).
 
+Release solo Windows (correzioni che sul Mac non servono): non alzare la versione in `build.sh`. Il job macOS viene
+saltato, la release contiene solo lo zip e il sito tiene il link del Mac alla versione in `build.sh`. Non allegare un
+DMG vecchio: il Mac lo reinstallerebbe a ogni controllo. Alla release Mac successiva `build.sh` torna al numero comune.
+
 Se il job macOS viene annullato senza aver eseguito passi (runner in coda oltre 15 minuti) basta
 `gh run rerun <id> --failed`.
 
@@ -158,6 +162,7 @@ macOS e lo zip Windows (`Klipski_X.Y.Z_windows_x64.zip`, job `windows` dopo quel
   (ex Backup) divisa in Esporta e Importa.
 - 1.2.3 il 15/12/2026: su Mac due clic su "Controlla ora" non fanno più partire due aggiornamenti insieme (su
   Windows il blocco c'era già). Nessun'altra novità per Windows. Lo storico resta in chiaro sul disco, per scelta dell'utente.
+- 1.2.4 il 15/12/2026, solo Windows: l'anteprima delle immagini sta davanti ai menu, come già sul Mac (che resta alla 1.2.3).
 - Chrome ed Electron: non dichiarano il campo attivo finché la loro accessibilità è spenta.
   Con "Apri dove sto scrivendo" attivo, quando un'app passa in primo piano
   `Paster.enableAccessibility` imposta `AXManualAccessibility` (Electron; le app native lo

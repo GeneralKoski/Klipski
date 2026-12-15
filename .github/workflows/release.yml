@@ -20,6 +20,7 @@ jobs:
     outputs:
       release: ${{ steps.decide.outputs.release }}
       tag: ${{ steps.decide.outputs.tag }}
+      macos: ${{ steps.decide.outputs.macos }}
     steps:
       - uses: actions/checkout@v4
 
@@ -41,11 +42,18 @@ jobs:
             fi
           fi
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          # Se la versione in build.sh è rimasta indietro la release è solo per Windows.
+          MACOS_VERSION=$(sed -nE 's/^ *VERSION="([0-9.]+)"$/\1/p' build.sh)
+          if [ "$GITHUB_REF_TYPE" = "tag" ] || [ "v$MACOS_VERSION" = "$TAG" ]; then
+            echo "macos=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "macos=false" >> "$GITHUB_OUTPUT"
+          fi
 
   # macOS: app Swift nativa.
   macos:
     needs: check
-    if: needs.check.outputs.release == 'true'
+    if: needs.check.outputs.release == 'true' && needs.check.outputs.macos == 'true'
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
@@ -123,7 +131,7 @@ jobs:
   # Parte dopo il job macOS così la release (creata da quello) esiste già.
   windows:
     needs: [check, macos]
-    if: needs.check.outputs.release == 'true'
+    if: ${{ !cancelled() && needs.check.outputs.release == 'true' && (needs.macos.result == 'success' || needs.macos.result == 'skipped') }}
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
