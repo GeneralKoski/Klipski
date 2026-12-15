@@ -25,8 +25,9 @@
     <EmbeddedResource Include="..\Resources\**\Localizable.strings" LogicalName="%(RecursiveDir)Localizable.strings" />
     <Resource Include="Klipski.ico" />
     <Using Include="System.IO" />
-    <Compile Remove="Tests/**" />
-    <Page Remove="Tests/**" />
+    <Compile Remove="Tests/**;UiTests/**" />
+    <Page Remove="Tests/**;UiTests/**" />
+    <InternalsVisibleTo Include="UiTests" />
   </ItemGroup>
 
 </Project>

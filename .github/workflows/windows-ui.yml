@@ -1,0 +1,37 @@
+name: Windows UI
+
+# Prova menu e Impostazioni su un desktop Windows vero, con tastiera e mouse simulati. Non rilascia nulla.
+on:
+  push:
+    branches: ["main"]
+    paths: ["windows/**", "Resources/**", ".github/workflows/windows-ui.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ui:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Test della logica
+        run: dotnet run -c Release --project windows/Tests/Tests.csproj
+
+      - name: Prova della UI
+        run: dotnet run -c Release --project windows/UiTests/UiTests.csproj -- ui-shots
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ui-shots
+          path: ui-shots
+          retention-days: 7
