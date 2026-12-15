@@ -174,7 +174,7 @@ static class UiTests
         Shot("menu-snippet");
         await Task.Delay(1200);
         Shot("menu-snippet-dopo");
-        Equal("A|B|C|D", Titles(Stack[1]), "snippet della cartella");
+        Equal("A|B|C|D", string.Join("|", Stack[1].Entries.Select(e => e.Title)), "snippet della cartella");
         app.Settings.SnippetPreview = 0;
         await Input.Press(Key.Down);
         Check(!NoteOpen(), "con Mai non compare");

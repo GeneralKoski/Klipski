@@ -138,6 +138,10 @@ macOS e lo zip Windows (`Klipski_X.Y.Z_windows_x64.zip`, job `windows` dopo quel
 - "Importa da Clipy" (`windows/ClipyImporter.cs`, Impostazioni › Dati) legge l'XML
   esportato da Clipy sul Mac e aggiunge le cartelle in coda, come `ClipyImporter.swift`.
 
+- Prova della UI senza un PC: `windows/UiTests` apre menu e Impostazioni su un desktop Windows vero con tastiera
+  e mouse simulati. Gira nel workflow "Windows UI" a ogni push che tocca `windows/` o `Resources/` e lascia le
+  foto nell'artifact `ui-shots`. Prima di alzare la versione: push senza bump, aspettare che sia verde, guardare le foto.
+
 ## Stato al 15/12/2026
 
 - 1.1.3 rilasciata il 01/12/2026 (prima release firmata e notarizzata). 1.1.4 mai
@@ -145,8 +149,8 @@ macOS e lo zip Windows (`Klipski_X.Y.Z_windows_x64.zip`, job `windows` dopo quel
   ripulito e aggiornamento automatico. 1.2.0 il 03/12: client Windows alla pari con il Mac.
 - 1.2.1 il 15/12/2026: DMG con la finestra "trascina in Applicazioni", finestra di benvenuto al primo avvio
   su Mac e Windows, rimozione di una singola voce dallo storico, cursore visibile nella ricerca, guida del sito corretta (via "Apri comunque" su Mac, "Impostazioni…" su Windows).
-- 1.2.2 pronta in locale il 15/12/2026, da rilasciare: pagine aggiornate dal vivo, anteprime, Impostazioni ›
-  Snippet da tastiera. L'interfaccia Windows è compilata ma non ancora provata su un PC.
+- 1.2.2 il 15/12/2026: pagine aggiornate dal vivo, anteprime, Impostazioni › Snippet da tastiera, pagina Dati
+  (ex Backup) divisa in Esporta e Importa.
 - Chrome ed Electron: non dichiarano il campo attivo finché la loro accessibilità è spenta.
   Con "Apri dove sto scrivendo" attivo, quando un'app passa in primo piano
   `Paster.enableAccessibility` imposta `AXManualAccessibility` (Electron; le app native lo
