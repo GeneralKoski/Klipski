@@ -40,7 +40,7 @@ sealed class SettingsWindow : Window
         this.app = app;
         Theme.Refresh();
         Title = Loc.L("Klipski - Preferenze");
-        Icon = System.Windows.Media.Imaging.BitmapFrame.Create(new Uri("pack://application:,,,/Klipski.ico"));
+        Icon = System.Windows.Media.Imaging.BitmapFrame.Create(new Uri("pack://application:,,,/Klipski;component/Klipski.ico"));
         SizeToContent = SizeToContent.WidthAndHeight;
         ResizeMode = ResizeMode.CanMinimize;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;

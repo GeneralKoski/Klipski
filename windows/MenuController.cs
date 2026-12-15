@@ -264,7 +264,8 @@ sealed class MenuController
         }
         popup.Child = null;
         popup.ChildRow = -1;
-        previewing = false;
+        // Passa di qui anche dopo ogni freccia in un menu senza sottomenu aperti: lì l'anteprima resta.
+        if (children.Count > 0) previewing = false;
         SelectionChanged();
     }
 

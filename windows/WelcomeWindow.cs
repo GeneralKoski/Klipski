@@ -16,7 +16,7 @@ sealed class WelcomeWindow : Window
     {
         Theme.Refresh();
         Title = Loc.L("Benvenuto in Klipski");
-        Icon = BitmapFrame.Create(new Uri("pack://application:,,,/Klipski.ico"));
+        Icon = BitmapFrame.Create(new Uri("pack://application:,,,/Klipski;component/Klipski.ico"));
         SizeToContent = SizeToContent.WidthAndHeight;
         ResizeMode = ResizeMode.CanMinimize;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
@@ -38,7 +38,7 @@ sealed class WelcomeWindow : Window
     private FrameworkElement BuildContent(AppController app)
     {
         // Il fotogramma più grande del .ico: quello scelto da solo è il primo, piccolo e sgranato.
-        var frames = BitmapDecoder.Create(new Uri("pack://application:,,,/Klipski.ico"), BitmapCreateOptions.None, BitmapCacheOption.OnLoad).Frames;
+        var frames = BitmapDecoder.Create(new Uri("pack://application:,,,/Klipski;component/Klipski.ico"), BitmapCreateOptions.None, BitmapCacheOption.OnLoad).Frames;
         var icon = new Image { Source = frames.MaxBy(f => f.PixelWidth), Width = 72, Height = 72 };
         // L'icona non va specchiata con l'arabo.
         icon.FlowDirection = FlowDirection.LeftToRight;

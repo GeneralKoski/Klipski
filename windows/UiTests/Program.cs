@@ -172,6 +172,9 @@ static class UiTests
             Check(area.Right > area.Left && area.Bottom > area.Top, "l'anteprima ha una misura");
         }
         Shot("menu-snippet");
+        await Task.Delay(1200);
+        Shot("menu-snippet-dopo");
+        Equal("A|B|C|D", Titles(Stack[1]), "snippet della cartella");
         app.Settings.SnippetPreview = 0;
         await Input.Press(Key.Down);
         Check(!NoteOpen(), "con Mai non compare");
