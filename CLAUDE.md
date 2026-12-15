@@ -108,11 +108,13 @@ macOS e lo zip Windows (`Klipski_X.Y.Z_windows_x64.zip`, job `windows` dopo quel
 - "Importa da Clipy" (`windows/ClipyImporter.cs`, Impostazioni › Snippet e Backup) legge l'XML
   esportato da Clipy sul Mac e aggiunge le cartelle in coda, come `ClipyImporter.swift`.
 
-## Stato al 03/12/2026
+## Stato al 15/12/2026
 
 - 1.1.3 rilasciata il 01/12/2026 (prima release firmata e notarizzata). 1.1.4 mai
   pubblicata: la 1.1.5 è uscita subito per provare l'aggiornamento dalla 1.1.4 locale. 1.1.6 rilasciata il 01/12 con le scorciatoie per cartella, 1.1.7 con il ricontrollo al clic su aggiorna, 1.1.8 senza cache nel controllo, 1.1.9 il 03/12 con paginazione, nuove Impostazioni, menu
   ripulito e aggiornamento automatico. 1.2.0 il 03/12: client Windows alla pari con il Mac.
+- 1.2.1 il 15/12/2026: DMG con la finestra "trascina in Applicazioni", finestra di benvenuto al primo avvio,
+  sito senza il passo "Apri comunque". Windows senza cambi.
 - Chrome ed Electron: non dichiarano il campo attivo finché la loro accessibilità è spenta.
   Con "Apri dove sto scrivendo" attivo, quando un'app passa in primo piano
   `Paster.enableAccessibility` imposta `AXManualAccessibility` (Electron; le app native lo
