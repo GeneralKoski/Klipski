@@ -33,6 +33,11 @@ macOS e lo zip Windows (`Klipski_X.Y.Z_windows_x64.zip`, job `windows` dopo quel
   `NOTARY_KEY_ID`, `NOTARY_ISSUER_ID`; senza `MACOS_CERT_P12` il job ripiega sull'ad-hoc.
   Chiave privata, `.p12` con password e `.p8` stanno sul Mac in `~/.klipski-signing`
   (fuori dal repo). Le chiavi API le attiva solo l'Account Holder del team.
+- **Finestra del DMG** (icona, freccia, collegamento ad Applicazioni): la CI usa `dmgbuild` con
+  `Tools/dmg_settings.py`; lo sfondo in `Resources/dmg/` si rigenera con
+  `swift Tools/generate_dmg_background.swift Resources/dmg`. `Klipski.app` deve restare nella radice
+  del DMG, perché l'aggiornamento automatico la cerca lì. Prova in locale: `INSTALL=0 ./build.sh`, poi
+  `pipx run dmgbuild==2.0.0 -s Tools/dmg_settings.py Klipski prova.dmg`.
 - Il sito **non** si aggiorna col workflow: la versione mostrata è compilata da `website/package.json`. Dopo il push va lanciato `deploy.sh` sul server (`ssh root@koski /srv/apps/Klipski/deploy.sh`), che fa solo pull + build del sito.
 
 ## Note app macOS

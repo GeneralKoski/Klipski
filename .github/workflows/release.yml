@@ -78,9 +78,7 @@ jobs:
       - name: Crea il DMG
         run: |
           VERSION="${TAG#v}"
-          hdiutil create -volname Klipski \
-            -srcfolder Klipski.app \
-            -ov -format UDZO "Klipski_${VERSION}.dmg"
+          pipx run dmgbuild==2.0.0 -s Tools/dmg_settings.py Klipski "Klipski_${VERSION}.dmg"
         env:
           TAG: ${{ needs.check.outputs.tag }}
 
