@@ -140,6 +140,7 @@ static class UiTests
     private static async Task MenuPreviews()
     {
         bool ImageOpen() => Field<Window?>(menu, "preview")?.IsVisible == true;
+        bool ImageInFront() => Field<OverlayWindow>(menu, "preview") is var image && Stack.All(popup => Input.IsAbove(image.Hwnd, popup.Hwnd));
         bool NoteOpen() => Field<Window?>(menu, "note")?.IsVisible == true;
 
         await Open();
@@ -148,11 +149,12 @@ static class UiTests
         Check(!ImageOpen(), "anteprima immagini non automatica");
         await Input.Press(Key.Space);
         Check(ImageOpen(), "Spazio apre l'anteprima");
+        Check(ImageInFront(), "l'anteprima è davanti ai menu");
         Shot("menu-immagine");
         await Input.Press(Key.Down);
-        Check(ImageOpen(), "l'anteprima segue le frecce");
+        Check(ImageOpen() && ImageInFront(), "l'anteprima segue le frecce e resta davanti");
         await Input.Press(Key.Delete);
-        Check(ImageOpen() && Count(Stack[1]) == 2, "l'anteprima resta dopo una rimozione");
+        Check(ImageOpen() && ImageInFront() && Count(Stack[1]) == 2, "l'anteprima resta dopo una rimozione");
         Equal("Immagini (2)", Titles(Stack[0]).Split('|')[1], "conteggio immagini");
         await Input.Press(Key.Space);
         Check(!ImageOpen() && Stack.Count == 2, "Spazio la chiude e il menu resta");

@@ -13,6 +13,7 @@ static class Input
     [DllImport("user32.dll")] private static extern void keybd_event(byte vk, byte scan, uint flags, UIntPtr extra);
     [DllImport("user32.dll")] private static extern void mouse_event(uint flags, int x, int y, uint data, UIntPtr extra);
     [DllImport("user32.dll")] private static extern bool SetCursorPos(int x, int y);
+    [DllImport("user32.dll")] private static extern IntPtr GetWindow(IntPtr window, uint command);
     [DllImport("user32.dll")] private static extern IntPtr GetDC(IntPtr window);
     [DllImport("user32.dll")] private static extern int ReleaseDC(IntPtr window, IntPtr dc);
     [DllImport("user32.dll")] private static extern int GetSystemMetrics(int index);
@@ -78,6 +79,15 @@ static class Input
             mouse_event(LeftUp, 0, 0, 0, UIntPtr.Zero);
         });
         await Task.Delay(500);
+    }
+
+    /// Vero se la prima finestra sta davanti alla seconda.
+    public static bool IsAbove(IntPtr front, IntPtr back)
+    {
+        const uint next = 2;
+        for (var window = GetWindow(front, next); window != IntPtr.Zero; window = GetWindow(window, next))
+            if (window == back) return true;
+        return false;
     }
 
     public static void Screenshot(string path)

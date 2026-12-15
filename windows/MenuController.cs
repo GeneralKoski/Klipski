@@ -329,9 +329,8 @@ sealed class MenuController
             preview?.Hide();
             return;
         }
+        // Davanti ai menu, come su Mac: lascia passare i clic, quindi non li blocca.
         (preview ??= new ImagePreview()).Show(image, deepest.Hwnd);
-        foreach (var popup in stack)
-            Native.SetWindowPos(popup.Hwnd, Native.HWND_TOPMOST, 0, 0, 0, 0, Native.SWP_NOMOVE | Native.SWP_NOSIZE | Native.SWP_NOACTIVATE);
     }
 
     private void ShowNote()
