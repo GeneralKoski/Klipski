@@ -89,14 +89,15 @@ macOS e lo zip Windows (`Klipski_X.Y.Z_windows_x64.zip`, job `windows` dopo quel
   0 = non paginato, default 20). Paginato, il menu mostra le pagine "1–20", "21–40"... al posto
   di "Testi (N)"; ogni pagina ha in cima un campo di ricerca che cerca in tutto lo storico.
 - Impostazioni (1.1.9, ex Personalizza): `SettingsWindowController` con barra laterale
-  (Generale, Cronologia, Snippet, Backup) e gruppi arrotondati (`NSBox` custom); parla con l'app
+  (Generale, Cronologia, Snippet, Dati) e gruppi arrotondati (`NSBox` custom); parla con l'app
   tramite il protocollo `SettingsHost`, implementato da `AppDelegate`. Il menu tiene solo
   pagine/Testi, Immagini, cartelle, Impostazioni…, Esci: interruttori e "Pulisci cronologia" sono solo
   nelle Impostazioni.
 - Impostazioni › Snippet (1.2.2): tre colonne, l'ultima è solo il contenuto. Invio o doppio clic rinominano
   sul posto cartelle e snippet (Esc annulla), → e ← passano da una colonna all'altra, Esc esce dal contenuto,
   il clic destro dà le azioni della riga (scorciatoie solo sulle cartelle). Il riordino passa tutto da `moveRow`:
-  selezione, `editingFolder` ed `editingSnippet` seguono l'elemento, non la posizione.
+  selezione, `editingFolder` ed `editingSnippet` seguono l'elemento, non la posizione. Il trascinamento lo gestisce
+  `ReorderColumn` su tutta la colonna, non NSTableView (che non ricalcola la posizione dentro la stessa zona).
 - Pagine (1.2.2): dopo una rimozione `refreshTextMenus` ricalcola titoli e contenuto di tutte le pagine del
   menu aperto; l'ultima, se resta vuota, si nasconde.
 - Anteprime (1.2.2): immagini con Spazio (dal tap, quindi con l'Accessibilità; senza resta automatica), come
@@ -134,7 +135,7 @@ macOS e lo zip Windows (`Klipski_X.Y.Z_windows_x64.zip`, job `windows` dopo quel
 - 1.2.2: stesse novità del Mac. Pagine con `MenuEntry.LiveTitle` (null = pagina sparita), anteprime in
   `Overlay.cs`, rinomina e tastiera in `SettingsWindow.BeginRename/EnableKeys` (anche F2), trascinamento con
   la linea di inserimento `InsertionLine`.
-- "Importa da Clipy" (`windows/ClipyImporter.cs`, Impostazioni › Snippet e Backup) legge l'XML
+- "Importa da Clipy" (`windows/ClipyImporter.cs`, Impostazioni › Dati) legge l'XML
   esportato da Clipy sul Mac e aggiunge le cartelle in coda, come `ClipyImporter.swift`.
 
 ## Stato al 15/12/2026

@@ -28,12 +28,10 @@
 "Cronologia - elementi mostrati:" = "السجل - العناصر المعروضة:";
 "Testi:" = "نصوص:";
 "Immagini:" = "صور:";
-"Importa da Clipy…" = "استيراد من Clipy…";
 "Cartelle" = "المجلدات";
 "Snippet" = "المقتطفات";
 "Titolo / contenuto" = "العنوان / المحتوى";
 "Rinomina" = "إعادة تسمية";
-"Titolo" = "العنوان";
 "Salva snippet" = "حفظ المقتطف";
 "Importa" = "استيراد";
 "In Clipy: icona nella barra → Edit Snippets… → menu Snippets → Export Snippets… e salva il file (consigliato: sul Desktop). Poi selezionalo qui." = "في Clipy: أيقونة شريط القوائم ← Edit Snippets… ← قائمة Snippets ← Export Snippets… واحفظ الملف (يُفضّل: على سطح المكتب). ثم اختره هنا.";
@@ -74,13 +72,11 @@
 "Non paginato" = "بدون صفحات";
 "%@ · %d snippet" = "%@ · %d مقتطف";
 "Aggiornamenti" = "التحديثات";
-"Altre azioni" = "إجراءات أخرى";
-"Backup" = "النسخ الاحتياطي";
+"Dati" = "البيانات";
 "Cancella testi e immagini copiati. Gli snippet restano." = "يحذف النصوص والصور المنسوخة. تبقى المقتطفات.";
 "Cartelle e snippet esportati da Clipy" = "المجلدات والمقتطفات المصدّرة من Clipy";
 "Clicca e premi la combinazione, Esc annulla" = "انقر واضغط على التركيبة، Esc يلغي";
 "Clicca il pulsante e premi la combinazione. Esc annulla." = "انقر على الزر واضغط على التركيبة. Esc يلغي.";
-"Contenuto" = "المحتوى";
 "Controlla ora" = "تحقق الآن";
 "Controllo automatico ogni 6 ore" = "تحقق تلقائي كل 6 ساعات";
 "Cronologia" = "السجل";

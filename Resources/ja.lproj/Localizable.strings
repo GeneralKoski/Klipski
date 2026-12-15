@@ -28,12 +28,10 @@
 "Cronologia - elementi mostrati:" = "履歴 - 表示する項目数:";
 "Testi:" = "テキスト:";
 "Immagini:" = "画像:";
-"Importa da Clipy…" = "Clipy から読み込む…";
 "Cartelle" = "フォルダ";
 "Snippet" = "スニペット";
 "Titolo / contenuto" = "タイトル / 内容";
 "Rinomina" = "名称変更";
-"Titolo" = "タイトル";
 "Salva snippet" = "スニペットを保存";
 "Importa" = "読み込む";
 "In Clipy: icona nella barra → Edit Snippets… → menu Snippets → Export Snippets… e salva il file (consigliato: sul Desktop). Poi selezionalo qui." = "Clipy で：メニューバーのアイコン → Edit Snippets… → Snippets メニュー → Export Snippets… でファイルを保存（推奨：デスクトップ）。その後ここで選択してください。";
@@ -74,13 +72,11 @@
 "Non paginato" = "ページなし";
 "%@ · %d snippet" = "%@ · %d 件のスニペット";
 "Aggiornamenti" = "アップデート";
-"Altre azioni" = "その他の操作";
-"Backup" = "バックアップ";
+"Dati" = "データ";
 "Cancella testi e immagini copiati. Gli snippet restano." = "コピーしたテキストと画像を削除します。スニペットは残ります。";
 "Cartelle e snippet esportati da Clipy" = "Clipy から書き出したフォルダとスニペット";
 "Clicca e premi la combinazione, Esc annulla" = "クリックして組み合わせを押してください。Esc でキャンセル";
 "Clicca il pulsante e premi la combinazione. Esc annulla." = "ボタンをクリックして組み合わせを押してください。Esc でキャンセル。";
-"Contenuto" = "内容";
 "Controlla ora" = "今すぐ確認";
 "Controllo automatico ogni 6 ore" = "6時間ごとに自動確認";
 "Cronologia" = "履歴";

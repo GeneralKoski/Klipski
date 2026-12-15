@@ -73,7 +73,7 @@ sealed class SettingsWindow : Window
         var sections = new[]
         {
             ("", Loc.L("Generale")), ("", Loc.L("Cronologia")),
-            ("", Loc.L("Snippet")), ("", Loc.L("Backup"))
+            ("", Loc.L("Snippet")), ("", Loc.L("Dati"))
         };
         foreach (var (glyph, title) in sections)
         {
@@ -170,7 +170,7 @@ sealed class SettingsWindow : Window
     }
 
     private FrameworkElement BackupPage() =>
-        Page(Loc.L("Backup"),
+        Page(Loc.L("Dati"),
             Group(null,
                 Row(Loc.L("Esporta dati"), Loc.L("Snippet e impostazioni in un file JSON"), MakeButton(Loc.L("Esporta…"), () => app.ExportData(this))),
                 Row(Loc.L("Importa dati"), Loc.L("Ripristina da un file Klipski-backup.json"), MakeButton(Loc.L("Importa…"), ImportData)),
@@ -228,17 +228,10 @@ sealed class SettingsWindow : Window
             FocusRow(snippetsList, snippetsList.SelectedIndex);
             e.Handled = true;
         };
-        EnableReorder(foldersList, FolderDrag, MoveFolder);
-        EnableReorder(snippetsList, SnippetDrag, MoveSnippet);
+        EnableReorder(foldersList, folders, FolderDrag, MoveFolder);
+        EnableReorder(snippetsList, snippets, SnippetDrag, MoveSnippet);
 
-        var page = (StackPanel)Page(Loc.L("Snippet"), grid);
-        var clipy = MakeButton(Loc.L("Importa da Clipy…"), ImportFromClipy);
-        clipy.HorizontalAlignment = HorizontalAlignment.Right;
-        clipy.VerticalAlignment = VerticalAlignment.Center;
-        var title = page.Children[0];
-        page.Children.RemoveAt(0);
-        page.Children.Insert(0, new Grid { Children = { title, clipy } });
-        return page;
+        return Page(Loc.L("Snippet"), grid);
     }
 
     // MARK: - Mattoni dell'interfaccia
@@ -769,7 +762,9 @@ sealed class SettingsWindow : Window
 
     // MARK: - Riordino trascinando
 
-    private void EnableReorder(ListBox list, string format, Action<int, int> move)
+    /// Vale tutta la colonna, anche intestazione e barra in basso: la riga prende il posto di quella alla stessa
+    /// altezza del mouse, e fuori dall'elenco il primo o l'ultimo.
+    private void EnableReorder(ListBox list, FrameworkElement column, string format, Action<int, int> move)
     {
         InsertionLine? line = null;
         long lastScroll = 0;
@@ -779,7 +774,7 @@ sealed class SettingsWindow : Window
             line?.MoveTo(y);
         }
 
-        list.AllowDrop = true;
+        column.AllowDrop = true;
         list.PreviewMouseLeftButtonDown += (_, e) =>
         {
             dragStart = e.GetPosition(list);
@@ -797,7 +792,7 @@ sealed class SettingsWindow : Window
             DragDrop.DoDragDrop(list, new DataObject(format, row), DragDropEffects.Move);
             ShowLine(null);
         };
-        list.DragOver += (_, e) =>
+        column.DragOver += (_, e) =>
         {
             e.Handled = true;
             e.Effects = DragDropEffects.None;
@@ -810,35 +805,33 @@ sealed class SettingsWindow : Window
                 if (y < 20) scroll.LineUp();
                 else scroll.LineDown();
             }
-            var (insert, lineY) = InsertionAt(list, y);
-            var changes = insert != source && insert != source + 1;
+            var (destination, top, bottom) = RowAtHeight(list, y);
+            var changes = destination >= 0 && destination != source;
             if (changes) e.Effects = DragDropEffects.Move;
-            ShowLine(changes ? lineY : null);
+            ShowLine(!changes ? null : destination < source ? top : bottom);
         };
-        list.DragLeave += (_, _) => ShowLine(null);
-        list.Drop += (_, e) =>
+        column.DragLeave += (_, _) => ShowLine(null);
+        column.Drop += (_, e) =>
         {
             ShowLine(null);
             if (e.Data.GetData(format) is not int source) return;
-            // Indice di inserimento: se si sposta in basso va corretto di uno.
-            var (insert, _) = InsertionAt(list, e.GetPosition(list).Y);
-            move(source, insert > source ? insert - 1 : insert);
+            move(source, RowAtHeight(list, e.GetPosition(list).Y).Row);
         };
     }
 
-    /// Posizione di inserimento all'altezza y: conta la metà della riga, quindi ogni punto dell'elenco è valido.
-    private static (int Index, double LineY) InsertionAt(ListBox list, double y)
+    /// Riga all'altezza y con i suoi bordi; sopra la prima visibile vale quella, sotto l'ultima anche. -1 se l'elenco è vuoto.
+    private static (int Row, double Top, double Bottom) RowAtHeight(ListBox list, double y)
     {
-        var (index, lineY) = (0, 0.0);
+        var found = (Row: -1, Top: 0.0, Bottom: 0.0);
         for (var i = 0; i < list.Items.Count; i++)
         {
-            // Le righe fuori dalla parte visibile non hanno un contenitore.
+            // Le righe fuori dalla parte visibile possono non avere un contenitore.
             if (list.ItemContainerGenerator.ContainerFromIndex(i) is not ListBoxItem item) continue;
             var top = item.TranslatePoint(new Point(0, 0), list).Y;
-            if (y < top + item.ActualHeight / 2) return (i, top);
-            (index, lineY) = (i + 1, top + item.ActualHeight);
+            found = (i, top, top + item.ActualHeight);
+            if (y < found.Bottom) break;
         }
-        return (index, lineY);
+        return found;
     }
 
     private static ScrollViewer? FindScroll(DependencyObject parent)

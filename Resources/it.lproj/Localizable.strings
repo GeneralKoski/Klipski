@@ -28,12 +28,10 @@
 "Cronologia - elementi mostrati:" = "Cronologia - elementi mostrati:";
 "Testi:" = "Testi:";
 "Immagini:" = "Immagini:";
-"Importa da Clipy…" = "Importa da Clipy…";
 "Cartelle" = "Cartelle";
 "Snippet" = "Snippet";
 "Titolo / contenuto" = "Titolo / contenuto";
 "Rinomina" = "Rinomina";
-"Titolo" = "Titolo";
 "Salva snippet" = "Salva snippet";
 "Importa" = "Importa";
 "In Clipy: icona nella barra → Edit Snippets… → menu Snippets → Export Snippets… e salva il file (consigliato: sul Desktop). Poi selezionalo qui." = "In Clipy: icona nella barra → Edit Snippets… → menu Snippets → Export Snippets… e salva il file (consigliato: sul Desktop). Poi selezionalo qui.";
@@ -74,13 +72,11 @@
 "Non paginato" = "Non paginato";
 "%@ · %d snippet" = "%@ · %d snippet";
 "Aggiornamenti" = "Aggiornamenti";
-"Altre azioni" = "Altre azioni";
-"Backup" = "Backup";
+"Dati" = "Dati";
 "Cancella testi e immagini copiati. Gli snippet restano." = "Cancella testi e immagini copiati. Gli snippet restano.";
 "Cartelle e snippet esportati da Clipy" = "Cartelle e snippet esportati da Clipy";
 "Clicca e premi la combinazione, Esc annulla" = "Clicca e premi la combinazione, Esc annulla";
 "Clicca il pulsante e premi la combinazione. Esc annulla." = "Clicca il pulsante e premi la combinazione. Esc annulla.";
-"Contenuto" = "Contenuto";
 "Controlla ora" = "Controlla ora";
 "Controllo automatico ogni 6 ore" = "Controllo automatico ogni 6 ore";
 "Cronologia" = "Cronologia";

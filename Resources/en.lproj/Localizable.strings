@@ -28,12 +28,10 @@
 "Cronologia - elementi mostrati:" = "History - items shown:";
 "Testi:" = "Text:";
 "Immagini:" = "Images:";
-"Importa da Clipy…" = "Import from Clipy…";
 "Cartelle" = "Folders";
 "Snippet" = "Snippets";
 "Titolo / contenuto" = "Title / content";
 "Rinomina" = "Rename";
-"Titolo" = "Title";
 "Salva snippet" = "Save snippet";
 "Importa" = "Import";
 "In Clipy: icona nella barra → Edit Snippets… → menu Snippets → Export Snippets… e salva il file (consigliato: sul Desktop). Poi selezionalo qui." = "In Clipy: menu bar icon → Edit Snippets… → Snippets menu → Export Snippets… and save the file (recommended: on the Desktop). Then select it here.";
@@ -74,13 +72,11 @@
 "Non paginato" = "No pages";
 "%@ · %d snippet" = "%@ · %d snippets";
 "Aggiornamenti" = "Updates";
-"Altre azioni" = "More actions";
-"Backup" = "Backup";
+"Dati" = "Data";
 "Cancella testi e immagini copiati. Gli snippet restano." = "Deletes copied texts and images. Snippets stay.";
 "Cartelle e snippet esportati da Clipy" = "Folders and snippets exported from Clipy";
 "Clicca e premi la combinazione, Esc annulla" = "Click and press the combination, Esc cancels";
 "Clicca il pulsante e premi la combinazione. Esc annulla." = "Click the button and press the combination. Esc cancels.";
-"Contenuto" = "Content";
 "Controlla ora" = "Check now";
 "Controllo automatico ogni 6 ore" = "Checked automatically every 6 hours";
 "Cronologia" = "History";

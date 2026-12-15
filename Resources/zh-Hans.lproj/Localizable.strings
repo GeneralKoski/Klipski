@@ -28,12 +28,10 @@
 "Cronologia - elementi mostrati:" = "历史 - 显示条目：";
 "Testi:" = "文本：";
 "Immagini:" = "图片：";
-"Importa da Clipy…" = "从 Clipy 导入…";
 "Cartelle" = "文件夹";
 "Snippet" = "片段";
 "Titolo / contenuto" = "标题 / 内容";
 "Rinomina" = "重命名";
-"Titolo" = "标题";
 "Salva snippet" = "保存片段";
 "Importa" = "导入";
 "In Clipy: icona nella barra → Edit Snippets… → menu Snippets → Export Snippets… e salva il file (consigliato: sul Desktop). Poi selezionalo qui." = "在 Clipy 中：菜单栏图标 → Edit Snippets… → Snippets 菜单 → Export Snippets… 并保存文件（建议保存到桌面）。然后在此选择它。";
@@ -74,13 +72,11 @@
 "Non paginato" = "不分页";
 "%@ · %d snippet" = "%@ · %d 个片段";
 "Aggiornamenti" = "更新";
-"Altre azioni" = "更多操作";
-"Backup" = "备份";
+"Dati" = "数据";
 "Cancella testi e immagini copiati. Gli snippet restano." = "删除已复制的文本和图片。片段会保留。";
 "Cartelle e snippet esportati da Clipy" = "从 Clipy 导出的文件夹和片段";
 "Clicca e premi la combinazione, Esc annulla" = "点击后按下组合键，Esc 取消";
 "Clicca il pulsante e premi la combinazione. Esc annulla." = "点击按钮并按下组合键。Esc 取消。";
-"Contenuto" = "内容";
 "Controlla ora" = "立即检查";
 "Controllo automatico ogni 6 ore" = "每 6 小时自动检查";
 "Cronologia" = "历史记录";

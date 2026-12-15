@@ -28,12 +28,10 @@
 "Cronologia - elementi mostrati:" = "Historial - elementos mostrados:";
 "Testi:" = "Textos:";
 "Immagini:" = "Imágenes:";
-"Importa da Clipy…" = "Importar desde Clipy…";
 "Cartelle" = "Carpetas";
 "Snippet" = "Fragmentos";
 "Titolo / contenuto" = "Título / contenido";
 "Rinomina" = "Renombrar";
-"Titolo" = "Título";
 "Salva snippet" = "Guardar fragmento";
 "Importa" = "Importar";
 "In Clipy: icona nella barra → Edit Snippets… → menu Snippets → Export Snippets… e salva il file (consigliato: sul Desktop). Poi selezionalo qui." = "En Clipy: icono de la barra → Edit Snippets… → menú Snippets → Export Snippets… y guarda el archivo (recomendado: en el Escritorio). Luego selecciónalo aquí.";
@@ -74,13 +72,11 @@
 "Non paginato" = "Sin páginas";
 "%@ · %d snippet" = "%@ · %d snippets";
 "Aggiornamenti" = "Actualizaciones";
-"Altre azioni" = "Más acciones";
-"Backup" = "Copia de seguridad";
+"Dati" = "Datos";
 "Cancella testi e immagini copiati. Gli snippet restano." = "Borra los textos e imágenes copiados. Los snippets se quedan.";
 "Cartelle e snippet esportati da Clipy" = "Carpetas y snippets exportados desde Clipy";
 "Clicca e premi la combinazione, Esc annulla" = "Haz clic y pulsa la combinación, Esc cancela";
 "Clicca il pulsante e premi la combinazione. Esc annulla." = "Haz clic en el botón y pulsa la combinación. Esc cancela.";
-"Contenuto" = "Contenido";
 "Controlla ora" = "Comprobar ahora";
 "Controllo automatico ogni 6 ore" = "Comprobación automática cada 6 horas";
 "Cronologia" = "Historial";

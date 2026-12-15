@@ -28,12 +28,10 @@
 "Cronologia - elementi mostrati:" = "Historique - éléments affichés :";
 "Testi:" = "Textes :";
 "Immagini:" = "Images :";
-"Importa da Clipy…" = "Importer depuis Clipy…";
 "Cartelle" = "Dossiers";
 "Snippet" = "Extraits";
 "Titolo / contenuto" = "Titre / contenu";
 "Rinomina" = "Renommer";
-"Titolo" = "Titre";
 "Salva snippet" = "Enregistrer l'extrait";
 "Importa" = "Importer";
 "In Clipy: icona nella barra → Edit Snippets… → menu Snippets → Export Snippets… e salva il file (consigliato: sul Desktop). Poi selezionalo qui." = "Dans Clipy : icône de la barre → Edit Snippets… → menu Snippets → Export Snippets… et enregistrez le fichier (recommandé : sur le Bureau). Puis sélectionnez-le ici.";
@@ -74,13 +72,11 @@
 "Non paginato" = "Sans pages";
 "%@ · %d snippet" = "%@ · %d snippets";
 "Aggiornamenti" = "Mises à jour";
-"Altre azioni" = "Autres actions";
-"Backup" = "Sauvegarde";
+"Dati" = "Données";
 "Cancella testi e immagini copiati. Gli snippet restano." = "Efface les textes et images copiés. Les snippets restent.";
 "Cartelle e snippet esportati da Clipy" = "Dossiers et snippets exportés depuis Clipy";
 "Clicca e premi la combinazione, Esc annulla" = "Cliquez et appuyez sur la combinaison, Échap annule";
 "Clicca il pulsante e premi la combinazione. Esc annulla." = "Cliquez sur le bouton et appuyez sur la combinaison. Échap annule.";
-"Contenuto" = "Contenu";
 "Controlla ora" = "Vérifier";
 "Controllo automatico ogni 6 ore" = "Vérification automatique toutes les 6 heures";
 "Cronologia" = "Historique";

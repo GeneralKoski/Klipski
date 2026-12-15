@@ -21,7 +21,7 @@ menu and settings as the macOS app in `../Sources/Klipski`, which is the spec.
   launch at login, paste automatically, updates), History (texts and images to keep, texts per
   page, clear history), Snippets (folders, snippets, per-folder shortcuts: right
   click on a row for its actions, `Enter` or `F2` renames in place, the arrow keys
-  move between the columns, drag to reorder; Import from Clipy…) and Backup (export, import,
+  move between the columns, drag to reorder) and Data (export, import,
   import from a Clipy XML export copied from the Mac).
 - Automatic updates: at startup and every 6 hours Klipski checks the latest
   GitHub release and, with Update automatically on, installs it when the menu,

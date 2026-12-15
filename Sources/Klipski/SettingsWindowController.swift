@@ -39,7 +39,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTa
     ]
     private let sections: [(title: String, symbol: String)] = [
         (L("Generale"), "gearshape"), (L("Cronologia"), "clock"),
-        (L("Snippet"), "folder"), (L("Backup"), "externaldrive")
+        (L("Snippet"), "folder"), (L("Dati"), "externaldrive")
     ]
 
     private let sidebarTable = KeyTableView()
@@ -245,7 +245,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTa
             b.bezelStyle = .rounded
             return b
         }
-        return page(L("Backup"), [
+        return page(L("Dati"), [
             group(nil, [
                 row(L("Esporta dati"), L("Snippet e impostazioni in un file JSON"), button(L("Esporta…"), #selector(exportData))),
                 row(L("Importa dati"), L("Ripristina da un file Klipski-backup.json"), button(L("Importa…"), #selector(importData))),
@@ -255,12 +255,6 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTa
     }
 
     private func snippetsPage() -> NSView {
-        let title = Self.title(L("Snippet"))
-        let clipy = NSButton(title: L("Importa da Clipy…"), target: self, action: #selector(importFromClipy))
-        clipy.bezelStyle = .rounded
-        let header = NSStackView(views: [title, NSView(), clipy])
-        header.orientation = .horizontal
-
         configure(foldersTable, rowHeight: 28) { [weak self] in self?.removeFolder() }
         configure(snippetsTable, rowHeight: 28) { [weak self] in self?.removeSnippet() }
         // Frecce destra e sinistra tra le colonne: sezioni, cartelle, snippet, contenuto (da cui si esce con Esc).
@@ -304,13 +298,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTa
             box.heightAnchor.constraint(equalToConstant: 470).isActive = true
         }
 
-        let page = NSStackView(views: [header, columns])
-        page.orientation = .vertical
-        page.alignment = .leading
-        page.spacing = 14
-        header.widthAnchor.constraint(equalTo: page.widthAnchor).isActive = true
-        columns.widthAnchor.constraint(equalTo: page.widthAnchor).isActive = true
-        return page
+        return page(L("Snippet"), [columns])
     }
 
     // MARK: - Mattoni dell'interfaccia
@@ -335,9 +323,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTa
         table.backgroundColor = .clear
         table.target = self
         table.doubleAction = #selector(beginRename(_:))
-        table.registerForDraggedTypes([Self.rowDragType])
         table.setDraggingSourceOperationMask(.move, forLocal: true)
-        table.draggingDestinationFeedbackStyle = .regular
         table.onReturn = { [weak self, weak table] in
             guard let self, let table else { return }
             self.startRename(in: table, row: table.selectedRow)
@@ -366,7 +352,10 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTa
         bar.orientation = .horizontal
         bar.spacing = 6
         bar.edgeInsets = NSEdgeInsets(top: 4, left: 10, bottom: 6, right: 10)
-        let stack = NSStackView(views: [header, scroll, line, bar])
+        let stack = ReorderColumn(views: [header, scroll, line, bar])
+        stack.accept(Self.rowDragType, in: table) { [weak self] source, destination in
+            self?.moveRow(in: table, from: source, to: destination)
+        }
         stack.orientation = .vertical
         stack.alignment = .leading
         stack.spacing = 4
@@ -854,31 +843,6 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTa
         return item
     }
 
-    func tableView(_ tableView: NSTableView, validateDrop info: NSDraggingInfo,
-                   proposedRow row: Int, proposedDropOperation dropOperation: NSTableView.DropOperation) -> NSDragOperation {
-        guard (info.draggingSource as? NSTableView) === tableView, let source = Self.draggedRow(info) else { return [] }
-        var target = row < 0 ? tableView.numberOfRows : row
-        // Sopra una riga conta la metà in cui si trova il mouse: così ogni punto dell'elenco è una posizione valida.
-        if dropOperation == .on, row >= 0 {
-            let y = tableView.convert(info.draggingLocation, from: nil).y
-            target = y > tableView.rect(ofRow: row).midY ? row + 1 : row
-        }
-        tableView.setDropRow(target, dropOperation: .above)
-        return target == source || target == source + 1 ? [] : .move
-    }
-
-    func tableView(_ tableView: NSTableView, acceptDrop info: NSDraggingInfo,
-                   row: Int, dropOperation: NSTableView.DropOperation) -> Bool {
-        guard let source = Self.draggedRow(info) else { return false }
-        // `row` è l'indice di inserimento: se si sposta in basso va corretto di uno.
-        moveRow(in: tableView, from: source, to: row > source ? row - 1 : row)
-        return true
-    }
-
-    private static func draggedRow(_ info: NSDraggingInfo) -> Int? {
-        info.draggingPasteboard.pasteboardItems?.first?.string(forType: rowDragType).flatMap { Int($0) }
-    }
-
     // MARK: - NSWindowDelegate
 
     func windowWillClose(_ notification: Notification) {
@@ -956,5 +920,75 @@ final class KeyTableView: NSTableView {
         default: action = nil
         }
         if let action { action() } else { super.keyDown(with: event) }
+    }
+}
+
+/// Colonna con un elenco che si riordina trascinando. Vale tutta la colonna, anche intestazione e barra in basso:
+/// la riga prende il posto di quella alla stessa altezza del mouse, e fuori dall'elenco il primo o l'ultimo.
+/// Non usa il trascinamento di NSTableView, che non ricalcola la posizione finché il mouse resta nella stessa zona.
+final class ReorderColumn: NSStackView {
+    private weak var table: NSTableView?
+    private var type = NSPasteboard.PasteboardType("")
+    private var move: ((Int, Int) -> Void)?
+    private let line = NSView()
+    private var lastScroll = Date.distantPast
+
+    func accept(_ type: NSPasteboard.PasteboardType, in table: NSTableView, move: @escaping (Int, Int) -> Void) {
+        self.type = type
+        self.table = table
+        self.move = move
+        registerForDraggedTypes([type])
+        line.wantsLayer = true
+        line.layer?.cornerRadius = 1
+        line.isHidden = true
+        addSubview(line)
+    }
+
+    private func rows(_ info: NSDraggingInfo) -> (table: NSTableView, source: Int, destination: Int)? {
+        guard let table, (info.draggingSource as? NSTableView) === table, table.numberOfRows > 0,
+              let source = info.draggingPasteboard.pasteboardItems?.first?.string(forType: type).flatMap({ Int($0) }) else { return nil }
+        let y = table.convert(info.draggingLocation, from: nil).y
+        let last = table.numberOfRows - 1
+        let destination = y < table.rect(ofRow: 0).minY ? 0 : y >= table.rect(ofRow: last).maxY ? last : table.row(at: NSPoint(x: table.bounds.midX, y: y))
+        return destination < 0 ? nil : (table, source, destination)
+    }
+
+    override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation { draggingUpdated(sender) }
+
+    override func draggingUpdated(_ sender: NSDraggingInfo) -> NSDragOperation {
+        line.isHidden = true
+        guard let (table, source, destination) = rows(sender) else { return [] }
+        scroll(table, y: table.convert(sender.draggingLocation, from: nil).y)
+        guard source != destination else { return [] }
+        let row = table.rect(ofRow: destination)
+        let edge = convert(NSRect(x: row.minX, y: destination < source ? row.minY : row.maxY, width: row.width, height: 0), from: table)
+        line.frame = NSRect(x: edge.minX + 10, y: edge.midY - 1, width: edge.width - 20, height: 2)
+        line.layer?.backgroundColor = NSColor.controlAccentColor.cgColor
+        line.isHidden = false
+        return .move
+    }
+
+    override func draggingExited(_ sender: NSDraggingInfo?) { line.isHidden = true }
+
+    override func performDragOperation(_ sender: NSDraggingInfo) -> Bool {
+        line.isHidden = true
+        guard let (_, source, destination) = rows(sender), source != destination else { return false }
+        move?(source, destination)
+        return true
+    }
+
+    /// Vicino ai bordi l'elenco scorre, una riga alla volta.
+    private func scroll(_ table: NSTableView, y: CGFloat) {
+        let visible = table.visibleRect
+        guard Date().timeIntervalSince(lastScroll) > 0.12 else { return }
+        let rows = table.rows(in: visible)
+        if y < visible.minY + 16, rows.location > 0 {
+            table.scrollRowToVisible(rows.location - 1)
+        } else if y > visible.maxY - 16, rows.upperBound < table.numberOfRows {
+            table.scrollRowToVisible(rows.upperBound)
+        } else {
+            return
+        }
+        lastScroll = Date()
     }
 }
