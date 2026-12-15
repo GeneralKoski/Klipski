@@ -119,9 +119,8 @@ export const DICTS: Record<Lang, Dict> = {
       specsTitle: "Requisiti e impostazioni predefinite",
       mac: {
         steps: [
-          { title: "Scarica il DMG", body: "Aprilo e copia Klipski nella cartella Applicazioni." },
-          { title: "Apri comunque", body: "Klipski non è notarizzato da Apple, quindi macOS blocca il primo avvio. Vai in Impostazioni di Sistema → Privacy e sicurezza e scegli Apri comunque." },
-          { title: "Concedi l'Accessibilità", body: "Serve per l'incolla automatico e per lo scorrimento circolare del menu: Impostazioni di Sistema → Privacy e sicurezza → Accessibilità. Senza permesso Klipski copia comunque negli appunti. Dopo un aggiornamento può servire concederlo di nuovo." },
+          { title: "Scarica il DMG", body: "Aprilo e trascina Klipski sulla cartella Applicazioni." },
+          { title: "Concedi l'Accessibilità", body: "Serve per l'incolla automatico e per lo scorrimento circolare del menu: Impostazioni di Sistema → Privacy e sicurezza → Accessibilità. Senza permesso Klipski copia comunque negli appunti." },
         ],
         specs: [
           { label: "Sistema", value: "macOS 14 Sonoma o successivo" },
@@ -196,9 +195,8 @@ export const DICTS: Record<Lang, Dict> = {
       specsTitle: "Requirements and defaults",
       mac: {
         steps: [
-          { title: "Download the DMG", body: "Open it and copy Klipski to your Applications folder." },
-          { title: "Open Anyway", body: "Klipski is not notarized by Apple, so macOS blocks the first launch. Go to System Settings → Privacy & Security and choose Open Anyway." },
-          { title: "Allow Accessibility", body: "Auto-paste and menu wrap-around need it: System Settings → Privacy & Security → Accessibility. Without it, Klipski still copies to the clipboard. After an update you may need to allow it again." },
+          { title: "Download the DMG", body: "Open it and drag Klipski onto the Applications folder." },
+          { title: "Allow Accessibility", body: "Auto-paste and menu wrap-around need it: System Settings → Privacy & Security → Accessibility. Without it, Klipski still copies to the clipboard." },
         ],
         specs: [
           { label: "System", value: "macOS 14 Sonoma or later" },
@@ -273,9 +271,8 @@ export const DICTS: Record<Lang, Dict> = {
       specsTitle: "Requisitos y valores predeterminados",
       mac: {
         steps: [
-          { title: "Descarga el DMG", body: "Ábrelo y copia Klipski en la carpeta Aplicaciones." },
-          { title: "Abrir de todos modos", body: "Klipski no está notarizado por Apple, así que macOS bloquea el primer arranque. Ve a Ajustes del Sistema → Privacidad y seguridad y elige Abrir de todos modos." },
-          { title: "Permite la accesibilidad", body: "La necesitan el pegado automático y el recorrido circular del menú: Ajustes del Sistema → Privacidad y seguridad → Accesibilidad. Sin ella, Klipski sigue copiando al portapapeles. Tras una actualización puede que tengas que permitirla de nuevo." },
+          { title: "Descarga el DMG", body: "Ábrelo y arrastra Klipski a la carpeta Aplicaciones." },
+          { title: "Permite la accesibilidad", body: "La necesitan el pegado automático y el recorrido circular del menú: Ajustes del Sistema → Privacidad y seguridad → Accesibilidad. Sin ella, Klipski sigue copiando al portapapeles." },
         ],
         specs: [
           { label: "Sistema", value: "macOS 14 Sonoma o posterior" },
@@ -350,9 +347,8 @@ export const DICTS: Record<Lang, Dict> = {
       specsTitle: "Configuration requise et valeurs par défaut",
       mac: {
         steps: [
-          { title: "Téléchargez le DMG", body: "Ouvrez-le et copiez Klipski dans le dossier Applications." },
-          { title: "Ouvrir quand même", body: "Klipski n'est pas notarisé par Apple, donc macOS bloque le premier lancement. Allez dans Réglages Système → Confidentialité et sécurité et choisissez Ouvrir quand même." },
-          { title: "Autorisez l'accessibilité", body: "Le collage automatique et le défilement circulaire du menu en ont besoin : Réglages Système → Confidentialité et sécurité → Accessibilité. Sans elle, Klipski copie quand même dans le presse-papiers. Après une mise à jour, il peut falloir l'autoriser de nouveau." },
+          { title: "Téléchargez le DMG", body: "Ouvrez-le et faites glisser Klipski sur le dossier Applications." },
+          { title: "Autorisez l'accessibilité", body: "Le collage automatique et le défilement circulaire du menu en ont besoin : Réglages Système → Confidentialité et sécurité → Accessibilité. Sans elle, Klipski copie quand même dans le presse-papiers." },
         ],
         specs: [
           { label: "Système", value: "macOS 14 Sonoma ou ultérieur" },
@@ -427,9 +423,8 @@ export const DICTS: Record<Lang, Dict> = {
       specsTitle: "Voraussetzungen und Standardwerte",
       mac: {
         steps: [
-          { title: "DMG herunterladen", body: "Öffne es und kopiere Klipski in den Ordner Programme." },
-          { title: "Trotzdem öffnen", body: "Klipski ist nicht von Apple notarisiert, deshalb blockiert macOS den ersten Start. Öffne Systemeinstellungen → Datenschutz & Sicherheit und wähle Trotzdem öffnen." },
-          { title: "Bedienungshilfen erlauben", body: "Automatisches Einfügen und das Durchlaufen des Menüs brauchen diese Berechtigung: Systemeinstellungen → Datenschutz & Sicherheit → Bedienungshilfen. Ohne sie kopiert Klipski trotzdem in die Zwischenablage. Nach einem Update musst du sie eventuell erneut erteilen." },
+          { title: "DMG herunterladen", body: "Öffne es und ziehe Klipski auf den Ordner Programme." },
+          { title: "Bedienungshilfen erlauben", body: "Automatisches Einfügen und das Durchlaufen des Menüs brauchen diese Berechtigung: Systemeinstellungen → Datenschutz & Sicherheit → Bedienungshilfen. Ohne sie kopiert Klipski trotzdem in die Zwischenablage." },
         ],
         specs: [
           { label: "System", value: "macOS 14 Sonoma oder neuer" },
@@ -504,9 +499,8 @@ export const DICTS: Record<Lang, Dict> = {
       specsTitle: "Requisitos e padrões",
       mac: {
         steps: [
-          { title: "Baixe o DMG", body: "Abra e copie o Klipski para a pasta Aplicativos." },
-          { title: "Abrir mesmo assim", body: "O Klipski não é notarizado pela Apple, então o macOS bloqueia a primeira abertura. Vá em Ajustes do Sistema → Privacidade e Segurança e escolha Abrir mesmo assim." },
-          { title: "Permita a acessibilidade", body: "A colagem automática e a navegação circular do menu precisam dela: Ajustes do Sistema → Privacidade e Segurança → Acessibilidade. Sem ela, o Klipski continua copiando para a área de transferência. Depois de uma atualização, pode ser preciso permitir de novo." },
+          { title: "Baixe o DMG", body: "Abra e arraste o Klipski para a pasta Aplicativos." },
+          { title: "Permita a acessibilidade", body: "A colagem automática e a navegação circular do menu precisam dela: Ajustes do Sistema → Privacidade e Segurança → Acessibilidade. Sem ela, o Klipski continua copiando para a área de transferência." },
         ],
         specs: [
           { label: "Sistema", value: "macOS 14 Sonoma ou posterior" },
@@ -581,9 +575,8 @@ export const DICTS: Record<Lang, Dict> = {
       specsTitle: "Требования и значения по умолчанию",
       mac: {
         steps: [
-          { title: "Скачайте DMG", body: "Откройте его и скопируйте Klipski в папку «Программы»." },
-          { title: "Открыть всё равно", body: "Klipski не нотариально заверен Apple, поэтому macOS блокирует первый запуск. Откройте Системные настройки → Конфиденциальность и безопасность и выберите «Открыть всё равно»." },
-          { title: "Разрешите универсальный доступ", body: "Он нужен для автоматической вставки и циклической навигации по меню: Системные настройки → Конфиденциальность и безопасность → Универсальный доступ. Без него Klipski всё равно копирует в буфер обмена. После обновления разрешение может понадобиться выдать снова." },
+          { title: "Скачайте DMG", body: "Откройте его и перетащите Klipski в папку «Программы»." },
+          { title: "Разрешите универсальный доступ", body: "Он нужен для автоматической вставки и циклической навигации по меню: Системные настройки → Конфиденциальность и безопасность → Универсальный доступ. Без него Klipski всё равно копирует в буфер обмена." },
         ],
         specs: [
           { label: "Система", value: "macOS 14 Sonoma или новее" },
@@ -658,9 +651,8 @@ export const DICTS: Record<Lang, Dict> = {
       specsTitle: "動作環境とデフォルト設定",
       mac: {
         steps: [
-          { title: "DMG をダウンロード", body: "開いて Klipski を「アプリケーション」フォルダーにコピーします。" },
-          { title: "このまま開く", body: "Klipski は Apple の公証を受けていないため、初回起動は macOS にブロックされます。システム設定 → プライバシーとセキュリティ で「このまま開く」を選んでください。" },
-          { title: "アクセシビリティを許可", body: "自動ペーストとメニューの循環移動に必要です。システム設定 → プライバシーとセキュリティ → アクセシビリティ。許可しなくても Klipski はクリップボードにコピーします。アップデート後は再度許可が必要な場合があります。" },
+          { title: "DMG をダウンロード", body: "開いて Klipski を「アプリケーション」フォルダーにドラッグします。" },
+          { title: "アクセシビリティを許可", body: "自動ペーストとメニューの循環移動に必要です。システム設定 → プライバシーとセキュリティ → アクセシビリティ。許可しなくても Klipski はクリップボードにコピーします。" },
         ],
         specs: [
           { label: "システム", value: "macOS 14 Sonoma 以降" },
@@ -735,9 +727,8 @@ export const DICTS: Record<Lang, Dict> = {
       specsTitle: "系统要求与默认设置",
       mac: {
         steps: [
-          { title: "下载 DMG", body: "打开后将 Klipski 拷贝到“应用程序”文件夹。" },
-          { title: "仍要打开", body: "Klipski 未经 Apple 公证，因此 macOS 会阻止首次启动。前往 系统设置 → 隐私与安全性，选择“仍要打开”。" },
-          { title: "允许辅助功能", body: "自动粘贴和菜单循环导航需要此权限：系统设置 → 隐私与安全性 → 辅助功能。没有该权限时，Klipski 仍会复制到剪贴板。更新后可能需要重新授权。" },
+          { title: "下载 DMG", body: "打开后将 Klipski 拖到“应用程序”文件夹。" },
+          { title: "允许辅助功能", body: "自动粘贴和菜单循环导航需要此权限：系统设置 → 隐私与安全性 → 辅助功能。没有该权限时，Klipski 仍会复制到剪贴板。" },
         ],
         specs: [
           { label: "系统", value: "macOS 14 Sonoma 或更高版本" },
@@ -812,9 +803,8 @@ export const DICTS: Record<Lang, Dict> = {
       specsTitle: "المتطلبات والإعدادات الافتراضية",
       mac: {
         steps: [
-          { title: "نزّل ملف DMG", body: "افتحه وانسخ كليبسكي إلى مجلد التطبيقات." },
-          { title: "افتح على أي حال", body: "كليبسكي غير موثّق من Apple، لذلك يمنع macOS التشغيل الأول. انتقل إلى إعدادات النظام ← الخصوصية والأمان واختر «افتح على أي حال»." },
-          { title: "اسمح بتسهيلات الاستخدام", body: "يحتاجها اللصق التلقائي والتنقل الدائري في القائمة: إعدادات النظام ← الخصوصية والأمان ← تسهيلات الاستخدام. من دونها يواصل كليبسكي النسخ إلى الحافظة. بعد التحديث قد تحتاج إلى منح الإذن مجددًا." },
+          { title: "نزّل ملف DMG", body: "افتحه واسحب كليبسكي إلى مجلد التطبيقات." },
+          { title: "اسمح بتسهيلات الاستخدام", body: "يحتاجها اللصق التلقائي والتنقل الدائري في القائمة: إعدادات النظام ← الخصوصية والأمان ← تسهيلات الاستخدام. من دونها يواصل كليبسكي النسخ إلى الحافظة." },
         ],
         specs: [
           { label: "النظام", value: "macOS 14 Sonoma أو أحدث" },
