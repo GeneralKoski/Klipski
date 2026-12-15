@@ -6,6 +6,14 @@ Clipboard manager. Tre componenti nello stesso repo:
 - `windows/` - client Windows nativo (C#/.NET 8/WPF), stesso comportamento del Mac (lo Swift è la specifica), vedi `windows/README.md`.
 - `website/` - sito di presentazione (Vite + React), dominio `klipski.martin-trajkovski.it`.
 
+## Mac e Windows sempre insieme (regola)
+
+Ogni modifica a funzioni, finestre, testi o guida va fatta su entrambi i client nella stessa versione:
+non si rilascia una novità solo per Mac o solo per Windows. Se una parte non ha senso sull'altro
+sistema (es. il DMG, il permesso Accessibilità) va detto prima del rilascio, e si fa comunque
+l'equivalente dove esiste. Prima del bump controllare: Swift, C#, `Resources/*.lproj`, le guide Mac e
+Windows in `website/src/i18n.tsx`, `windows/README.md`.
+
 ## Release (importante)
 
 Il rilascio è **automatico al bump di versione**, gestito da `.github/workflows/release.yml`.
@@ -105,6 +113,8 @@ macOS e lo zip Windows (`Klipski_X.Y.Z_windows_x64.zip`, job `windows` dopo quel
 - Le scorciatoie per cartella stanno in `snippets.json` nel formato Mac (codici tasto Carbon,
   modificatori cmd/shift/option/control) e si convertono con `MacKeys` (`Backup.cs`), così il file
   resta leggibile dal Mac e dalle versioni precedenti.
+- Benvenuto (1.2.1): `WelcomeWindow.cs`, solo al primissimo avvio (manca `snippets.json`), con scorciatoia
+  e avvio al login; nessun permesso da chiedere. Riusa righe e gruppi di `SettingsWindow`.
 - "Importa da Clipy" (`windows/ClipyImporter.cs`, Impostazioni › Snippet e Backup) legge l'XML
   esportato da Clipy sul Mac e aggiunge le cartelle in coda, come `ClipyImporter.swift`.
 
@@ -113,8 +123,8 @@ macOS e lo zip Windows (`Klipski_X.Y.Z_windows_x64.zip`, job `windows` dopo quel
 - 1.1.3 rilasciata il 01/12/2026 (prima release firmata e notarizzata). 1.1.4 mai
   pubblicata: la 1.1.5 è uscita subito per provare l'aggiornamento dalla 1.1.4 locale. 1.1.6 rilasciata il 01/12 con le scorciatoie per cartella, 1.1.7 con il ricontrollo al clic su aggiorna, 1.1.8 senza cache nel controllo, 1.1.9 il 03/12 con paginazione, nuove Impostazioni, menu
   ripulito e aggiornamento automatico. 1.2.0 il 03/12: client Windows alla pari con il Mac.
-- 1.2.1 il 15/12/2026: DMG con la finestra "trascina in Applicazioni", finestra di benvenuto al primo avvio,
-  sito senza il passo "Apri comunque". Windows senza cambi.
+- 1.2.1 il 15/12/2026: DMG con la finestra "trascina in Applicazioni", finestra di benvenuto al primo avvio
+  su Mac e Windows, guida del sito corretta (via "Apri comunque" su Mac, "Impostazioni…" su Windows).
 - Chrome ed Electron: non dichiarano il campo attivo finché la loro accessibilità è spenta.
   Con "Apri dove sto scrivendo" attivo, quando un'app passa in primo piano
   `Paster.enableAccessibility` imposta `AXManualAccessibility` (Electron; le app native lo

@@ -20,7 +20,6 @@ sealed class SettingsWindow : Window
     private readonly ListBox sidebar = new();
     private readonly List<FrameworkElement> pages = new();
     private readonly HotKeyRecorder recorder = new();
-    private TextBlock? hotKeyHint;
 
     private readonly ListBox foldersList = new();
     private readonly ListBox snippetsList = new();
@@ -123,21 +122,9 @@ sealed class SettingsWindow : Window
 
     private FrameworkElement GeneralPage()
     {
-        recorder.Combo = app.Settings.HotKey;
-        recorder.RecordingChanged = app.SuspendHotKey;
-        recorder.Captured = combo =>
-        {
-            ShowHotKeyError(app.SetHotKey(combo) ? null : combo);
-            recorder.Combo = app.Settings.HotKey;
-        };
-        recorder.Refresh();
-        var shortcutRow = Row(Loc.L("Scorciatoia per aprire il menu"), Loc.L("Clicca e premi la combinazione, Esc annulla"), recorder);
-        hotKeyHint = (TextBlock)shortcutRow.Tag;
-        if (!app.HotKeyRegistered) ShowHotKeyError(app.Settings.HotKey);
-
         return Page(Loc.L("Generale"),
             Group(null,
-                shortcutRow,
+                HotKeyRow(app, recorder),
                 Row(Loc.L("Lingua"), null, LanguagePicker()),
                 Row(Loc.L("Avvia al login"), null, Switch(LoginItem.IsEnabled, LoginItem.SetEnabled))),
             Group(Loc.L("Incolla"),
@@ -282,7 +269,7 @@ sealed class SettingsWindow : Window
         return stack;
     }
 
-    private static FrameworkElement Group(string? header, params FrameworkElement[] rows)
+    internal static FrameworkElement Group(string? header, params FrameworkElement[] rows)
     {
         var list = new StackPanel();
         for (var i = 0; i < rows.Length; i++)
@@ -301,7 +288,7 @@ sealed class SettingsWindow : Window
     }
 
     /// Riga "titolo + sottotitolo grigio | controllo a destra"; il sottotitolo finisce in Tag.
-    private static Grid Row(string title, string? subtitle, FrameworkElement control)
+    internal static Grid Row(string title, string? subtitle, FrameworkElement control)
     {
         var grid = new Grid { Margin = new Thickness(16, 8, 14, 8), MinHeight = 32 };
         grid.ColumnDefinitions.Add(new ColumnDefinition());
@@ -324,7 +311,7 @@ sealed class SettingsWindow : Window
         return grid;
     }
 
-    private static TextBlock Subtitle(string text)
+    internal static TextBlock Subtitle(string text)
     {
         var label = new TextBlock { Text = text, FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis };
         label.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondary");
@@ -370,7 +357,7 @@ sealed class SettingsWindow : Window
         return button;
     }
 
-    private static CheckBox Switch(bool on, Action<bool> changed)
+    internal static CheckBox Switch(bool on, Action<bool> changed)
     {
         var toggle = new CheckBox { IsChecked = on };
         toggle.SetResourceReference(StyleProperty, "ToggleSwitch");
@@ -415,20 +402,26 @@ sealed class SettingsWindow : Window
 
     // MARK: - Scorciatoia
 
-    /// Scorciatoia occupata da un'altra app: errore al posto del suggerimento.
-    private void ShowHotKeyError(HotKeyCombo? combo)
+    /// Riga con il registratore della scorciatoia principale; se è occupata da un'altra app l'errore prende il posto del suggerimento.
+    internal static Grid HotKeyRow(AppController app, HotKeyRecorder recorder)
     {
-        if (hotKeyHint == null) return;
-        if (combo is { } taken)
+        var row = Row(Loc.L("Scorciatoia per aprire il menu"), Loc.L("Clicca e premi la combinazione, Esc annulla"), recorder);
+        var hint = (TextBlock)row.Tag;
+        void ShowError(HotKeyCombo? combo)
         {
-            hotKeyHint.Text = Loc.L("%@ è già usata da un'altra app: scegline un'altra.", taken);
-            hotKeyHint.SetResourceReference(TextBlock.ForegroundProperty, "TextCritical");
+            hint.Text = combo is { } taken ? Loc.L("%@ è già usata da un'altra app: scegline un'altra.", taken) : Loc.L("Clicca e premi la combinazione, Esc annulla");
+            hint.SetResourceReference(TextBlock.ForegroundProperty, combo == null ? "TextSecondary" : "TextCritical");
         }
-        else
+        recorder.Combo = app.Settings.HotKey;
+        recorder.RecordingChanged = app.SuspendHotKey;
+        recorder.Captured = combo =>
         {
-            hotKeyHint.Text = Loc.L("Clicca e premi la combinazione, Esc annulla");
-            hotKeyHint.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondary");
-        }
+            ShowError(app.SetHotKey(combo) ? null : combo);
+            recorder.Combo = app.Settings.HotKey;
+        };
+        recorder.Refresh();
+        if (!app.HotKeyRegistered) ShowError(app.Settings.HotKey);
+        return row;
     }
 
     private void ImportData()

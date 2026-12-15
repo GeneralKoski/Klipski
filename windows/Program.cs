@@ -48,6 +48,7 @@ static class Program
             (_, _) => app.Dispatcher.BeginInvoke(() => controller.ShowMenu()), null, -1, false);
         app.Startup += (_, _) =>
         {
+            controller.ShowWelcome();
             if (args.Contains("--settings")) controller.OpenCustomizer();
             if (args.Contains("--show")) controller.ShowMenu();
         };

@@ -71,6 +71,19 @@ static class Loc
             ["ja"] = "%@ は別のアプリで使用されています。別の組み合わせを選んでください。",
             ["zh-Hans"] = "%@ 已被其他应用占用，请选择其他组合。",
             ["ar"] = "%@ مستخدم بالفعل من تطبيق آخر: اختر اختصارًا آخر."
+        },
+        ["Klipski sta vicino all'orologio: se non vedi la K, clicca sulla freccia ^ per mostrare le icone nascoste."] = new()
+        {
+            ["it"] = "Klipski sta vicino all'orologio: se non vedi la K, clicca sulla freccia ^ per mostrare le icone nascoste.",
+            ["en"] = "Klipski sits next to the clock: if you can't see the K, click the ^ arrow to show hidden icons.",
+            ["es"] = "Klipski está junto al reloj: si no ves la K, haz clic en la flecha ^ para mostrar los iconos ocultos.",
+            ["fr"] = "Klipski se trouve près de l'horloge : si vous ne voyez pas le K, cliquez sur la flèche ^ pour afficher les icônes masquées.",
+            ["de"] = "Klipski sitzt neben der Uhr: Wenn du das K nicht siehst, klicke auf den Pfeil ^, um ausgeblendete Symbole anzuzeigen.",
+            ["pt"] = "O Klipski fica ao lado do relógio: se não vir o K, clique na seta ^ para mostrar os ícones ocultos.",
+            ["ru"] = "Klipski находится рядом с часами: если буквы K не видно, нажмите стрелку ^, чтобы показать скрытые значки.",
+            ["ja"] = "Klipski は時計の横にあります。K が見えない場合は、^ の矢印をクリックして隠れているアイコンを表示してください。",
+            ["zh-Hans"] = "Klipski 位于时钟旁边：如果看不到 K 图标，请点击 ^ 箭头显示隐藏的图标。",
+            ["ar"] = "يوجد كليبسكي بجانب الساعة: إذا لم ترَ حرف K، فانقر على السهم ^ لإظهار الأيقونات المخفية."
         }
     };
 

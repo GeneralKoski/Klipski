@@ -16,6 +16,9 @@ sealed class AppController
     private ClipboardService? clipboard;
     private MessageWindow? messages;
     private SettingsWindow? settings;
+    private WelcomeWindow? welcome;
+    /// snippets.json viene creato al primo avvio: va controllato prima che SnippetStore lo scriva.
+    private readonly bool firstLaunch = !File.Exists(AppPaths.File("snippets.json"));
 
     public readonly Settings Settings = Settings.Load();
     public readonly HistoryStore History;
@@ -48,6 +51,16 @@ sealed class AppController
         updater.OnUpdateFound = update => Application.Current.Dispatcher.BeginInvoke(() => InstallInBackground(update));
         // Le build di prova (--data-dir) non si aggiornano da sole.
         if (AppPaths.SupportDirectory == AppPaths.DefaultSupportDirectory) updater.Start();
+    }
+
+    /// Finestra di benvenuto, solo al primissimo avvio (chi aggiorna non la vede).
+    public void ShowWelcome()
+    {
+        if (!firstLaunch) return;
+        welcome = new WelcomeWindow(this);
+        welcome.Closed += (_, _) => welcome = null;
+        welcome.Show();
+        welcome.Activate();
     }
 
     /// Come showMenu su Mac: a menu aperto lo chiude; le pressioni arrivate mentre era aperto non lo riaprono subito.
@@ -233,10 +246,10 @@ sealed class AppController
         }
     }
 
-    /// Aggiornamento automatico: non a menu o Impostazioni aperti, lì si riprova al controllo successivo.
+    /// Aggiornamento automatico: non a menu, Impostazioni o benvenuto aperti, lì si riprova al controllo successivo.
     private async void InstallInBackground(Updater.UpdateInfo update)
     {
-        if (!Settings.AutoUpdate || menu.IsOpen || settings != null) return;
+        if (!Settings.AutoUpdate || menu.IsOpen || settings != null || welcome != null) return;
         try { await updater.InstallAsync(update); }
         catch (Exception) { }
     }

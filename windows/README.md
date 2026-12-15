@@ -13,14 +13,16 @@ menu and settings as the macOS app in `../Sources/Klipski`, which is the spec.
   snippet folders (folder icon, their own shortcut on the right); Settings…
   (`Ctrl+V` with the menu open); the update entry, only when one is available;
   Clear history; Quit (`Ctrl+Q`).
+- Welcome window on the very first launch only: where to find the tray icon,
+  shortcut and launch at login.
 - Settings window with a sidebar: General (shortcut, language, launch at login,
   paste automatically, updates), History (texts and images to keep, texts per
   page, clear history), Snippets (folders, snippets, per-folder shortcuts: "⋯"
   or right click on a folder, Import from Clipy…) and Backup (export, import,
   import from a Clipy XML export copied from the Mac).
 - Automatic updates: at startup and every 6 hours Klipski checks the latest
-  GitHub release and, with Update automatically on, installs it when the menu
-  and Settings are closed. Otherwise the menu shows "Update to version X".
+  GitHub release and, with Update automatically on, installs it when the menu,
+  Settings and the welcome window are closed. Otherwise the menu shows "Update to version X".
   Disabled with `--data-dir`.
 - Choosing an item writes plain text (or the image) to the clipboard, gives the
   focus back to the previous window and, with Paste automatically on, sends

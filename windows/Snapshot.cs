@@ -29,9 +29,15 @@ static class Snapshot
             var sections = new[] { "general", "history", "snippets", "backup" };
             for (var i = 0; i < sections.Length; i++)
                 Save(SettingsScene(app, i), Path.Combine(folder, $"settings-{sections[i]}-{suffix}.png"));
+            Save(WindowScene(new WelcomeWindow(app)), Path.Combine(folder, $"welcome-{suffix}.png"));
         }
         Theme.Forced = false;
         Theme.Refresh();
+        foreach (var (code, _) in Loc.Languages)
+        {
+            Loc.Load(code);
+            Save(WindowScene(new WelcomeWindow(app)), Path.Combine(folder, $"welcome-{code}.png"));
+        }
         Loc.Load("ar");
         Save(MenuScene(app, row: 0, childRow: 0, query: null), Path.Combine(folder, "menu-texts-ar.png"));
         Save(SettingsScene(app, 0), Path.Combine(folder, "settings-ar.png"));
@@ -112,6 +118,11 @@ static class Snapshot
         var window = new SettingsWindow(app);
         window.ShowSection(section);
         window.SelectForPreview(0, 1);
+        return WindowScene(window);
+    }
+
+    private static FrameworkElement WindowScene(Window window)
+    {
         var content = (FrameworkElement)window.Content;
         window.Content = null;
 
