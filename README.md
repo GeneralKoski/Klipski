@@ -1,31 +1,56 @@
 # Klipski
 
-A clipboard manager for macOS, written as a replacement for Clipy. It keeps a
-history of copied text and images, holds reusable snippets in folders, and pastes
-the selected item automatically. It lives in the status bar and has no Dock icon.
+A clipboard manager for Windows and macOS, with a native client for each system:
+C# and WPF on Windows, Swift and AppKit on the Mac. It keeps a history of copied
+text and images, holds reusable snippets in folders, and pastes the selected item
+automatically. It lives in the tray on Windows and in the menu bar on the Mac,
+where it started as a replacement for Clipy.
 
-Main features: separate history limits for text and images (50 and 10 by
-default), removal of a single history item with `Cmd+Delete`, image preview with
-`Space`, a text preview of the highlighted snippet, snippet folders shown directly in
-the menu, a configurable global hotkey (`Cmd+Shift+V` by default), auto-paste, an option to open the menu at
-the text caret instead of under the status bar icon, import of snippet folders from a
-Clipy XML export, and launch at login.
+Both clients have the same menu, settings and features:
 
-A native Windows client with the same features lives in `windows/` (C#, .NET 8,
-WPF): see [windows/README.md](windows/README.md).
+- Separate history limits for text and images (50 and 10 by default), with pages and
+  a search field that looks through the whole history
+- Removal of a single history item with `Delete` on Windows, `Cmd+Delete` on the Mac
+- Image preview with `Space` and a text preview of the highlighted snippet
+- Snippet folders shown directly in the menu, each with its own optional shortcut
+- A configurable global hotkey: `Ctrl+Shift+V` on Windows, `Cmd+Shift+V` on the Mac
+- Auto-paste, and the menu opened at the text caret (an option on the Mac)
+- Backup to a JSON file that can be restored on the other system, and import of
+  snippet folders from a Clipy XML export
+- Automatic updates and launch at login
 
 ## Stack
 
-- Swift 6, macOS 14 or later
-- AppKit for the UI, Carbon for the global hotkey, ServiceManagement for launch at login
-- No external dependencies: a single SwiftPM executable target
-- `website/`: a separate landing page in React and Vite
+| Path | What | Built with |
+| --- | --- | --- |
+| `windows/` | Windows 10 and 11 client, 64-bit | C#, .NET 8, WPF |
+| `Sources/Klipski/` | macOS 14 or later client | Swift 6, AppKit, a single SwiftPM target |
+| `Resources/` | Translations shared by both clients | `.strings` files, 10 languages |
+| `website/` | Landing page | React, Vite |
 
-History and snippets are stored as JSON in
-`~/Library/Application Support/Klipski/`, with images kept as PNG files
-alongside. Preferences live in `UserDefaults` under `com.klipski.app`.
+Neither client uses third-party packages; the Windows one needs the .NET 8 Desktop Runtime.
+
+History and snippets are stored as JSON, with images kept as PNG files alongside, in
+the same format on both systems: in `%APPDATA%\Klipski` on Windows and in
+`~/Library/Application Support/Klipski/` on the Mac. Preferences live in
+`settings.json` in the same folder on Windows, in `UserDefaults` under
+`com.klipski.app` on the Mac.
 
 ## Running locally
+
+### Windows
+
+Requires the .NET 8 SDK (`winget install Microsoft.DotNet.SDK.8`).
+
+```powershell
+cd windows
+dotnet publish -c Release -o publish
+.\publish\Klipski.exe
+```
+
+Tests, command line options and notes are in [windows/README.md](windows/README.md).
+
+### macOS
 
 Requires the Xcode Command Line Tools (`xcode-select --install`). Xcode itself is
 not needed.
@@ -50,7 +75,7 @@ opens at the mouse pointer.
 Note: with the ad-hoc signature each rebuild has a new identity, so macOS resets the
 Accessibility permission and it has to be granted again. With a Developer ID it stays.
 
-For the landing page:
+### Landing page
 
 ```bash
 cd website
@@ -62,7 +87,7 @@ npm run dev
 
 Complete and working. Releases are automated in GitHub Actions: bumping the
 version in `website/package.json` and pushing to `main` creates the matching
-`vX.Y.Z` tag and publishes a release with the macOS DMG and the Windows zip (only the zip when the
-version in `build.sh` is left behind).
+`vX.Y.Z` tag and publishes a release with the Windows zip and the macOS DMG
+(only the zip when the version in `build.sh` is left behind).
 
 Licensed under MIT.

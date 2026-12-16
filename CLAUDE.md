@@ -1,6 +1,6 @@
 # Klipski
 
-Clipboard manager. Tre componenti nello stesso repo:
+Clipboard manager per Windows e macOS. Tre componenti nello stesso repo:
 
 - `Sources/Klipski/` - app macOS nativa (Swift/AppKit), build con `./build.sh`.
 - `windows/` - client Windows nativo (C#/.NET 8/WPF), stesso comportamento del Mac (lo Swift è la specifica), vedi `windows/README.md`.
