@@ -18,7 +18,7 @@ export function Hero({ onDownload }: { onDownload: (os: OS) => void }) {
             <a className="btn" href="#install" onClick={() => onDownload(os)}>
               <DownloadIcon />
               <span>{fmt(t.hero.downloadFor, { os: d.name })}</span>
-              <span className="btn-meta">{d.format}</span>
+              <span className="btn-meta"><bdi>{d.format}</bdi></span>
             </a>
           </div>
           <p className="hero-note">{t.hero.note}</p>
