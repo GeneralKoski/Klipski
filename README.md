@@ -6,6 +6,8 @@ text and images, holds reusable snippets in folders, and pastes the selected ite
 automatically. It lives in the tray on Windows and in the menu bar on the Mac,
 where it started as a replacement for Clipy.
 
+Downloads and installation guide: https://klipski.martin-trajkovski.it
+
 Both clients have the same menu, settings and features:
 
 - Separate history limits for text and images (50 and 10 by default), with pages and
@@ -82,6 +84,9 @@ cd website
 npm install
 npm run dev
 ```
+
+`npm run build` writes one static page per language (English at `/`, the others at `/it/`,
+`/de/` and so on) with its own title, description and `hreflang` links, plus the sitemap.
 
 ## Status
 

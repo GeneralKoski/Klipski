@@ -466,6 +466,7 @@ main { max-width: var(--maxw); margin: 0 auto; padding-inline: var(--gutter); }
 }
 .spec dd a { color: var(--link); text-decoration: underline; text-underline-offset: 3px; }
 .install-grid { display: grid; gap: 48px; align-items: start; }
+.install-grid[hidden] { display: none; }
 .steps {
   display: grid;
   gap: 28px;
@@ -539,6 +540,9 @@ main { max-width: var(--maxw); margin: 0 auto; padding-inline: var(--gutter); }
 .footer-meta { flex: 1 1 260px; margin: 0; font-size: 14px; color: var(--ink-2); }
 .footer-nav { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; color: var(--ink-2); }
 .footer-nav a:hover { color: var(--ink); }
+.footer-langs { flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; color: var(--ink-2); }
+.footer-langs a:hover,
+.footer-langs a[aria-current] { color: var(--ink); }
 .footer-privacy { flex: 1 0 100%; margin: 0; font-size: 13px; color: var(--ink-2); }
 
 /* ---------- Breakpoints ---------- */

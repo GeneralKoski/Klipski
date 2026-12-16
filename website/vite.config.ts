@@ -10,13 +10,7 @@ const version = process.env.npm_package_version ?? "1.0.0";
 const macosVersion = readFileSync(new URL("../build.sh", import.meta.url), "utf8").match(/^ *VERSION="([\d.]+)"$/m)?.[1] ?? version;
 
 export default defineConfig({
-  plugins: [
-    react(),
-    {
-      name: "html-app-version",
-      transformIndexHtml: (html) => html.split("__APP_VERSION__").join(version),
-    },
-  ],
+  plugins: [react()],
   define: {
     __APP_VERSION__: JSON.stringify(version),
     __MACOS_VERSION__: JSON.stringify(macosVersion),

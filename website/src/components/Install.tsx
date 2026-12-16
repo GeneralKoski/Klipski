@@ -8,9 +8,6 @@ const TABS: { os: OS; name: string }[] = [
 
 export function Install({ os, setOs }: { os: OS; setOs: (os: OS) => void }) {
   const { t } = useI18n();
-  const { steps, specs } = t.install[os];
-  const [first, ...rest] = steps;
-  const download = os === "win" ? WINDOWS_DOWNLOAD : MACOS_DOWNLOAD;
 
   return (
     <section id="install" className="section">
@@ -27,47 +24,61 @@ export function Install({ os, setOs }: { os: OS; setOs: (os: OS) => void }) {
           </button>
         ))}
       </div>
-      <div className="install-grid">
-        <ol className="steps">
-          <li className="step">
-            <h3>
-              <a href={download.url}>{first.title}</a>
-            </h3>
-            <p>{first.body}</p>
-          </li>
-          {rest.map((s) => (
-            <li className="step" key={s.title}>
-              <h3>{s.title}</h3>
-              <p>{s.body}</p>
-              {s.code && (
-                <pre className="step-code">
-                  <code>{s.code}</code>
-                </pre>
-              )}
-            </li>
-          ))}
-        </ol>
-
-        <div className="group specs">
-          <h3 className="group-title">{t.install.specsTitle}</h3>
-          <dl className="glist">
-            {specs.map((s) => (
-              <div className="spec" key={s.label}>
-                <dt>{s.label}</dt>
-                <dd>
-                  {s.href ? (
-                    <a href={s.href} target="_blank" rel="noreferrer noopener">
-                      {s.value}
-                    </a>
-                  ) : (
-                    s.value
-                  )}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </div>
+      {TABS.map((tab) => (
+        <Guide key={tab.os} os={tab.os} hidden={os !== tab.os} />
+      ))}
     </section>
+  );
+}
+
+// Le due guide stanno sempre nella pagina, così i motori di ricerca leggono anche quella nascosta.
+function Guide({ os, hidden }: { os: OS; hidden: boolean }) {
+  const { t } = useI18n();
+  const { steps, specs } = t.install[os];
+  const [first, ...rest] = steps;
+  const download = os === "win" ? WINDOWS_DOWNLOAD : MACOS_DOWNLOAD;
+
+  return (
+    <div className="install-grid" hidden={hidden}>
+      <ol className="steps">
+        <li className="step">
+          <h3>
+            <a href={download.url}>{first.title}</a>
+          </h3>
+          <p>{first.body}</p>
+        </li>
+        {rest.map((s) => (
+          <li className="step" key={s.title}>
+            <h3>{s.title}</h3>
+            <p>{s.body}</p>
+            {s.code && (
+              <pre className="step-code">
+                <code>{s.code}</code>
+              </pre>
+            )}
+          </li>
+        ))}
+      </ol>
+
+      <div className="group specs">
+        <h3 className="group-title">{t.install.specsTitle}</h3>
+        <dl className="glist">
+          {specs.map((s) => (
+            <div className="spec" key={s.label}>
+              <dt>{s.label}</dt>
+              <dd>
+                {s.href ? (
+                  <a href={s.href} target="_blank" rel="noreferrer noopener">
+                    {s.value}
+                  </a>
+                ) : (
+                  s.value
+                )}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </div>
   );
 }

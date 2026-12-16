@@ -60,6 +60,16 @@ macOS e lo zip Windows (`Klipski_X.Y.Z_windows_x64.zip`, job `windows` dopo quel
   sono bloccate con gli hash in `Tools/requirements-dmg.txt`, perché lì il certificato è già sbloccato.
 - Il sito **non** si aggiorna col workflow: la versione mostrata è compilata da `website/package.json`. Dopo il push va lanciato `deploy.sh` sul server (`ssh root@koski /srv/apps/Klipski/deploy.sh`), che fa solo pull + build del sito.
 
+## Note sito
+
+- Una pagina per lingua (16/12/2026): inglese in `/`, le altre in `/it/`, `/es/`... (`/zh/` per zh-Hans). `LANGS` in
+  `website/src/i18n.tsx` è l'elenco; una lingua nuova va aggiunta anche allo script in testa a `index.html`.
+- `scripts/prerender.mjs` scrive a ogni build le pagine e `sitemap.xml` (data dell'ultimo commit in `website/`); titolo,
+  descrizione, hreflang e dati strutturati stanno in `src/head.ts`. Non rimettere meta a mano in `index.html`.
+- Solo `/` rimanda alla lingua scelta (`klipski-lang`) o a quella del browser; gli altri indirizzi non rimandano mai.
+- La sitemap è già inviata in Search Console (proprietà di dominio `martin-trajkovski.it`). "klipski" da solo su Google è
+  occupato da un portasci francese: puntare su "clipboard manager" e "alternativa a Clipy".
+
 ## Note app macOS
 
 - Menu nativo (`NSMenu`) gestito in `AppDelegate.swift`; viste custom del menu in `MenuViews.swift`.

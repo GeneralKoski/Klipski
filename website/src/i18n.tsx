@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, type ReactNode } from "react";
 
 export type Lang =
   | "it" | "en" | "es" | "fr" | "de" | "pt" | "ru" | "ja" | "zh-Hans" | "ar";
@@ -31,6 +31,7 @@ interface Platform {
 }
 
 export interface Dict {
+  pageTitle: string;
   nav: { features: string; install: string };
   hero: {
     tagline: string;
@@ -57,21 +58,23 @@ export interface Dict {
   footer: { meta: string; privacy: string };
 }
 
-export const LANGS: { code: Lang; label: string; dir: "ltr" | "rtl" }[] = [
-  { code: "it", label: "Italiano", dir: "ltr" },
-  { code: "en", label: "English", dir: "ltr" },
-  { code: "es", label: "Español", dir: "ltr" },
-  { code: "fr", label: "Français", dir: "ltr" },
-  { code: "de", label: "Deutsch", dir: "ltr" },
-  { code: "pt", label: "Português", dir: "ltr" },
-  { code: "ru", label: "Русский", dir: "ltr" },
-  { code: "ja", label: "日本語", dir: "ltr" },
-  { code: "zh-Hans", label: "简体中文", dir: "ltr" },
-  { code: "ar", label: "العربية", dir: "rtl" },
+// Ogni lingua ha il suo indirizzo. Se ne aggiungi una, aggiungila anche allo script in testa a index.html.
+export const LANGS: { code: Lang; path: string; locale: string; label: string; dir: "ltr" | "rtl" }[] = [
+  { code: "it", path: "/it/", locale: "it_IT", label: "Italiano", dir: "ltr" },
+  { code: "en", path: "/", locale: "en_US", label: "English", dir: "ltr" },
+  { code: "es", path: "/es/", locale: "es_ES", label: "Español", dir: "ltr" },
+  { code: "fr", path: "/fr/", locale: "fr_FR", label: "Français", dir: "ltr" },
+  { code: "de", path: "/de/", locale: "de_DE", label: "Deutsch", dir: "ltr" },
+  { code: "pt", path: "/pt/", locale: "pt_BR", label: "Português", dir: "ltr" },
+  { code: "ru", path: "/ru/", locale: "ru_RU", label: "Русский", dir: "ltr" },
+  { code: "ja", path: "/ja/", locale: "ja_JP", label: "日本語", dir: "ltr" },
+  { code: "zh-Hans", path: "/zh/", locale: "zh_CN", label: "简体中文", dir: "ltr" },
+  { code: "ar", path: "/ar/", locale: "ar_AR", label: "العربية", dir: "rtl" },
 ];
 
 export const DICTS: Record<Lang, Dict> = {
   it: {
+    pageTitle: "Klipski - Gestore appunti per macOS e Windows",
     nav: { features: "Funzioni", install: "Installazione" },
     hero: {
       tagline: "Il gestore di appunti che mancava al tuo computer",
@@ -106,7 +109,7 @@ export const DICTS: Record<Lang, Dict> = {
         {
           title: "L'app",
           items: [
-            { title: "Backup e import da Clipy", body: "Salva snippet e impostazioni in un file JSON e ripristinali anche sull'altro sistema. Puoi anche importare le cartelle esportate da Clipy." },
+            { title: "Backup e import da Clipy", body: "Salva snippet e impostazioni in un file JSON e ripristinali anche sull'altro sistema. È un'alternativa a Clipy per Mac e Windows: importa anche le cartelle che esporti da Clipy." },
             { title: "In 10 lingue", body: "Segue la lingua del sistema, oppure la scegli nelle preferenze." },
             { title: "Leggero e nativo", body: "Scritto in Swift su Mac e in C# su Windows. Vive nella barra dei menu o nell'area di notifica e può avviarsi al login." },
           ],
@@ -148,6 +151,7 @@ export const DICTS: Record<Lang, Dict> = {
     footer: { meta: "Versione {version} per macOS e Windows. Open source, licenza MIT.", privacy: "Questo sito usa Hydran, un'analitica senza cookie, per contare visite ed errori. Non salva il tuo indirizzo IP: conserva solo un identificativo anonimo nel browser (localStorage)." },
   },
   en: {
+    pageTitle: "Klipski - Clipboard manager for macOS and Windows",
     nav: { features: "Features", install: "Install" },
     hero: {
       tagline: "The clipboard manager your computer was missing",
@@ -182,7 +186,7 @@ export const DICTS: Record<Lang, Dict> = {
         {
           title: "The app",
           items: [
-            { title: "Backup and Clipy import", body: "Save snippets and settings to a JSON file and restore them, even on the other system. You can also import the folders exported from Clipy." },
+            { title: "Backup and Clipy import", body: "Save snippets and settings to a JSON file and restore them, even on the other system. Klipski is a Clipy alternative for Mac and Windows: it also imports the folders you export from Clipy." },
             { title: "In 10 languages", body: "Follows the system language, or choose one in the preferences." },
             { title: "Light and native", body: "Written in Swift on the Mac and C# on Windows. It lives in the menu bar or the notification area and can launch at login." },
           ],
@@ -224,6 +228,7 @@ export const DICTS: Record<Lang, Dict> = {
     footer: { meta: "Version {version} for macOS and Windows. Open source, MIT license.", privacy: "This site uses Hydran, a cookie-free analytics tool, to count visits and errors. It does not store your IP address: it only keeps an anonymous ID in your browser (localStorage)." },
   },
   es: {
+    pageTitle: "Klipski - Gestor de portapapeles para macOS y Windows",
     nav: { features: "Funciones", install: "Instalación" },
     hero: {
       tagline: "El gestor de portapapeles que le faltaba a tu ordenador",
@@ -258,7 +263,7 @@ export const DICTS: Record<Lang, Dict> = {
         {
           title: "La app",
           items: [
-            { title: "Copia de seguridad e importación de Clipy", body: "Guarda snippets y ajustes en un archivo JSON y restáuralos, también en el otro sistema. También puedes importar las carpetas exportadas desde Clipy." },
+            { title: "Copia de seguridad e importación de Clipy", body: "Guarda snippets y ajustes en un archivo JSON y restáuralos, también en el otro sistema. Es una alternativa a Clipy para Mac y Windows: también importa las carpetas que exportas desde Clipy." },
             { title: "En 10 idiomas", body: "Sigue el idioma del sistema, o elige uno en las preferencias." },
             { title: "Ligero y nativo", body: "Escrito en Swift en Mac y en C# en Windows. Vive en la barra de menús o en el área de notificación y puede abrirse al iniciar sesión." },
           ],
@@ -300,6 +305,7 @@ export const DICTS: Record<Lang, Dict> = {
     footer: { meta: "Versión {version} para macOS y Windows. Código abierto, licencia MIT.", privacy: "Este sitio usa Hydran, una analítica sin cookies, para contar visitas y errores. No guarda tu dirección IP: solo conserva un identificador anónimo en tu navegador (localStorage)." },
   },
   fr: {
+    pageTitle: "Klipski - Gestionnaire de presse-papiers pour macOS et Windows",
     nav: { features: "Fonctions", install: "Installation" },
     hero: {
       tagline: "Le gestionnaire de presse-papiers qui manquait à votre ordinateur",
@@ -334,7 +340,7 @@ export const DICTS: Record<Lang, Dict> = {
         {
           title: "L'app",
           items: [
-            { title: "Sauvegarde et import Clipy", body: "Enregistrez snippets et réglages dans un fichier JSON et restaurez-les, même sur l'autre système. Vous pouvez aussi importer les dossiers exportés depuis Clipy." },
+            { title: "Sauvegarde et import Clipy", body: "Enregistrez snippets et réglages dans un fichier JSON et restaurez-les, même sur l'autre système. C'est une alternative à Clipy pour Mac et Windows : il importe aussi les dossiers exportés depuis Clipy." },
             { title: "En 10 langues", body: "Suit la langue du système, ou choisissez-en une dans les préférences." },
             { title: "Léger et natif", body: "Écrit en Swift sur Mac et en C# sous Windows. Il vit dans la barre des menus ou la zone de notification et peut s'ouvrir à la connexion." },
           ],
@@ -376,6 +382,7 @@ export const DICTS: Record<Lang, Dict> = {
     footer: { meta: "Version {version} pour macOS et Windows. Open source, licence MIT.", privacy: "Ce site utilise Hydran, un outil d'analyse sans cookies, pour compter les visites et les erreurs. Il n'enregistre pas votre adresse IP : il conserve seulement un identifiant anonyme dans votre navigateur (localStorage)." },
   },
   de: {
+    pageTitle: "Klipski - Zwischenablage-Manager für macOS und Windows",
     nav: { features: "Funktionen", install: "Installation" },
     hero: {
       tagline: "Der Zwischenablage-Manager, der deinem Computer gefehlt hat",
@@ -410,7 +417,7 @@ export const DICTS: Record<Lang, Dict> = {
         {
           title: "Die App",
           items: [
-            { title: "Backup und Clipy-Import", body: "Sichere Snippets und Einstellungen in einer JSON-Datei und stelle sie wieder her, auch auf dem anderen System. Auch aus Clipy exportierte Ordner lassen sich importieren." },
+            { title: "Backup und Clipy-Import", body: "Sichere Snippets und Einstellungen in einer JSON-Datei und stelle sie wieder her, auch auf dem anderen System. Klipski ist eine Clipy-Alternative für Mac und Windows und importiert auch aus Clipy exportierte Ordner." },
             { title: "In 10 Sprachen", body: "Folgt der Systemsprache, oder du wählst eine in den Einstellungen." },
             { title: "Leicht und nativ", body: "In Swift auf dem Mac und in C# unter Windows geschrieben. Lebt in der Menüleiste bzw. im Infobereich und kann bei der Anmeldung starten." },
           ],
@@ -452,6 +459,7 @@ export const DICTS: Record<Lang, Dict> = {
     footer: { meta: "Version {version} für macOS und Windows. Open Source, MIT-Lizenz.", privacy: "Diese Website nutzt Hydran, ein Analysetool ohne Cookies, um Besuche und Fehler zu zählen. Deine IP-Adresse wird nicht gespeichert: Im Browser liegt nur eine anonyme Kennung (localStorage)." },
   },
   pt: {
+    pageTitle: "Klipski - Gerenciador de área de transferência para macOS e Windows",
     nav: { features: "Funções", install: "Instalação" },
     hero: {
       tagline: "O gerenciador de área de transferência que faltava no seu computador",
@@ -486,7 +494,7 @@ export const DICTS: Record<Lang, Dict> = {
         {
           title: "O app",
           items: [
-            { title: "Backup e importação do Clipy", body: "Salve snippets e configurações em um arquivo JSON e restaure, inclusive no outro sistema. Você também pode importar as pastas exportadas do Clipy." },
+            { title: "Backup e importação do Clipy", body: "Salve snippets e configurações em um arquivo JSON e restaure, inclusive no outro sistema. É uma alternativa ao Clipy para Mac e Windows: também importa as pastas exportadas do Clipy." },
             { title: "Em 10 idiomas", body: "Segue o idioma do sistema, ou escolha um nas preferências." },
             { title: "Leve e nativo", body: "Escrito em Swift no Mac e em C# no Windows. Vive na barra de menus ou na área de notificação e pode abrir ao iniciar sessão." },
           ],
@@ -528,6 +536,7 @@ export const DICTS: Record<Lang, Dict> = {
     footer: { meta: "Versão {version} para macOS e Windows. Código aberto, licença MIT.", privacy: "Este site usa o Hydran, uma análise sem cookies, para contar visitas e erros. Não guarda o seu endereço IP: guarda apenas um identificador anónimo no navegador (localStorage)." },
   },
   ru: {
+    pageTitle: "Klipski - менеджер буфера обмена для macOS и Windows",
     nav: { features: "Возможности", install: "Установка" },
     hero: {
       tagline: "Менеджер буфера обмена, которого не хватало вашему компьютеру",
@@ -562,7 +571,7 @@ export const DICTS: Record<Lang, Dict> = {
         {
           title: "Приложение",
           items: [
-            { title: "Резервная копия и импорт из Clipy", body: "Сохраняйте сниппеты и настройки в файл JSON и восстанавливайте их, в том числе на другой системе. Можно также импортировать папки, экспортированные из Clipy." },
+            { title: "Резервная копия и импорт из Clipy", body: "Сохраняйте сниппеты и настройки в файл JSON и восстанавливайте их, в том числе на другой системе. Klipski - альтернатива Clipy для Mac и Windows: он импортирует и папки, экспортированные из Clipy." },
             { title: "На 10 языках", body: "Использует язык системы, или выберите язык в настройках." },
             { title: "Лёгкий и нативный", body: "Написан на Swift для Mac и на C# для Windows. Живёт в строке меню или в области уведомлений и может запускаться при входе." },
           ],
@@ -604,6 +613,7 @@ export const DICTS: Record<Lang, Dict> = {
     footer: { meta: "Версия {version} для macOS и Windows. Открытый код, лицензия MIT.", privacy: "Этот сайт использует Hydran, аналитику без cookie, чтобы считать посещения и ошибки. IP-адрес не сохраняется: в браузере хранится только анонимный идентификатор (localStorage)." },
   },
   ja: {
+    pageTitle: "Klipski - macOS・Windows 用クリップボードマネージャー",
     nav: { features: "機能", install: "インストール" },
     hero: {
       tagline: "あなたのパソコンに足りなかったクリップボードマネージャー",
@@ -638,7 +648,7 @@ export const DICTS: Record<Lang, Dict> = {
         {
           title: "アプリ",
           items: [
-            { title: "バックアップと Clipy からの読み込み", body: "スニペットと設定を JSON ファイルに保存し、もう一方のシステムでも復元できます。Clipy から書き出したフォルダーも読み込めます。" },
+            { title: "バックアップと Clipy からの読み込み", body: "スニペットと設定を JSON ファイルに保存し、もう一方のシステムでも復元できます。Mac と Windows で使える Clipy の代替アプリで、Clipy から書き出したフォルダーも読み込めます。" },
             { title: "10 言語に対応", body: "システムの言語に従うか、環境設定で言語を選べます。" },
             { title: "軽量＆ネイティブ", body: "Mac 版は Swift、Windows 版は C# で書かれています。メニューバーまたは通知領域に常駐し、ログイン時に起動できます。" },
           ],
@@ -680,6 +690,7 @@ export const DICTS: Record<Lang, Dict> = {
     footer: { meta: "macOS・Windows 版 バージョン {version}。オープンソース（MIT ライセンス）。", privacy: "このサイトは、訪問数とエラーを数えるために Cookie を使わない解析ツール Hydran を使っています。IP アドレスは保存せず、ブラウザ (localStorage) に匿名の ID だけを保持します。" },
   },
   "zh-Hans": {
+    pageTitle: "Klipski - macOS 和 Windows 剪贴板管理器",
     nav: { features: "功能", install: "安装" },
     hero: {
       tagline: "你的电脑一直缺少的剪贴板管理器",
@@ -714,7 +725,7 @@ export const DICTS: Record<Lang, Dict> = {
         {
           title: "应用",
           items: [
-            { title: "备份与从 Clipy 导入", body: "将片段和设置保存为 JSON 文件，可在另一个系统上恢复。还能导入从 Clipy 导出的文件夹。" },
+            { title: "备份与从 Clipy 导入", body: "将片段和设置保存为 JSON 文件，可在另一个系统上恢复。它是 Mac 和 Windows 上的 Clipy 替代品，还能导入从 Clipy 导出的文件夹。" },
             { title: "支持 10 种语言", body: "跟随系统语言，也可以在偏好设置中选择。" },
             { title: "轻量且原生", body: "Mac 版使用 Swift，Windows 版使用 C# 编写。常驻菜单栏或通知区域，可在登录时启动。" },
           ],
@@ -756,6 +767,7 @@ export const DICTS: Record<Lang, Dict> = {
     footer: { meta: "macOS 和 Windows 版本 {version}。开源，MIT 许可证。", privacy: "本网站使用无需 Cookie 的分析工具 Hydran 来统计访问和错误。我们不保存你的 IP 地址，只在浏览器 (localStorage) 中保留一个匿名标识。" },
   },
   ar: {
+    pageTitle: "Klipski - مدير الحافظة لنظامي macOS وWindows",
     nav: { features: "المزايا", install: "التثبيت" },
     hero: {
       tagline: "مدير الحافظة الذي كان ينقص جهازك",
@@ -790,7 +802,7 @@ export const DICTS: Record<Lang, Dict> = {
         {
           title: "التطبيق",
           items: [
-            { title: "النسخ الاحتياطي والاستيراد من Clipy", body: "احفظ المقتطفات والإعدادات في ملف JSON واستعدها، حتى على النظام الآخر. يمكنك أيضًا استيراد المجلدات المُصدَّرة من Clipy." },
+            { title: "النسخ الاحتياطي والاستيراد من Clipy", body: "احفظ المقتطفات والإعدادات في ملف JSON واستعدها، حتى على النظام الآخر. كليبسكي بديل لـ Clipy على Mac وWindows، ويستورد أيضًا المجلدات المُصدَّرة من Clipy." },
             { title: "بـ 10 لغات", body: "يتبع لغة النظام، أو اختر لغة من التفضيلات." },
             { title: "خفيف وأصلي", body: "مكتوب بلغة Swift على Mac وبلغة C# على Windows. يعيش في شريط القوائم أو منطقة الإشعارات ويمكن تشغيله عند تسجيل الدخول." },
           ],
@@ -853,42 +865,28 @@ export function writeStored(key: string, value: string) {
   }
 }
 
-function detectLang(): Lang {
-  const codes = LANGS.map((l) => l.code);
-  const stored = readStored("klipski-lang") as Lang | null;
-  if (stored && codes.includes(stored)) return stored;
-  for (const pref of navigator.languages ?? [navigator.language]) {
-    const low = pref.toLowerCase();
-    if (low.startsWith("zh")) return "zh-Hans";
-    const base = low.split("-")[0] as Lang;
-    if (codes.includes(base)) return base;
-  }
-  return "en";
+export function langFromPath(pathname: string): Lang {
+  return LANGS.find((l) => l.path !== "/" && `${pathname}/`.startsWith(l.path))?.code ?? "en";
+}
+
+export function storeLang(lang: Lang) {
+  writeStored("klipski-lang", lang);
 }
 
 interface I18nValue {
   lang: Lang;
-  setLang: (l: Lang) => void;
   t: Dict;
 }
 
 const I18nContext = createContext<I18nValue | null>(null);
 
-export function I18nProvider({ children, initialLang }: { children: ReactNode; initialLang?: Lang }) {
-  const [lang, setLang] = useState<Lang>(() => initialLang ?? detectLang());
-
+export function I18nProvider({ children, lang }: { children: ReactNode; lang: Lang }) {
   useEffect(() => {
-    const dir = LANGS.find((l) => l.code === lang)?.dir ?? "ltr";
     document.documentElement.lang = lang;
-    document.documentElement.dir = dir;
-    writeStored("klipski-lang", lang);
+    document.documentElement.dir = LANGS.find((l) => l.code === lang)?.dir ?? "ltr";
   }, [lang]);
 
-  return (
-    <I18nContext.Provider value={{ lang, setLang, t: DICTS[lang] }}>
-      {children}
-    </I18nContext.Provider>
-  );
+  return <I18nContext.Provider value={{ lang, t: DICTS[lang] }}>{children}</I18nContext.Provider>;
 }
 
 export function useI18n(): I18nValue {

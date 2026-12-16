@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { SITE, detectOS, type OS } from "./lib/config";
-import { LANGS, readStored, useI18n, writeStored } from "./i18n";
+import { LANGS, readStored, storeLang, useI18n, writeStored } from "./i18n";
 import { Hero } from "./components/Hero";
 import { Features } from "./components/Features";
 import { Install } from "./components/Install";
@@ -15,7 +15,7 @@ function initialTheme(): Theme {
 }
 
 export default function App() {
-  const { t, lang, setLang } = useI18n();
+  const { t, lang } = useI18n();
   const [theme, setTheme] = useState<Theme>(initialTheme);
   const [os, setOs] = useState<OS>(() => detectOS() ?? "mac");
 
@@ -23,6 +23,12 @@ export default function App() {
     document.documentElement.dataset.theme = theme;
     writeStored("klipski-theme", theme);
   }, [theme]);
+
+  const changeLang = (code: string) => {
+    const next = LANGS.find((l) => l.code === code)!;
+    storeLang(next.code);
+    location.assign(next.path + location.hash);
+  };
 
   const nextLabel = theme === "dark" ? "Light mode" : "Dark mode";
 
@@ -56,7 +62,7 @@ export default function App() {
               <select
                 id="lang"
                 value={lang}
-                onChange={(e) => setLang(e.target.value as typeof lang)}
+                onChange={(e) => changeLang(e.target.value)}
                 aria-label="Language"
               >
                 {LANGS.map((l) => (

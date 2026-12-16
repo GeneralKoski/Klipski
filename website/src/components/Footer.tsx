@@ -1,8 +1,8 @@
 import { SITE } from "../lib/config";
-import { fmt, useI18n } from "../i18n";
+import { LANGS, fmt, storeLang, useI18n } from "../i18n";
 
 export function Footer() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   return (
     <footer className="footer">
       <div className="footer-inner">
@@ -17,6 +17,20 @@ export function Footer() {
           <a href={SITE.repo} target="_blank" rel="noreferrer noopener">
             GitHub
           </a>
+        </nav>
+        <nav className="footer-langs" aria-label="Language">
+          {LANGS.map((l) => (
+            <a
+              key={l.code}
+              href={l.path}
+              lang={l.code}
+              hrefLang={l.code}
+              aria-current={l.code === lang ? "page" : undefined}
+              onClick={() => storeLang(l.code)}
+            >
+              {l.label}
+            </a>
+          ))}
         </nav>
         <p className="footer-privacy">{t.footer.privacy}</p>
       </div>
