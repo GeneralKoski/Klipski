@@ -69,6 +69,8 @@ macOS e lo zip Windows (`Klipski_X.Y.Z_windows_x64.zip`, job `windows` dopo quel
 - Solo `/` rimanda alla lingua scelta (`klipski-lang`) o a quella del browser; gli altri indirizzi non rimandano mai.
 - La sitemap è già inviata in Search Console (proprietà di dominio `martin-trajkovski.it`). "klipski" da solo su Google è
   occupato da un portasci francese: puntare su "clipboard manager" e "alternativa a Clipy".
+- Testi arabi: scorciatoie con simboli e parole che iniziano con un punto (`⌘⇧V`, `.NET`) vanno tra `\u2066` e `\u2069`, altrimenti
+  si leggono al contrario.
 
 ## Note app macOS
 
@@ -162,7 +164,7 @@ macOS e lo zip Windows (`Klipski_X.Y.Z_windows_x64.zip`, job `windows` dopo quel
   e mouse simulati. Gira nel workflow "Windows UI" a ogni push che tocca `windows/` o `Resources/` e lascia le
   foto nell'artifact `ui-shots`. Prima di alzare la versione: push senza bump, aspettare che sia verde, guardare le foto.
 
-## Stato al 15/12/2026
+## Stato al 16/12/2026
 
 - 1.1.3 rilasciata il 01/12/2026 (prima release firmata e notarizzata). 1.1.4 mai
   pubblicata: la 1.1.5 è uscita subito per provare l'aggiornamento dalla 1.1.4 locale. 1.1.6 rilasciata il 01/12 con le scorciatoie per cartella, 1.1.7 con il ricontrollo al clic su aggiorna, 1.1.8 senza cache nel controllo, 1.1.9 il 03/12 con paginazione, nuove Impostazioni, menu
@@ -174,6 +176,8 @@ macOS e lo zip Windows (`Klipski_X.Y.Z_windows_x64.zip`, job `windows` dopo quel
 - 1.2.3 il 15/12/2026: su Mac due clic su "Controlla ora" non fanno più partire due aggiornamenti insieme (su
   Windows il blocco c'era già). Nessun'altra novità per Windows. Lo storico resta in chiaro sul disco, per scelta dell'utente.
 - 1.2.4 il 15/12/2026, solo Windows: l'anteprima delle immagini sta davanti ai menu, come già sul Mac (che resta alla 1.2.3).
+- Sito il 16/12/2026, senza release dell'app: pagine per lingua online, sitemap riletta da Google (10 pagine), indicizzazione
+  richiesta per `/` e `/it/`, Vite 8 (`npm audit` a 0). Da ricontrollare in Search Console a metà gennaio 2027.
 - Chrome ed Electron: non dichiarano il campo attivo finché la loro accessibilità è spenta.
   Con "Apri dove sto scrivendo" attivo, quando un'app passa in primo piano
   `Paster.enableAccessibility` imposta `AXManualAccessibility` (Electron; le app native lo
