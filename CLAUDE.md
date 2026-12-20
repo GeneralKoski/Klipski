@@ -196,6 +196,10 @@ macOS e lo zip Windows (`Klipski_X.Y.Z_windows_x64.zip`, job `windows` dopo quel
   Novità dopo l'aggiornamento automatico vero, sul Mac (dalla 1.2.3) e su Windows (dalla 1.2.4).
 - 1.2.6 il 20/12/2026, Mac e Windows: storico completo delle Novità dalla 1.0.2, riga "Modifiche solo per..." per le
   versioni dell'altro sistema, finestra senza barre e con l'ombra in fondo (sul Mac con barre sempre visibili scorreva di lato).
+- 1.2.7 il 20/12/2026, correzione solo Mac (Windows stessa build con la riga "solo per Mac"): nella 1.2.6 le Novità non andavano
+  a capo. La CI compila con l'SDK di macOS 15.5 (runner `macos-15`), più vecchio di quello locale, e lì l'autoresizing in larghezza
+  di una NSTextView dentro una NSScrollView le sommava la larghezza della clip view (424 → 848). Le prove locali di finestre AppKit
+  vanno fatte anche linkando con `-Xlinker -platform_version -Xlinker macos -Xlinker 14.0 -Xlinker 15.5`.
 - Chrome ed Electron: non dichiarano il campo attivo finché la loro accessibilità è spenta.
   Con "Apri dove sto scrivendo" attivo, quando un'app passa in primo piano
   `Paster.enableAccessibility` imposta `AXManualAccessibility` (Electron; le app native lo
