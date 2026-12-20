@@ -174,7 +174,7 @@ macOS e lo zip Windows (`Klipski_X.Y.Z_windows_x64.zip`, job `windows` dopo quel
   e mouse simulati. Gira nel workflow "Windows UI" a ogni push che tocca `windows/` o `Resources/` e lascia le
   foto nell'artifact `ui-shots`. Prima di alzare la versione: push senza bump, aspettare che sia verde, guardare le foto.
 
-## Stato al 16/12/2026
+## Stato al 20/12/2026
 
 - 1.1.3 rilasciata il 01/12/2026 (prima release firmata e notarizzata). 1.1.4 mai
   pubblicata: la 1.1.5 è uscita subito per provare l'aggiornamento dalla 1.1.4 locale. 1.1.6 rilasciata il 01/12 con le scorciatoie per cartella, 1.1.7 con il ricontrollo al clic su aggiorna, 1.1.8 senza cache nel controllo, 1.1.9 il 03/12 con paginazione, nuove Impostazioni, menu
@@ -188,6 +188,9 @@ macOS e lo zip Windows (`Klipski_X.Y.Z_windows_x64.zip`, job `windows` dopo quel
 - 1.2.4 il 15/12/2026, solo Windows: l'anteprima delle immagini sta davanti ai menu, come già sul Mac (che resta alla 1.2.3).
 - Sito il 16/12/2026, senza release dell'app: pagine per lingua online, sitemap riletta da Google (10 pagine), indicizzazione
   richiesta per `/` e `/it/`, Vite 8 (`npm audit` a 0). Da ricontrollare in Search Console a metà gennaio 2027.
+- 1.2.5 il 20/12/2026, Mac e Windows: finestra Novità dopo l'aggiornamento (anche da Impostazioni › Generale) e dialogo della
+  scorciatoia per cartella già in ascolto. `build.sh` è tornato al numero comune. Da verificare dall'utente: la finestra
+  Novità dopo l'aggiornamento automatico vero, sul Mac (dalla 1.2.3) e su Windows (dalla 1.2.4).
 - Chrome ed Electron: non dichiarano il campo attivo finché la loro accessibilità è spenta.
   Con "Apri dove sto scrivendo" attivo, quando un'app passa in primo piano
   `Paster.enableAccessibility` imposta `AXManualAccessibility` (Electron; le app native lo
@@ -198,8 +201,7 @@ macOS e lo zip Windows (`Klipski_X.Y.Z_windows_x64.zip`, job `windows` dopo quel
 - VS Code non dichiara il campo nemmeno con `AXManualAccessibility`: lì il menu va al mouse.
 - Windows: l'utente lo usa ogni giorno; dalla 1.2.0 si aggiorna da solo. La 1.2.3 l'ha provata sul suo PC: tutto a
   posto tranne l'anteprima delle immagini, corretta nella 1.2.4.
-- Da fare alla prossima release Mac: riportare `build.sh` al numero comune. Fino ad allora i Mac sotto la 1.2.3 non si
-  aggiornano da soli, perché l'ultima release non ha il DMG. Idea proposta, non decisa: copia automatica degli snippet
-  prima di un'eliminazione, con "Annulla" (il 15/12 l'utente ha perso una cartella per sbaglio).
+- Idee scartate dall'utente il 20/12/2026: annulla dopo un'eliminazione, voci fissate, app escluse, variabili negli snippet.
+  Incolla con formattazione c'era ed è stato tolto perché non gli piaceva.
 - Firma: dal 01/12/2026 Developer ID Dieffetech + notarizzazione (vedi sezione Release),
   esito "Notarized Developer ID". La prima release firmata dalla CI è stata la 1.1.3.
