@@ -435,18 +435,20 @@ static class Tests
               { "version": "1.3.0", "items": [ { "it": "tre", "en": "three" } ] },
               { "version": "1.2.6", "items": [ { "os": "mac", "it": "solo mac", "en": "mac only" } ] },
               { "version": "1.2.5", "items": [ { "it": "cinque", "en": "five" }, { "os": "windows", "it": "win", "en": "win" } ] },
-              { "version": "1.2.4", "items": [ { "it": "quattro", "en": "four" } ] }
+              { "version": "1.2.4", "items": [ { "it": "quattro", "en": "four" } ] },
+              { "version": "1.0.0", "items": [ { "os": "mac", "it": "prima del client Windows", "en": "before Windows" } ] }
             ]
             """);
         string Show(List<WhatsNew.Release> releases) => string.Join(" ", releases.Select(r => $"{r.Version}:{string.Join(",", r.Items)}"));
-        Check(Show(WhatsNew.Parse(json, new Version(1, 2, 4), new Version(1, 3, 0), "it")) == "1.3.0:tre 1.2.5:cinque,win",
-              "dalla 1.2.4 alla 1.3.0 anche la 1.2.5 saltata, senza le voci solo Mac");
-        Check(Show(WhatsNew.Parse(json, new Version(1, 2, 5), new Version(1, 2, 6), "it")) == "", "una versione solo Mac non mostra nulla");
-        Check(Show(WhatsNew.Parse(json, new Version(1, 3, 0), new Version(1, 3, 0), "it")) == "", "nessuna novità senza aggiornamento");
-        Check(Show(WhatsNew.Parse(json, null, new Version(1, 2, 5), "ja")) == "1.2.5:five,win 1.2.4:four", "tutte fino a quella installata, in inglese se manca la lingua");
+        Check(Show(WhatsNew.Parse(json, new Version(1, 2, 4), new Version(1, 3, 0), "it", "M")) == "1.3.0:tre 1.2.6:M 1.2.5:cinque,win",
+              "dalla 1.2.4 alla 1.3.0 anche le versioni saltate, senza le voci solo Mac");
+        Check(Show(WhatsNew.Parse(json, new Version(1, 2, 5), new Version(1, 2, 6), "it", "M")) == "1.2.6:M", "una versione solo Mac lo dice");
+        Check(Show(WhatsNew.Parse(json, new Version(1, 3, 0), new Version(1, 3, 0), "it", "M")) == "", "nessuna novità senza aggiornamento");
+        Check(Show(WhatsNew.Parse(json, null, new Version(1, 2, 5), "ja", "M")) == "1.2.5:five,win 1.2.4:four",
+              "tutte fino a quella installata, in inglese se manca la lingua, niente prima del client Windows");
         using var stream = new MemoryStream();
         typeof(WhatsNew).Assembly.GetManifestResourceStream("changelog.json")!.CopyTo(stream);
-        var real = WhatsNew.Parse(stream.ToArray(), null, new Version(99, 0), "ar");
+        var real = WhatsNew.Parse(stream.ToArray(), null, new Version(99, 0), "ar", "M");
         Check(real.Count > 0 && real.All(r => r.Items.Count > 0), "changelog.json vero leggibile");
     }
 

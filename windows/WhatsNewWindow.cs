@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Interop;
+using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
 namespace Klipski;
@@ -57,7 +58,9 @@ sealed class WhatsNewWindow : Window
                 notes.Children.Add(row);
             }
         }
-        var scroll = new ScrollViewer { Content = notes, MaxHeight = 380, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Margin = new Thickness(0, 16, 0, 0) };
+        var scroll = new ScrollViewer { Content = notes, MaxHeight = 380, VerticalScrollBarVisibility = ScrollBarVisibility.Hidden, Margin = new Thickness(0, 16, 0, 0) };
+        // L'ombra in fondo dice che c'è altro sotto: sparisce arrivati in fondo.
+        scroll.ScrollChanged += (_, _) => scroll.OpacityMask = scroll.VerticalOffset < scroll.ScrollableHeight - 1 ? Fade(scroll.ActualHeight) : null;
 
         var ok = new Button { Content = Loc.L("OK"), IsDefault = true, IsCancel = true, MinWidth = 140, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 20, 0, 0) };
         ok.SetResourceReference(StyleProperty, "AccentButton");
@@ -67,4 +70,9 @@ sealed class WhatsNewWindow : Window
         foreach (var child in new FrameworkElement[] { title, scroll, ok }) stack.Children.Add(child);
         return stack;
     }
+
+    private static Brush Fade(double height) => new LinearGradientBrush(new GradientStopCollection
+    {
+        new(Colors.Black, 0), new(Colors.Black, Math.Max(0, 1 - 36 / Math.Max(height, 1))), new(Colors.Transparent, 1)
+    }, new Point(0, 0), new Point(0, 1));
 }

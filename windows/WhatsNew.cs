@@ -15,17 +15,15 @@ static class WhatsNew
         if (stream == null) return new();
         using var reader = new MemoryStream();
         stream.CopyTo(reader);
-        return Parse(reader.ToArray(), after, Updater.CurrentVersion, Loc.Code);
+        return Parse(reader.ToArray(), after, Updater.CurrentVersion, Loc.Code, Loc.L("Modifiche solo per Mac"));
     }
 
-    public static List<Release> Parse(byte[] json, Version? after, Version current, string language)
+    /// Una versione uscita solo per Mac compare con la riga `macOnly`; quelle prima della prima versione Windows no.
+    public static List<Release> Parse(byte[] json, Version? after, Version current, string language, string macOnly)
     {
-        var result = new List<Release>();
         using var document = JsonDocument.Parse(json);
-        foreach (var entry in document.RootElement.EnumerateArray())
+        var entries = document.RootElement.EnumerateArray().Select(entry =>
         {
-            var version = Version.Parse(entry.GetProperty("version").GetString()!);
-            if (version > current || (after != null && version <= after)) continue;
             var items = new List<string>();
             foreach (var item in entry.GetProperty("items").EnumerateArray())
             {
@@ -33,8 +31,12 @@ static class WhatsNew
                 if ((item.TryGetProperty(language, out var text) || item.TryGetProperty("en", out text)) && text.GetString() is { } value)
                     items.Add(value);
             }
-            if (items.Count > 0) result.Add(new Release(version, items));
-        }
-        return result;
+            return new Release(Version.Parse(entry.GetProperty("version").GetString()!), items);
+        }).ToList();
+        var oldest = entries.FindLastIndex(r => r.Items.Count > 0);
+        return entries.Take(oldest + 1)
+            .Where(r => r.Version <= current && (after == null || r.Version > after))
+            .Select(r => r.Items.Count > 0 ? r : r with { Items = new List<string> { macOnly } })
+            .ToList();
     }
 }

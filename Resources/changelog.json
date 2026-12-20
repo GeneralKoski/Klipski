@@ -1,5 +1,46 @@
 [
   {
+    "version": "1.2.6",
+    "items": [
+      {
+        "it": "Le Novità partono dalla prima versione di Klipski, e un'ombra in fondo dice quando c'è altro da leggere.",
+        "en": "What's new now goes back to the first version of Klipski, and a shadow at the bottom shows when there is more to read.",
+        "es": "Las novedades empiezan desde la primera versión de Klipski, y una sombra abajo indica cuando hay más para leer.",
+        "fr": "Les nouveautés remontent à la première version de Klipski, et une ombre en bas indique qu'il reste à lire.",
+        "de": "Die Neuerungen reichen bis zur ersten Version von Klipski zurück, und ein Schatten unten zeigt, wenn noch mehr folgt.",
+        "pt": "As novidades começam na primeira versão do Klipski, e uma sombra embaixo indica quando há mais para ler.",
+        "ru": "«Что нового» теперь начинается с первой версии Klipski, а тень внизу показывает, что ниже есть ещё текст.",
+        "ja": "新機能の一覧が Klipski の最初のバージョンからさかのぼって表示され、続きがあるときは下端に影が出ます。",
+        "zh-Hans": "新功能列表从 Klipski 的第一个版本开始，底部的阴影会提示下面还有内容。",
+        "ar": "تبدأ قائمة الجديد من أول إصدار لكليبسكي، ويدل ظل في الأسفل على وجود المزيد للقراءة."
+      },
+      {
+        "it": "Le versioni uscite solo per l'altro sistema compaiono con una riga che lo dice.",
+        "en": "Versions released only for the other system are listed with a line that says so.",
+        "es": "Las versiones publicadas solo para el otro sistema aparecen con una línea que lo indica.",
+        "fr": "Les versions sorties uniquement pour l'autre système apparaissent avec une ligne qui le précise.",
+        "de": "Versionen, die nur für das andere System erschienen sind, werden mit einem entsprechenden Hinweis aufgeführt.",
+        "pt": "As versões lançadas só para o outro sistema aparecem com uma linha que avisa isso.",
+        "ru": "Версии, вышедшие только для другой системы, отмечены соответствующей строкой.",
+        "ja": "もう一方のシステム専用に公開されたバージョンも、その旨を示す一行とともに表示されます。",
+        "zh-Hans": "仅为另一系统发布的版本也会列出，并注明这一点。",
+        "ar": "تظهر الإصدارات الخاصة بالنظام الآخر فقط مع سطر يوضح ذلك."
+      },
+      {
+        "it": "La finestra Novità non scorre più di lato quando le barre di scorrimento sono sempre visibili.",
+        "en": "The What's new window no longer scrolls sideways when scroll bars are always shown.",
+        "es": "La ventana de novedades ya no se desplaza de lado cuando las barras de desplazamiento están siempre visibles.",
+        "fr": "La fenêtre des nouveautés ne défile plus sur le côté quand les barres de défilement sont toujours affichées.",
+        "de": "Das Fenster „Neu in Klipski“ scrollt nicht mehr seitlich, wenn Rollbalken immer angezeigt werden.",
+        "pt": "A janela de novidades não rola mais para o lado quando as barras de rolagem estão sempre visíveis.",
+        "ru": "Окно «Что нового» больше не прокручивается вбок, когда полосы прокрутки показываются всегда.",
+        "ja": "スクロールバーを常に表示する設定でも、新機能のウインドウが横にスクロールしなくなりました。",
+        "zh-Hans": "当滚动条设为始终显示时，新功能窗口不再横向滚动。",
+        "ar": "لم تعد نافذة الجديد تتمرر جانبيًا عندما تكون أشرطة التمرير ظاهرة دائمًا."
+      }
+    ]
+  },
+  {
     "version": "1.2.5",
     "items": [
       {
@@ -188,6 +229,321 @@
         "ja": "Windows 版 Klipski が Mac 版と同じ機能になりました。ページ、ショートカット付きフォルダー、新しい設定、自動アップデート、Clipy からの読み込み。",
         "zh-Hans": "Windows 版 Klipski 拥有与 Mac 版相同的功能：分页、带快捷键的文件夹、新的设置、自动更新以及从 Clipy 导入。",
         "ar": "كليبسكي لنظام Windows يقدم الآن ميزات Mac نفسها: الصفحات، والمجلدات مع الاختصارات، والإعدادات الجديدة، والتحديث التلقائي، والاستيراد من Clipy."
+      }
+    ]
+  },
+  {
+    "version": "1.1.9",
+    "items": [
+      {
+        "os": "mac",
+        "it": "La cronologia dei testi è divisa in pagine, ognuna con una ricerca che guarda in tutto lo storico.",
+        "en": "Text history is split into pages, each with a search that looks through the whole history.",
+        "es": "El historial de textos se divide en páginas, cada una con una búsqueda en todo el historial.",
+        "fr": "L'historique des textes est divisé en pages, chacune avec une recherche dans tout l'historique.",
+        "de": "Der Textverlauf ist in Seiten aufgeteilt, jede mit einer Suche im gesamten Verlauf.",
+        "pt": "O histórico de textos é dividido em páginas, cada uma com uma busca em todo o histórico.",
+        "ru": "История текстов разбита на страницы, и на каждой есть поиск по всей истории.",
+        "ja": "テキストの履歴がページに分かれ、各ページから履歴全体を検索できます。",
+        "zh-Hans": "文本历史分为多页，每页都能搜索全部历史。",
+        "ar": "يُقسَّم سجل النصوص إلى صفحات، ولكل صفحة بحث يشمل السجل كله."
+      },
+      {
+        "os": "mac",
+        "it": "Nuove Impostazioni con barra laterale: Generale, Cronologia, Snippet e Backup.",
+        "en": "New Settings with a sidebar: General, History, Snippets and Backup.",
+        "es": "Nuevos Ajustes con barra lateral: General, Historial, Snippets y Copia de seguridad.",
+        "fr": "Nouveaux Réglages avec barre latérale : Général, Historique, Snippets et Sauvegarde.",
+        "de": "Neue Einstellungen mit Seitenleiste: Allgemein, Verlauf, Snippets und Backup.",
+        "pt": "Novos Ajustes com barra lateral: Geral, Histórico, Snippets e Backup.",
+        "ru": "Новые настройки с боковой панелью: Основные, История, Сниппеты и Резервная копия.",
+        "ja": "サイドバー付きの新しい設定：一般、履歴、スニペット、バックアップ。",
+        "zh-Hans": "全新的设置窗口，带侧边栏：通用、历史、片段和备份。",
+        "ar": "إعدادات جديدة بشريط جانبي: عام، والسجل، والمقتطفات، والنسخ الاحتياطي."
+      },
+      {
+        "os": "mac",
+        "it": "Aggiornamento automatico: le versioni nuove si installano da sole.",
+        "en": "Automatic updates: new versions install by themselves.",
+        "es": "Actualización automática: las versiones nuevas se instalan solas.",
+        "fr": "Mise à jour automatique : les nouvelles versions s'installent toutes seules.",
+        "de": "Automatische Updates: Neue Versionen installieren sich von selbst.",
+        "pt": "Atualização automática: as novas versões se instalam sozinhas.",
+        "ru": "Автообновление: новые версии устанавливаются сами.",
+        "ja": "自動アップデート：新しいバージョンが自動でインストールされます。",
+        "zh-Hans": "自动更新：新版本会自动安装。",
+        "ar": "تحديث تلقائي: تُثبَّت الإصدارات الجديدة من تلقاء نفسها."
+      }
+    ]
+  },
+  {
+    "version": "1.1.8",
+    "items": [
+      {
+        "os": "mac",
+        "it": "Il controllo degli aggiornamenti vede subito le versioni appena uscite.",
+        "en": "The update check finds newly released versions right away.",
+        "es": "La comprobación de actualizaciones encuentra al instante las versiones recién publicadas.",
+        "fr": "La vérification des mises à jour trouve aussitôt les versions qui viennent de sortir.",
+        "de": "Die Update-Prüfung findet neu erschienene Versionen sofort.",
+        "pt": "A verificação de atualizações encontra na hora as versões recém-lançadas.",
+        "ru": "Проверка обновлений сразу находит только что вышедшие версии.",
+        "ja": "アップデートの確認で、公開されたばかりのバージョンをすぐに見つけます。",
+        "zh-Hans": "检查更新时能立即发现刚发布的版本。",
+        "ar": "يعثر التحقق من التحديثات فورًا على الإصدارات المنشورة حديثًا."
+      }
+    ]
+  },
+  {
+    "version": "1.1.6",
+    "items": [
+      {
+        "os": "mac",
+        "it": "Ogni cartella di snippet può avere la sua scorciatoia, che la apre direttamente.",
+        "en": "Each snippet folder can have its own shortcut that opens it directly.",
+        "es": "Cada carpeta de snippets puede tener su propio atajo, que la abre directamente.",
+        "fr": "Chaque dossier de snippets peut avoir son raccourci, qui l'ouvre directement.",
+        "de": "Jeder Snippet-Ordner kann einen eigenen Kurzbefehl haben, der ihn direkt öffnet.",
+        "pt": "Cada pasta de snippets pode ter seu próprio atalho, que a abre diretamente.",
+        "ru": "У каждой папки сниппетов может быть своё сочетание клавиш, открывающее её сразу.",
+        "ja": "スニペットのフォルダーごとに、直接開くショートカットを設定できます。",
+        "zh-Hans": "每个片段文件夹都可以有自己的快捷键，直接打开它。",
+        "ar": "يمكن أن يكون لكل مجلد مقتطفات اختصار خاص يفتحه مباشرة."
+      }
+    ]
+  },
+  {
+    "version": "1.1.5",
+    "items": [
+      {
+        "os": "mac",
+        "it": "Aggiornamenti dall'app: il menu avvisa quando c'è una versione nuova e la installa.",
+        "en": "Updates from the app: the menu tells you when a new version is out and installs it.",
+        "es": "Actualizaciones desde la app: el menú avisa cuando hay una versión nueva y la instala.",
+        "fr": "Mises à jour depuis l'app : le menu signale une nouvelle version et l'installe.",
+        "de": "Updates aus der App: Das Menü meldet eine neue Version und installiert sie.",
+        "pt": "Atualizações pelo app: o menu avisa quando há uma versão nova e a instala.",
+        "ru": "Обновления из приложения: меню сообщает о новой версии и устанавливает её.",
+        "ja": "アプリからアップデート：新しいバージョンが出るとメニューで知らせ、インストールします。",
+        "zh-Hans": "应用内更新：有新版本时菜单会提示并安装。",
+        "ar": "التحديث من التطبيق: تنبهك القائمة إلى الإصدار الجديد وتثبّته."
+      },
+      {
+        "os": "mac",
+        "it": "La scorciatoia apre e chiude il menu, e a menu aperto ⌘V apre le impostazioni.",
+        "en": "The shortcut opens and closes the menu, and with the menu open ⌘V opens the settings.",
+        "es": "El atajo abre y cierra el menú, y con el menú abierto ⌘V abre los ajustes.",
+        "fr": "Le raccourci ouvre et ferme le menu, et menu ouvert ⌘V ouvre les réglages.",
+        "de": "Der Kurzbefehl öffnet und schließt das Menü, bei offenem Menü öffnet ⌘V die Einstellungen.",
+        "pt": "O atalho abre e fecha o menu, e com o menu aberto ⌘V abre os ajustes.",
+        "ru": "Сочетание клавиш открывает и закрывает меню, а при открытом меню ⌘V открывает настройки.",
+        "ja": "ショートカットでメニューを開閉でき、メニューを開いた状態で ⌘V を押すと設定が開きます。",
+        "zh-Hans": "快捷键可打开和关闭菜单，菜单打开时按 ⌘V 打开设置。",
+        "ar": "يفتح الاختصار القائمة ويغلقها، ومع فتح القائمة يفتح \u2066⌘V\u2069 الإعدادات."
+      }
+    ]
+  },
+  {
+    "version": "1.1.3",
+    "items": [
+      {
+        "os": "mac",
+        "it": "Nuova opzione «Apri dove sto scrivendo»: il menu compare al cursore di testo, anche in Chrome e nelle app Electron.",
+        "en": "New “Open where I'm typing” option: the menu appears at the text cursor, in Chrome and Electron apps too.",
+        "es": "Nueva opción «Abrir donde escribo»: el menú aparece en el cursor de texto, también en Chrome y en las apps Electron.",
+        "fr": "Nouvelle option « Ouvrir là où j'écris » : le menu apparaît au curseur de texte, aussi dans Chrome et les apps Electron.",
+        "de": "Neue Option „Dort öffnen, wo ich schreibe“: Das Menü erscheint am Textcursor, auch in Chrome und Electron-Apps.",
+        "pt": "Nova opção “Abrir onde estou digitando”: o menu aparece no cursor de texto, também no Chrome e em apps Electron.",
+        "ru": "Новый параметр «Открывать там, где я печатаю»: меню появляется у текстового курсора, в том числе в Chrome и приложениях Electron.",
+        "ja": "新しいオプション「入力中の場所で開く」：Chrome や Electron アプリでも、メニューがテキストカーソルの位置に表示されます。",
+        "zh-Hans": "新选项“在输入处打开”：菜单出现在文本光标处，Chrome 和 Electron 应用中也一样。",
+        "ar": "خيار جديد «افتح حيث أكتب»: تظهر القائمة عند مؤشر الكتابة، حتى في Chrome وتطبيقات Electron."
+      },
+      {
+        "os": "mac",
+        "it": "Klipski è firmato e verificato da Apple: si apre senza avvisi.",
+        "en": "Klipski is signed and notarized by Apple: it opens without warnings.",
+        "es": "Klipski está firmado y verificado por Apple: se abre sin avisos.",
+        "fr": "Klipski est signé et notarié par Apple : il s'ouvre sans avertissement.",
+        "de": "Klipski ist signiert und von Apple beglaubigt: Es öffnet sich ohne Warnungen.",
+        "pt": "O Klipski é assinado e verificado pela Apple: abre sem avisos.",
+        "ru": "Klipski подписан и заверен Apple: открывается без предупреждений.",
+        "ja": "Klipski は署名され Apple の公証を受けたので、警告なしで開けます。",
+        "zh-Hans": "Klipski 已签名并经过 Apple 公证：打开时不再出现警告。",
+        "ar": "كليبسكي موقَّع وموثَّق من Apple: يُفتح دون تحذيرات."
+      },
+      {
+        "os": "windows",
+        "it": "La scorciatoia apre il menu al cursore di testo, o al mouse se non c'è.",
+        "en": "The shortcut opens the menu at the text cursor, or at the mouse when there is none.",
+        "es": "El atajo abre el menú en el cursor de texto, o en el ratón si no lo hay.",
+        "fr": "Le raccourci ouvre le menu au curseur de texte, ou à la souris s'il n'y en a pas.",
+        "de": "Der Kurzbefehl öffnet das Menü am Textcursor oder, falls keiner da ist, an der Maus.",
+        "pt": "O atalho abre o menu no cursor de texto, ou no mouse se não houver.",
+        "ru": "Сочетание клавиш открывает меню у текстового курсора, а если его нет, у указателя мыши.",
+        "ja": "ショートカットでメニューがテキストカーソルの位置に開きます。カーソルがない場合はマウスの位置です。",
+        "zh-Hans": "快捷键会在文本光标处打开菜单，没有光标时在鼠标处打开。",
+        "ar": "يفتح الاختصار القائمة عند مؤشر الكتابة، أو عند الماوس إن لم يوجد."
+      }
+    ]
+  },
+  {
+    "version": "1.1.1",
+    "items": [
+      {
+        "os": "windows",
+        "it": "Come scorciatoia puoi usare anche Win+V.",
+        "en": "You can also use Win+V as the shortcut.",
+        "es": "También puedes usar Win+V como atajo.",
+        "fr": "Vous pouvez aussi utiliser Win+V comme raccourci.",
+        "de": "Du kannst auch Win+V als Kurzbefehl verwenden.",
+        "pt": "Você também pode usar Win+V como atalho.",
+        "ru": "В качестве сочетания можно использовать и Win+V.",
+        "ja": "ショートカットに Win+V も使えます。",
+        "zh-Hans": "也可以把 Win+V 设为快捷键。",
+        "ar": "يمكنك أيضًا استخدام Win+V اختصارًا."
+      }
+    ]
+  },
+  {
+    "version": "1.1.0",
+    "items": [
+      {
+        "os": "windows",
+        "it": "Prima versione per Windows: cronologia di testi e immagini, snippet a cartelle, scorciatoia globale e incolla automatico.",
+        "en": "First version for Windows: text and image history, snippet folders, a global shortcut and auto-paste.",
+        "es": "Primera versión para Windows: historial de textos e imágenes, snippets en carpetas, atajo global y pegado automático.",
+        "fr": "Première version pour Windows : historique des textes et images, snippets en dossiers, raccourci global et collage automatique.",
+        "de": "Erste Version für Windows: Text- und Bildverlauf, Snippet-Ordner, globaler Kurzbefehl und automatisches Einfügen.",
+        "pt": "Primeira versão para Windows: histórico de textos e imagens, snippets em pastas, atalho global e colagem automática.",
+        "ru": "Первая версия для Windows: история текстов и изображений, папки сниппетов, глобальное сочетание клавиш и автовставка.",
+        "ja": "Windows 版の最初のバージョン：テキストと画像の履歴、フォルダー別スニペット、グローバルショートカット、自動貼り付け。",
+        "zh-Hans": "Windows 版首个版本：文本和图片历史、文件夹片段、全局快捷键和自动粘贴。",
+        "ar": "أول إصدار لنظام Windows: سجل النصوص والصور، ومقتطفات في مجلدات، واختصار عام، ولصق تلقائي."
+      }
+    ]
+  },
+  {
+    "version": "1.0.9",
+    "items": [
+      {
+        "os": "mac",
+        "it": "Il testo si incolla sempre senza formattazione.",
+        "en": "Text is always pasted without formatting.",
+        "es": "El texto se pega siempre sin formato.",
+        "fr": "Le texte est toujours collé sans mise en forme.",
+        "de": "Text wird immer ohne Formatierung eingefügt.",
+        "pt": "O texto é sempre colado sem formatação.",
+        "ru": "Текст всегда вставляется без форматирования.",
+        "ja": "テキストは常に書式なしで貼り付けられます。",
+        "zh-Hans": "文本始终以无格式方式粘贴。",
+        "ar": "يُلصق النص دائمًا دون تنسيق."
+      },
+      {
+        "os": "mac",
+        "it": "Snippet e cartelle si possono eliminare e riordinare.",
+        "en": "Snippets and folders can be deleted and reordered.",
+        "es": "Los snippets y las carpetas se pueden eliminar y reordenar.",
+        "fr": "Les snippets et les dossiers peuvent être supprimés et réordonnés.",
+        "de": "Snippets und Ordner lassen sich löschen und neu ordnen.",
+        "pt": "Snippets e pastas podem ser excluídos e reordenados.",
+        "ru": "Сниппеты и папки можно удалять и менять местами.",
+        "ja": "スニペットとフォルダーを削除したり並べ替えたりできます。",
+        "zh-Hans": "片段和文件夹可以删除和重新排序。",
+        "ar": "يمكن حذف المقتطفات والمجلدات وإعادة ترتيبها."
+      }
+    ]
+  },
+  {
+    "version": "1.0.8",
+    "items": [
+      {
+        "os": "mac",
+        "it": "Navigazione del menu da tastiera più affidabile.",
+        "en": "More reliable keyboard navigation in the menu.",
+        "es": "Navegación del menú con el teclado más fiable.",
+        "fr": "Navigation au clavier dans le menu plus fiable.",
+        "de": "Zuverlässigere Tastaturnavigation im Menü.",
+        "pt": "Navegação do menu pelo teclado mais confiável.",
+        "ru": "Более надёжная навигация по меню с клавиатуры.",
+        "ja": "メニューのキーボード操作がより確実になりました。",
+        "zh-Hans": "菜单的键盘导航更加可靠。",
+        "ar": "تنقّل أكثر موثوقية في القائمة من لوحة المفاتيح."
+      }
+    ]
+  },
+  {
+    "version": "1.0.6",
+    "items": [
+      {
+        "os": "mac",
+        "it": "Con le frecce dall'ultima voce del menu si torna alla prima, e viceversa.",
+        "en": "With the arrow keys, going past the last menu item brings you back to the first, and vice versa.",
+        "es": "Con las flechas, desde el último elemento del menú se vuelve al primero, y viceversa.",
+        "fr": "Avec les flèches, après le dernier élément du menu on revient au premier, et inversement.",
+        "de": "Mit den Pfeiltasten geht es vom letzten Menüeintrag zurück zum ersten und umgekehrt.",
+        "pt": "Com as setas, do último item do menu você volta ao primeiro, e vice-versa.",
+        "ru": "Стрелками с последнего пункта меню можно перейти на первый, и наоборот.",
+        "ja": "矢印キーでメニューの最後の項目から最初の項目へ、またその逆へ移動できます。",
+        "zh-Hans": "用方向键从菜单最后一项可回到第一项，反之亦然。",
+        "ar": "بالأسهم تعود من آخر عنصر في القائمة إلى الأول، والعكس."
+      },
+      {
+        "os": "mac",
+        "it": "Gli snippet incollati finiscono anche nella cronologia, e un'immagine ricopiata torna in cima.",
+        "en": "Pasted snippets also go into the history, and a copied-again image moves back to the top.",
+        "es": "Los snippets pegados también van al historial, y una imagen copiada de nuevo vuelve arriba.",
+        "fr": "Les snippets collés vont aussi dans l'historique, et une image recopiée remonte en tête.",
+        "de": "Eingefügte Snippets landen auch im Verlauf, und ein erneut kopiertes Bild rückt wieder nach oben.",
+        "pt": "Os snippets colados também vão para o histórico, e uma imagem copiada de novo volta ao topo.",
+        "ru": "Вставленные сниппеты тоже попадают в историю, а снова скопированное изображение поднимается наверх.",
+        "ja": "貼り付けたスニペットも履歴に入り、もう一度コピーした画像は一番上に戻ります。",
+        "zh-Hans": "粘贴的片段也会进入历史，再次复制的图片会回到顶部。",
+        "ar": "تدخل المقتطفات الملصقة السجل أيضًا، وتعود الصورة المنسوخة مجددًا إلى الأعلى."
+      },
+      {
+        "os": "mac",
+        "it": "L'anteprima delle immagini si adatta allo schermo.",
+        "en": "The image preview fits the screen.",
+        "es": "La vista previa de las imágenes se ajusta a la pantalla.",
+        "fr": "L'aperçu des images s'adapte à l'écran.",
+        "de": "Die Bildvorschau passt sich dem Bildschirm an.",
+        "pt": "A pré-visualização das imagens se ajusta à tela.",
+        "ru": "Просмотр изображений подстраивается под размер экрана.",
+        "ja": "画像のプレビューが画面に合わせて表示されます。",
+        "zh-Hans": "图片预览会适应屏幕大小。",
+        "ar": "تتلاءم معاينة الصور مع حجم الشاشة."
+      }
+    ]
+  },
+  {
+    "version": "1.0.2",
+    "items": [
+      {
+        "os": "mac",
+        "it": "Prima versione: cronologia di testi e immagini, snippet a cartelle, scorciatoia globale e incolla automatico.",
+        "en": "First version: text and image history, snippet folders, a global shortcut and auto-paste.",
+        "es": "Primera versión: historial de textos e imágenes, snippets en carpetas, atajo global y pegado automático.",
+        "fr": "Première version : historique des textes et images, snippets en dossiers, raccourci global et collage automatique.",
+        "de": "Erste Version: Text- und Bildverlauf, Snippet-Ordner, globaler Kurzbefehl und automatisches Einfügen.",
+        "pt": "Primeira versão: histórico de textos e imagens, snippets em pastas, atalho global e colagem automática.",
+        "ru": "Первая версия: история текстов и изображений, папки сниппетов, глобальное сочетание клавиш и автовставка.",
+        "ja": "最初のバージョン：テキストと画像の履歴、フォルダー別スニペット、グローバルショートカット、自動貼り付け。",
+        "zh-Hans": "首个版本：文本和图片历史、文件夹片段、全局快捷键和自动粘贴。",
+        "ar": "الإصدار الأول: سجل النصوص والصور، ومقتطفات في مجلدات، واختصار عام، ولصق تلقائي."
+      },
+      {
+        "os": "mac",
+        "it": "Ricerca nella cronologia, anteprima delle immagini, password oscurate, backup dei dati e importazione da Clipy, in 10 lingue.",
+        "en": "History search, image preview, hidden passwords, data backup and Clipy import, in 10 languages.",
+        "es": "Búsqueda en el historial, vista previa de imágenes, contraseñas ocultas, copia de seguridad e importación de Clipy, en 10 idiomas.",
+        "fr": "Recherche dans l'historique, aperçu des images, mots de passe masqués, sauvegarde des données et import Clipy, en 10 langues.",
+        "de": "Suche im Verlauf, Bildvorschau, verborgene Passwörter, Datensicherung und Clipy-Import, in 10 Sprachen.",
+        "pt": "Busca no histórico, pré-visualização de imagens, senhas ocultas, backup dos dados e importação do Clipy, em 10 idiomas.",
+        "ru": "Поиск по истории, просмотр изображений, скрытые пароли, резервное копирование и импорт из Clipy, на 10 языках.",
+        "ja": "履歴の検索、画像のプレビュー、パスワードの非表示、データのバックアップ、Clipy からの読み込み。10 言語に対応。",
+        "zh-Hans": "历史搜索、图片预览、密码隐藏、数据备份和从 Clipy 导入，支持 10 种语言。",
+        "ar": "البحث في السجل، ومعاينة الصور، وإخفاء كلمات المرور، والنسخ الاحتياطي، والاستيراد من Clipy، بعشر لغات."
       }
     ]
   }
