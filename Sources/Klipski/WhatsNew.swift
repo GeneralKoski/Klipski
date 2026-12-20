@@ -60,9 +60,7 @@ final class WhatsNewWindowController: NSWindowController {
         let height = ceil(notes.boundingRect(with: NSSize(width: Self.textWidth, height: .greatestFiniteMagnitude),
                                              options: [.usesLineFragmentOrigin, .usesFontLeading]).height) + 4
         let text = NSTextView(frame: NSRect(x: 0, y: 0, width: Self.textWidth, height: height))
-        text.autoresizingMask = [.width]
         text.isHorizontallyResizable = false
-        text.textContainer?.widthTracksTextView = true
         text.isEditable = false
         text.isSelectable = false
         text.drawsBackground = false
@@ -72,6 +70,7 @@ final class WhatsNewWindowController: NSWindowController {
         scroll.documentView = text
         scroll.hasVerticalScroller = false
         scroll.hasHorizontalScroller = false
+        scroll.horizontalScrollElasticity = .none
         scroll.drawsBackground = false
 
         let ok = NSButton(title: L("OK"), target: self, action: #selector(finish))

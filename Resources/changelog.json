@@ -1,5 +1,23 @@
 [
   {
+    "version": "1.2.7",
+    "items": [
+      {
+        "os": "mac",
+        "it": "Nella finestra Novità il testo va di nuovo a capo e non scorre più di lato.",
+        "en": "In the What's new window, text wraps again and no longer scrolls sideways.",
+        "es": "En la ventana de novedades el texto vuelve a ajustarse y ya no se desplaza de lado.",
+        "fr": "Dans la fenêtre des nouveautés, le texte revient à la ligne et ne défile plus sur le côté.",
+        "de": "Im Fenster „Neu in Klipski“ wird der Text wieder umbrochen und scrollt nicht mehr seitlich.",
+        "pt": "Na janela de novidades o texto volta a quebrar linha e não rola mais para o lado.",
+        "ru": "В окне «Что нового» текст снова переносится по строкам и больше не прокручивается вбок.",
+        "ja": "新機能のウインドウで、テキストが再び折り返され、横にスクロールしなくなりました。",
+        "zh-Hans": "新功能窗口中的文本重新自动换行，不再横向滚动。",
+        "ar": "في نافذة الجديد، يلتف النص مجددًا ولم يعد يتمرر جانبيًا."
+      }
+    ]
+  },
+  {
     "version": "1.2.6",
     "items": [
       {
