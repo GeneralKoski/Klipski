@@ -76,7 +76,7 @@
 "Cancella testi e immagini copiati. Gli snippet restano." = "Cancella testi e immagini copiati. Gli snippet restano.";
 "Cartelle e snippet esportati da Clipy" = "Cartelle e snippet esportati da Clipy";
 "Clicca e premi la combinazione, Esc annulla" = "Clicca e premi la combinazione, Esc annulla";
-"Clicca il pulsante e premi la combinazione. Esc annulla." = "Clicca il pulsante e premi la combinazione. Esc annulla.";
+"Premi la combinazione. Esc annulla." = "Premi la combinazione. Esc annulla.";
 "Controlla ora" = "Controlla ora";
 "Controllo automatico ogni 6 ore" = "Controllo automatico ogni 6 ore";
 "Cronologia" = "Cronologia";
@@ -119,3 +119,8 @@
 "Con ritardo" = "Con ritardo";
 "Subito" = "Subito";
 "Spazio ingrandisce, %@ rimuove la voce evidenziata" = "Spazio ingrandisce, %@ rimuove la voce evidenziata";
+"Novità di Klipski" = "Novità di Klipski";
+"Versione %@" = "Versione %@";
+"Novità" = "Novità";
+"Cosa è cambiato in ogni versione" = "Cosa è cambiato in ogni versione";
+"Mostra" = "Mostra";

@@ -17,6 +17,7 @@ sealed class AppController
     private MessageWindow? messages;
     private SettingsWindow? settings;
     private WelcomeWindow? welcome;
+    private WhatsNewWindow? whatsNew;
     /// snippets.json viene creato al primo avvio: va controllato prima che SnippetStore lo scriva.
     private readonly bool firstLaunch = !File.Exists(AppPaths.File("snippets.json"));
 
@@ -62,6 +63,26 @@ sealed class AppController
         welcome.Closed += (_, _) => welcome = null;
         welcome.Show();
         welcome.Activate();
+    }
+
+    /// Le novità delle versioni installate dall'ultimo avvio. Chi arriva da una versione senza questa chiave aveva la 1.2.4 o una precedente.
+    public void ShowWhatsNewAfterUpdate()
+    {
+        var seen = Version.TryParse(Settings.WhatsNewVersion, out var version) ? version : new Version(1, 2, 4);
+        Settings.WhatsNewVersion = Updater.CurrentVersion.ToString();
+        Settings.Save();
+        if (!firstLaunch) ShowReleaseNotes(seen);
+    }
+
+    public void ShowReleaseNotes(Version? after = null)
+    {
+        var releases = WhatsNew.Releases(after);
+        if (releases.Count == 0) return;
+        whatsNew?.Close();
+        whatsNew = new WhatsNewWindow(releases);
+        whatsNew.Closed += (_, _) => whatsNew = null;
+        whatsNew.Show();
+        whatsNew.Activate();
     }
 
     /// Come showMenu su Mac: a menu aperto lo chiude; le pressioni arrivate mentre era aperto non lo riaprono subito.

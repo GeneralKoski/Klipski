@@ -142,7 +142,8 @@ sealed class SettingsWindow : Window
                 }))),
             Group(Loc.L("Aggiornamenti"),
                 Row(Loc.L("Klipski %@", VersionText()), Loc.L("Controllo automatico ogni 6 ore"), MakeButton(Loc.L("Controlla ora"), app.CheckForUpdates)),
-                Row(Loc.L("Aggiorna automaticamente"), Loc.L("Installa da sola le nuove versioni e riavvia Klipski"), Switch(app.AutoUpdate, on => app.AutoUpdate = on))));
+                Row(Loc.L("Aggiorna automaticamente"), Loc.L("Installa da sola le nuove versioni e riavvia Klipski"), Switch(app.AutoUpdate, on => app.AutoUpdate = on)),
+                Row(Loc.L("Novità"), Loc.L("Cosa è cambiato in ogni versione"), MakeButton(Loc.L("Mostra"), () => app.ShowReleaseNotes()))));
     }
 
     private FrameworkElement HistoryPage()
@@ -668,8 +669,8 @@ sealed class SettingsWindow : Window
         HotKeyCombo? picked = null;
         picker.Captured = combo => picker.Combo = picked = combo;
         picker.Refresh();
-        var done = Dialog.Show(this, Loc.L("Scorciatoia per «%@»", Folders[index].Name), Loc.L("Clicca il pulsante e premi la combinazione. Esc annulla."),
-                               picker, Loc.L("Fatto"), Loc.L("Annulla"), null);
+        var done = Dialog.Show(this, Loc.L("Scorciatoia per «%@»", Folders[index].Name), Loc.L("Premi la combinazione. Esc annulla."),
+                               picker, Loc.L("Fatto"), Loc.L("Annulla"), picker.Start);
         picker.Stop();
         if (!done || picked is not { } chosen) return;
         if (!app.SetFolderHotKey(index, chosen)) Dialog.Message(this, Loc.L("%@ è già usata da un'altra app: scegline un'altra.", chosen));
@@ -928,7 +929,7 @@ sealed class HotKeyRecorder : Button
         Content = keys;
     }
 
-    private void Start()
+    public void Start()
     {
         if (recording) return;
         recording = true;

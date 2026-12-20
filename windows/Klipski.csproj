@@ -23,6 +23,7 @@
   <ItemGroup>
     <!-- Le stringhe dell'app macOS sono la fonte unica delle traduzioni. -->
     <EmbeddedResource Include="..\Resources\**\Localizable.strings" LogicalName="%(RecursiveDir)Localizable.strings" />
+    <EmbeddedResource Include="..\Resources\changelog.json" LogicalName="changelog.json" />
     <Resource Include="Klipski.ico" />
     <Using Include="System.IO" />
     <Compile Remove="Tests/**;UiTests/**" />

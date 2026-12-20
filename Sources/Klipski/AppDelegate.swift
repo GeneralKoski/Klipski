@@ -12,6 +12,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var hotKey: HotKeyManager!
     private var settingsController: SettingsWindowController?
     private var welcomeController: WelcomeWindowController?
+    private var whatsNewController: WhatsNewWindowController?
     private let isFirstLaunch: Bool
     private let imageMenuDelegate = ImageMenuHighlightDelegate()
     private let textMenuDelegate = TextMenuDelegate()
@@ -45,6 +46,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let hotKeyCodeKey = "hotKeyCode"
     private let hotKeyModifiersKey = "hotKeyModifiers"
     private let languageOverrideKey = "languageOverride"
+    private let whatsNewKey = "whatsNewVersion"
     private let textPageSizeKey = "textPageSize"
     private let autoUpdateKey = "autoUpdate"
     private let snippetPreviewKey = "snippetPreview"
@@ -165,6 +167,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         } else if autoPaste {
             Paster.ensureAccessibility(prompt: true)
         }
+
+        // Chi arriva da una versione senza questa chiave aveva la 1.2.4 o una precedente.
+        let seen = defaults.string(forKey: whatsNewKey) ?? "1.2.4"
+        defaults.set(Updater.currentVersion, forKey: whatsNewKey)
+        if !isFirstLaunch { showWhatsNew(WhatsNew.releases(after: seen)) }
+    }
+
+    private func showWhatsNew(_ releases: [WhatsNew.Release]) {
+        guard !releases.isEmpty else { return }
+        whatsNewController?.close()
+        let controller = WhatsNewWindowController(releases: releases)
+        whatsNewController = controller
+        NSApp.activate(ignoringOtherApps: true)
+        controller.showWindow(nil)
     }
 
     /// Icona "K" nitida e template (si adatta a barra chiara/scura).
@@ -880,6 +896,8 @@ extension AppDelegate: SettingsHost {
 
 
     func checkForUpdates() { updateNow() }
+
+    func showReleaseNotes() { showWhatsNew(WhatsNew.releases(after: nil)) }
 
     var autoUpdateEnabled: Bool {
         get { defaults.bool(forKey: autoUpdateKey) }

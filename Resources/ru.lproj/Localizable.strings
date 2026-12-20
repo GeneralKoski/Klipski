@@ -76,7 +76,7 @@
 "Cancella testi e immagini copiati. Gli snippet restano." = "Удаляет скопированные тексты и изображения. Сниппеты остаются.";
 "Cartelle e snippet esportati da Clipy" = "Папки и сниппеты, экспортированные из Clipy";
 "Clicca e premi la combinazione, Esc annulla" = "Нажмите и введите сочетание, Esc отменяет";
-"Clicca il pulsante e premi la combinazione. Esc annulla." = "Нажмите кнопку и введите сочетание. Esc отменяет.";
+"Premi la combinazione. Esc annulla." = "Нажмите сочетание. Esc отменяет.";
 "Controlla ora" = "Проверить";
 "Controllo automatico ogni 6 ore" = "Автоматическая проверка каждые 6 часов";
 "Cronologia" = "История";
@@ -119,3 +119,8 @@
 "Con ritardo" = "С задержкой";
 "Subito" = "Сразу";
 "Spazio ingrandisce, %@ rimuove la voce evidenziata" = "Пробел увеличивает, %@ удаляет выделенный элемент";
+"Novità di Klipski" = "Что нового в Klipski";
+"Versione %@" = "Версия %@";
+"Novità" = "Что нового";
+"Cosa è cambiato in ogni versione" = "Изменения в каждой версии";
+"Mostra" = "Показать";

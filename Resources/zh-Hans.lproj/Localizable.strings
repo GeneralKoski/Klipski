@@ -76,7 +76,7 @@
 "Cancella testi e immagini copiati. Gli snippet restano." = "删除已复制的文本和图片。片段会保留。";
 "Cartelle e snippet esportati da Clipy" = "从 Clipy 导出的文件夹和片段";
 "Clicca e premi la combinazione, Esc annulla" = "点击后按下组合键，Esc 取消";
-"Clicca il pulsante e premi la combinazione. Esc annulla." = "点击按钮并按下组合键。Esc 取消。";
+"Premi la combinazione. Esc annulla." = "按下组合键。Esc 取消。";
 "Controlla ora" = "立即检查";
 "Controllo automatico ogni 6 ore" = "每 6 小时自动检查";
 "Cronologia" = "历史记录";
@@ -119,3 +119,8 @@
 "Con ritardo" = "延迟";
 "Subito" = "立即";
 "Spazio ingrandisce, %@ rimuove la voce evidenziata" = "空格键放大，%@ 移除高亮的条目";
+"Novità di Klipski" = "Klipski 新功能";
+"Versione %@" = "版本 %@";
+"Novità" = "新功能";
+"Cosa è cambiato in ogni versione" = "每个版本的变化";
+"Mostra" = "显示";

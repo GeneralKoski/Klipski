@@ -10,7 +10,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Include="../AppPaths.cs;../HistoryPaging.cs;../Settings.cs;../HistoryStore.cs;../SnippetStore.cs;../Backup.cs;../Localization.cs;../Native.cs;../Updater.cs;../ClipyImporter.cs" />
+    <Compile Include="../AppPaths.cs;../HistoryPaging.cs;../Settings.cs;../HistoryStore.cs;../SnippetStore.cs;../Backup.cs;../Localization.cs;../Native.cs;../Updater.cs;../ClipyImporter.cs;../WhatsNew.cs" />
+    <EmbeddedResource Include="../../Resources/changelog.json" LogicalName="changelog.json" />
   </ItemGroup>
 
 </Project>

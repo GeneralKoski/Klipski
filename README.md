@@ -19,7 +19,7 @@ Both clients have the same menu, settings and features:
 - Auto-paste, and the menu opened at the text caret (an option on the Mac)
 - Backup to a JSON file that can be restored on the other system, and import of
   snippet folders from a Clipy XML export
-- Automatic updates and launch at login
+- Automatic updates, with a "What's new" window that also lists the versions you skipped, and launch at login
 
 ## Stack
 

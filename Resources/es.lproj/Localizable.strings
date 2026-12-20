@@ -76,7 +76,7 @@
 "Cancella testi e immagini copiati. Gli snippet restano." = "Borra los textos e imágenes copiados. Los snippets se quedan.";
 "Cartelle e snippet esportati da Clipy" = "Carpetas y snippets exportados desde Clipy";
 "Clicca e premi la combinazione, Esc annulla" = "Haz clic y pulsa la combinación, Esc cancela";
-"Clicca il pulsante e premi la combinazione. Esc annulla." = "Haz clic en el botón y pulsa la combinación. Esc cancela.";
+"Premi la combinazione. Esc annulla." = "Pulsa la combinación. Esc cancela.";
 "Controlla ora" = "Comprobar ahora";
 "Controllo automatico ogni 6 ore" = "Comprobación automática cada 6 horas";
 "Cronologia" = "Historial";
@@ -119,3 +119,8 @@
 "Con ritardo" = "Con retraso";
 "Subito" = "Al instante";
 "Spazio ingrandisce, %@ rimuove la voce evidenziata" = "Espacio amplía, %@ quita el elemento resaltado";
+"Novità di Klipski" = "Novedades de Klipski";
+"Versione %@" = "Versión %@";
+"Novità" = "Novedades";
+"Cosa è cambiato in ogni versione" = "Qué cambió en cada versión";
+"Mostra" = "Mostrar";

@@ -42,6 +42,7 @@ static class UiTests
                 await MenuPreviews();
                 await SnippetSettings();
                 await DataPage();
+                await ReleaseNotes();
             }
             catch (Exception e) { Check(false, "eccezione: " + e); }
             application.Shutdown();
@@ -271,6 +272,7 @@ static class UiTests
         Equal("sezioni", Focused(), "← dalle cartelle");
 
         await ContextMenus();
+        await FolderShortcut();
         await Reorder();
         await AddAndRemove();
         Shot("impostazioni-snippet");
@@ -294,6 +296,22 @@ static class UiTests
         await Input.Click(RowPoint(snippets, 0), times: 2);
         Equal("rinomina snippet", Focused(), "doppio clic rinomina");
         await Input.Press(Key.Escape);
+    }
+
+    private static async Task FolderShortcut()
+    {
+        await Input.Click(RowPoint(folders, 0), right: true);
+        await Input.Press(Key.Down, Key.Down, Key.Enter);
+        await Task.Delay(500);
+        var dialog = Application.Current.Windows.OfType<Window>().Single(w => w.Owner == settings);
+        var picker = Keyboard.FocusedElement as HotKeyRecorder;
+        Check(picker != null, "il dialogo della scorciatoia parte con il fuoco sul pulsante");
+        Equal(Loc.L("Premi i tasti…"), picker?.Content as string, "il pulsante è già in ascolto");
+        Shot("impostazioni-scorciatoia-cartella");
+        await Input.Press(Key.Escape);
+        if (dialog.IsVisible) await Input.Press(Key.Escape);
+        Check(!dialog.IsVisible, "Esc chiude il dialogo");
+        Equal(null, app.Snippets.Folders[0].HotKeyCode, "nessuna scorciatoia salvata");
     }
 
     private static async Task Reorder()
@@ -343,6 +361,17 @@ static class UiTests
         }
         settings.Close();
         Check(new SnippetStore().Folders[1].Snippets[^1].Title == "ultimo", "snippets.json salvato");
+    }
+
+    private static async Task ReleaseNotes()
+    {
+        app.ShowReleaseNotes();
+        await Task.Delay(800);
+        var window = Application.Current.Windows.OfType<WhatsNewWindow>().SingleOrDefault();
+        Check(window != null, "Novità si apre da Impostazioni");
+        Shot("novita");
+        await Input.Press(Key.Enter);
+        Check(window?.IsVisible != true, "Invio chiude Novità");
     }
 
     // MARK: - Aiuti

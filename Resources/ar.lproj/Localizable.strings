@@ -76,7 +76,7 @@
 "Cancella testi e immagini copiati. Gli snippet restano." = "يحذف النصوص والصور المنسوخة. تبقى المقتطفات.";
 "Cartelle e snippet esportati da Clipy" = "المجلدات والمقتطفات المصدّرة من Clipy";
 "Clicca e premi la combinazione, Esc annulla" = "انقر واضغط على التركيبة، Esc يلغي";
-"Clicca il pulsante e premi la combinazione. Esc annulla." = "انقر على الزر واضغط على التركيبة. Esc يلغي.";
+"Premi la combinazione. Esc annulla." = "اضغط على التركيبة. Esc يلغي.";
 "Controlla ora" = "تحقق الآن";
 "Controllo automatico ogni 6 ore" = "تحقق تلقائي كل 6 ساعات";
 "Cronologia" = "السجل";
@@ -119,3 +119,8 @@
 "Con ritardo" = "بعد لحظة";
 "Subito" = "فورًا";
 "Spazio ingrandisce, %@ rimuove la voce evidenziata" = "المسافة للتكبير، و%@ لإزالة العنصر المحدد";
+"Novità di Klipski" = "الجديد في كليبسكي";
+"Versione %@" = "الإصدار %@";
+"Novità" = "الجديد";
+"Cosa è cambiato in ogni versione" = "ما الذي تغيّر في كل إصدار";
+"Mostra" = "عرض";

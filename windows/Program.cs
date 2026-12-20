@@ -49,6 +49,7 @@ static class Program
         app.Startup += (_, _) =>
         {
             controller.ShowWelcome();
+            controller.ShowWhatsNewAfterUpdate();
             if (args.Contains("--settings")) controller.OpenCustomizer();
             if (args.Contains("--show")) controller.ShowMenu();
         };

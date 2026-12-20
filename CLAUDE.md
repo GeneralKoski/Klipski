@@ -21,7 +21,8 @@ Il rilascio è **automatico al bump di versione**, gestito da `.github/workflows
 
 Flusso per pubblicare una nuova versione:
 
-1. Fai le modifiche.
+1. Fai le modifiche e scrivi le novità della versione in `Resources/changelog.json`, in tutte le 10 lingue (vedi
+   "Novità" sotto).
 2. Push senza bump e attesa del workflow "Windows UI" verde (vedi Note client Windows).
 3. **Bump della versione** in `website/package.json`, `website/package-lock.json` (due righe in testa), `build.sh`
    e `windows/Klipski.csproj`.
@@ -59,6 +60,15 @@ macOS e lo zip Windows (`Klipski_X.Y.Z_windows_x64.zip`, job `windows` dopo quel
   `uvx dmgbuild==2.0.0 -s Tools/dmg_settings.py Klipski prova.dmg`. In CI `dmgbuild` e le dipendenze
   sono bloccate con gli hash in `Tools/requirements-dmg.txt`, perché lì il certificato è già sbloccato.
 - Il sito **non** si aggiorna col workflow: la versione mostrata è compilata da `website/package.json`. Dopo il push va lanciato `deploy.sh` sul server (`ssh root@koski /srv/apps/Klipski/deploy.sh`), che fa solo pull + build del sito.
+
+## Novità (1.2.5)
+
+- `Resources/changelog.json` è l'elenco delle novità, letto da Mac (`WhatsNew.swift`) e Windows (`WhatsNew.cs`): una voce
+  per versione, la più recente in cima, ogni testo nelle 10 lingue (`it`, `en`... `zh-Hans`, `ar`; senza la lingua vale `en`).
+  `"os": "mac"` o `"windows"` limita una riga a un sistema. In arabo `⌘` e simili vanno tra `\u2066` e `\u2069`.
+- All'avvio l'app confronta la versione con l'ultima di cui ha mostrato le novità (Mac: default `whatsNewVersion`, Windows:
+  `whatsNewVersion` in settings.json; se manca vale 1.2.4) e mostra tutte quelle successive, anche le versioni saltate. Al
+  primo avvio no: c'è il benvenuto. Impostazioni › Generale › Novità le mostra tutte.
 
 ## Note sito
 

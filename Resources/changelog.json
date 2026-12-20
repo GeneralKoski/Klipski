@@ -1,0 +1,194 @@
+[
+  {
+    "version": "1.2.5",
+    "items": [
+      {
+        "it": "Dopo un aggiornamento Klipski mostra le novità, anche quelle delle versioni che hai saltato. Le ritrovi in Impostazioni › Generale.",
+        "en": "After an update Klipski shows what's new, including the versions you skipped. You can find it again in Settings › General.",
+        "es": "Tras una actualización, Klipski muestra las novedades, también las de las versiones que te saltaste. Las encuentras en Ajustes › General.",
+        "fr": "Après une mise à jour, Klipski affiche les nouveautés, y compris celles des versions que vous avez sautées. Vous les retrouvez dans Réglages › Général.",
+        "de": "Nach einem Update zeigt Klipski die Neuerungen, auch die der übersprungenen Versionen. Du findest sie unter Einstellungen › Allgemein.",
+        "pt": "Depois de uma atualização, o Klipski mostra as novidades, incluindo as das versões que você pulou. Você as encontra em Ajustes › Geral.",
+        "ru": "После обновления Klipski показывает, что нового, в том числе в пропущенных версиях. Список всегда есть в Настройках › Основные.",
+        "ja": "アップデート後に新機能を表示します。スキップしたバージョンの内容も含まれます。設定 › 一般 からいつでも確認できます。",
+        "zh-Hans": "更新后 Klipski 会显示新功能，包括你跳过的版本。也可以在“设置 › 通用”中查看。",
+        "ar": "بعد كل تحديث يعرض كليبسكي الميزات الجديدة، بما فيها ميزات الإصدارات التي تخطيتها. تجدها أيضًا في الإعدادات › عام."
+      },
+      {
+        "it": "Quando imposti la scorciatoia di una cartella, Klipski è già in ascolto: basta premere la combinazione.",
+        "en": "When you set a folder's shortcut, Klipski is already listening: just press the combination.",
+        "es": "Al definir el atajo de una carpeta, Klipski ya está escuchando: solo tienes que pulsar la combinación.",
+        "fr": "Quand vous définissez le raccourci d'un dossier, Klipski écoute déjà : il suffit d'appuyer sur la combinaison.",
+        "de": "Beim Festlegen des Kurzbefehls für einen Ordner wartet Klipski schon auf die Tasten: einfach die Kombination drücken.",
+        "pt": "Ao definir o atalho de uma pasta, o Klipski já está ouvindo: basta pressionar a combinação.",
+        "ru": "При назначении сочетания для папки Klipski сразу ждёт ввода: просто нажмите нужные клавиши.",
+        "ja": "フォルダーのショートカットを設定するとき、すぐに入力を待ち受けます。組み合わせを押すだけです。",
+        "zh-Hans": "为文件夹设置快捷键时，Klipski 会立即开始监听：直接按下组合键即可。",
+        "ar": "عند تعيين اختصار لمجلد يكون كليبسكي جاهزًا مباشرة: ما عليك إلا الضغط على التركيبة."
+      }
+    ]
+  },
+  {
+    "version": "1.2.4",
+    "items": [
+      {
+        "os": "windows",
+        "it": "L'anteprima delle immagini resta davanti ai menu.",
+        "en": "The image preview stays in front of the menus.",
+        "es": "La vista previa de las imágenes queda delante de los menús.",
+        "fr": "L'aperçu des images reste devant les menus.",
+        "de": "Die Bildvorschau bleibt vor den Menüs.",
+        "pt": "A pré-visualização das imagens fica na frente dos menus.",
+        "ru": "Просмотр изображений теперь отображается поверх меню.",
+        "ja": "画像のプレビューがメニューの手前に表示されるようになりました。",
+        "zh-Hans": "图片预览现在显示在菜单前面。",
+        "ar": "تبقى معاينة الصور أمام القوائم."
+      }
+    ]
+  },
+  {
+    "version": "1.2.3",
+    "items": [
+      {
+        "os": "mac",
+        "it": "Due clic su «Controlla ora» non avviano più due aggiornamenti insieme.",
+        "en": "Clicking “Check now” twice no longer starts two updates at once.",
+        "es": "Dos clics en «Comprobar ahora» ya no inician dos actualizaciones a la vez.",
+        "fr": "Deux clics sur « Vérifier maintenant » ne lancent plus deux mises à jour en même temps.",
+        "de": "Zwei Klicks auf „Jetzt prüfen“ starten nicht mehr zwei Updates gleichzeitig.",
+        "pt": "Dois cliques em “Verificar agora” não iniciam mais duas atualizações ao mesmo tempo.",
+        "ru": "Двойной щелчок по «Проверить сейчас» больше не запускает два обновления сразу.",
+        "ja": "「今すぐ確認」を2回クリックしても、アップデートが同時に2つ始まらなくなりました。",
+        "zh-Hans": "连续点击两次“立即检查”不会再同时启动两个更新。",
+        "ar": "لم يعد النقر مرتين على «تحقق الآن» يبدأ تحديثين معًا."
+      }
+    ]
+  },
+  {
+    "version": "1.2.2",
+    "items": [
+      {
+        "it": "Quando togli una voce, le pagine dei testi si aggiornano subito.",
+        "en": "When you remove an item, the text pages update right away.",
+        "es": "Al quitar un elemento, las páginas de textos se actualizan al instante.",
+        "fr": "Quand vous retirez un élément, les pages de textes se mettent à jour aussitôt.",
+        "de": "Wenn du einen Eintrag entfernst, werden die Textseiten sofort aktualisiert.",
+        "pt": "Ao remover um item, as páginas de textos são atualizadas na hora.",
+        "ru": "При удалении записи страницы с текстами сразу обновляются.",
+        "ja": "項目を削除すると、テキストのページがすぐに更新されます。",
+        "zh-Hans": "删除条目后，文本页面会立即更新。",
+        "ar": "عند إزالة عنصر تتحدث صفحات النصوص فورًا."
+      },
+      {
+        "it": "Anteprime: Spazio ingrandisce l'immagine evidenziata, e accanto al menu leggi il testo degli snippet.",
+        "en": "Previews: Space enlarges the highlighted image, and each snippet's text appears beside the menu.",
+        "es": "Vistas previas: Espacio amplía la imagen resaltada y junto al menú lees el texto de los snippets.",
+        "fr": "Aperçus : Espace agrandit l'image en surbrillance, et le texte des snippets s'affiche à côté du menu.",
+        "de": "Vorschau: Leertaste vergrößert das markierte Bild, und der Text der Snippets erscheint neben dem Menü.",
+        "pt": "Pré-visualizações: Espaço amplia a imagem destacada, e o texto dos snippets aparece ao lado do menu.",
+        "ru": "Просмотр: пробел увеличивает выбранное изображение, а текст сниппета виден рядом с меню.",
+        "ja": "プレビュー：スペースで選択中の画像を拡大でき、スニペットの本文がメニューの横に表示されます。",
+        "zh-Hans": "预览：按空格键放大高亮的图片，片段的文字会显示在菜单旁边。",
+        "ar": "المعاينة: مفتاح المسافة يكبّر الصورة المحددة، ويظهر نص المقتطف بجانب القائمة."
+      },
+      {
+        "it": "Impostazioni › Snippet si usa anche da tastiera: Invio rinomina, le frecce passano da una colonna all'altra.",
+        "en": "Settings › Snippets works from the keyboard too: Return renames, the arrow keys move between columns.",
+        "es": "Ajustes › Snippets también se usa con el teclado: Intro cambia el nombre y las flechas pasan de una columna a otra.",
+        "fr": "Réglages › Snippets s'utilise aussi au clavier : Entrée renomme, les flèches passent d'une colonne à l'autre.",
+        "de": "Einstellungen › Snippets geht auch per Tastatur: Eingabe benennt um, die Pfeiltasten wechseln die Spalte.",
+        "pt": "Ajustes › Snippets também funciona pelo teclado: Enter renomeia e as setas passam de uma coluna para outra.",
+        "ru": "Настройки › Сниппеты работают и с клавиатуры: Enter переименовывает, стрелки переключают столбцы.",
+        "ja": "設定 › スニペット をキーボードでも操作できます。Return で名前を変更し、矢印キーで列を移動します。",
+        "zh-Hans": "“设置 › 片段”也可以用键盘操作：回车重命名，方向键在各列之间切换。",
+        "ar": "يمكن استخدام الإعدادات › المقتطفات من لوحة المفاتيح أيضًا: Enter لإعادة التسمية، والأسهم للتنقل بين الأعمدة."
+      },
+      {
+        "it": "La pagina Dati è divisa in Esporta e Importa.",
+        "en": "The Data page is split into Export and Import.",
+        "es": "La página Datos se divide en Exportar e Importar.",
+        "fr": "La page Données est divisée en Exporter et Importer.",
+        "de": "Die Seite Daten ist in Exportieren und Importieren aufgeteilt.",
+        "pt": "A página Dados está dividida em Exportar e Importar.",
+        "ru": "Страница «Данные» разделена на «Экспорт» и «Импорт».",
+        "ja": "「データ」ページが「書き出し」と「読み込み」に分かれました。",
+        "zh-Hans": "“数据”页面分为“导出”和“导入”。",
+        "ar": "صفحة البيانات مقسمة الآن إلى تصدير واستيراد."
+      }
+    ]
+  },
+  {
+    "version": "1.2.1",
+    "items": [
+      {
+        "it": "Al primo avvio una finestra di benvenuto ti aiuta a impostare Klipski.",
+        "en": "On first launch, a welcome window helps you set up Klipski.",
+        "es": "En el primer inicio, una ventana de bienvenida te ayuda a configurar Klipski.",
+        "fr": "Au premier lancement, une fenêtre de bienvenue vous aide à configurer Klipski.",
+        "de": "Beim ersten Start hilft ein Willkommensfenster beim Einrichten von Klipski.",
+        "pt": "Na primeira abertura, uma janela de boas-vindas ajuda a configurar o Klipski.",
+        "ru": "При первом запуске окно приветствия помогает настроить Klipski.",
+        "ja": "初回起動時に、ようこそウインドウで Klipski を設定できます。",
+        "zh-Hans": "首次启动时，欢迎窗口会帮你设置 Klipski。",
+        "ar": "عند التشغيل الأول تساعدك نافذة ترحيب على إعداد كليبسكي."
+      },
+      {
+        "os": "mac",
+        "it": "Togli una sola voce dallo storico con ⌘⌫, lasciando il menu aperto.",
+        "en": "Remove a single history item with ⌘⌫ while the menu stays open.",
+        "es": "Quita un solo elemento del historial con ⌘⌫ sin cerrar el menú.",
+        "fr": "Retirez un seul élément de l'historique avec ⌘⌫, le menu reste ouvert.",
+        "de": "Entferne einen einzelnen Verlaufseintrag mit ⌘⌫, das Menü bleibt offen.",
+        "pt": "Remova um único item do histórico com ⌘⌫, com o menu ainda aberto.",
+        "ru": "Удаляйте одну запись из истории сочетанием ⌘⌫, не закрывая меню.",
+        "ja": "⌘⌫ で履歴から1件だけ削除できます。メニューは開いたままです。",
+        "zh-Hans": "按 ⌘⌫ 可从历史中删除单个条目，菜单保持打开。",
+        "ar": "أزل عنصرًا واحدًا من السجل بـ \u2066⌘⌫\u2069 مع بقاء القائمة مفتوحة."
+      },
+      {
+        "os": "windows",
+        "it": "Togli una sola voce dallo storico con Canc, lasciando il menu aperto.",
+        "en": "Remove a single history item with Delete while the menu stays open.",
+        "es": "Quita un solo elemento del historial con Supr sin cerrar el menú.",
+        "fr": "Retirez un seul élément de l'historique avec Suppr, le menu reste ouvert.",
+        "de": "Entferne einen einzelnen Verlaufseintrag mit Entf, das Menü bleibt offen.",
+        "pt": "Remova um único item do histórico com Delete, com o menu ainda aberto.",
+        "ru": "Удаляйте одну запись из истории клавишей Delete, не закрывая меню.",
+        "ja": "Delete キーで履歴から1件だけ削除できます。メニューは開いたままです。",
+        "zh-Hans": "按 Delete 键可从历史中删除单个条目，菜单保持打开。",
+        "ar": "أزل عنصرًا واحدًا من السجل بمفتاح Delete مع بقاء القائمة مفتوحة."
+      },
+      {
+        "os": "mac",
+        "it": "Il cursore si vede nel campo di ricerca del menu, e il DMG mostra dove trascinare Klipski.",
+        "en": "The cursor is visible in the menu's search field, and the DMG shows where to drag Klipski.",
+        "es": "El cursor se ve en el campo de búsqueda del menú, y el DMG muestra dónde arrastrar Klipski.",
+        "fr": "Le curseur est visible dans le champ de recherche du menu, et le DMG montre où glisser Klipski.",
+        "de": "Der Cursor ist im Suchfeld des Menüs sichtbar, und das DMG zeigt, wohin Klipski gezogen wird.",
+        "pt": "O cursor aparece no campo de busca do menu, e o DMG mostra para onde arrastar o Klipski.",
+        "ru": "Курсор виден в поле поиска меню, а DMG показывает, куда перетащить Klipski.",
+        "ja": "メニューの検索欄にカーソルが表示され、DMG で Klipski のドラッグ先がわかるようになりました。",
+        "zh-Hans": "菜单的搜索框中会显示光标，DMG 会提示把 Klipski 拖到哪里。",
+        "ar": "يظهر المؤشر في حقل البحث في القائمة، ويوضح ملف DMG أين تسحب كليبسكي."
+      }
+    ]
+  },
+  {
+    "version": "1.2.0",
+    "items": [
+      {
+        "os": "windows",
+        "it": "Klipski per Windows ha le stesse funzioni del Mac: pagine, cartelle con scorciatoia, nuove Impostazioni, aggiornamento automatico e importazione da Clipy.",
+        "en": "Klipski for Windows has the same features as on the Mac: pages, folders with shortcuts, new Settings, automatic updates and Clipy import.",
+        "es": "Klipski para Windows tiene las mismas funciones que en Mac: páginas, carpetas con atajo, nuevos Ajustes, actualización automática e importación de Clipy.",
+        "fr": "Klipski pour Windows a les mêmes fonctions que sur Mac : pages, dossiers avec raccourci, nouveaux Réglages, mise à jour automatique et import Clipy.",
+        "de": "Klipski für Windows kann dasselbe wie auf dem Mac: Seiten, Ordner mit Kurzbefehl, neue Einstellungen, automatische Updates und Clipy-Import.",
+        "pt": "O Klipski para Windows tem as mesmas funções do Mac: páginas, pastas com atalho, novos Ajustes, atualização automática e importação do Clipy.",
+        "ru": "Klipski для Windows умеет то же, что и на Mac: страницы, папки с сочетаниями клавиш, новые настройки, автообновление и импорт из Clipy.",
+        "ja": "Windows 版 Klipski が Mac 版と同じ機能になりました。ページ、ショートカット付きフォルダー、新しい設定、自動アップデート、Clipy からの読み込み。",
+        "zh-Hans": "Windows 版 Klipski 拥有与 Mac 版相同的功能：分页、带快捷键的文件夹、新的设置、自动更新以及从 Clipy 导入。",
+        "ar": "كليبسكي لنظام Windows يقدم الآن ميزات Mac نفسها: الصفحات، والمجلدات مع الاختصارات، والإعدادات الجديدة، والتحديث التلقائي، والاستيراد من Clipy."
+      }
+    ]
+  }
+]

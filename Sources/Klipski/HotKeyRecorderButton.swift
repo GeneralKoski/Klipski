@@ -76,6 +76,10 @@ final class HotKeyRecorderButton: NSButton {
     }
 
     override func mouseDown(with event: NSEvent) {
+        startRecording()
+    }
+
+    func startRecording() {
         recording = true
         window?.makeFirstResponder(self)
     }
@@ -114,6 +118,7 @@ final class HotKeyRecorderButton: NSButton {
         }
         keyCode = UInt32(event.keyCode)
         modifiers = carbon
+        hasHotKey = true
         recording = false
         onCapture?(keyCode, carbon)
     }

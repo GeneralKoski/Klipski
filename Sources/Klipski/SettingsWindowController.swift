@@ -19,6 +19,7 @@ protocol SettingsHost: AnyObject {
     func exportData()
     func importData()
     func checkForUpdates()
+    func showReleaseNotes()
     var autoUpdateEnabled: Bool { get set }
 }
 
@@ -189,6 +190,8 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTa
 
         let checkButton = NSButton(title: L("Controlla ora"), target: self, action: #selector(checkUpdates))
         checkButton.bezelStyle = .rounded
+        let notesButton = NSButton(title: L("Mostra"), target: self, action: #selector(showReleaseNotes))
+        notesButton.bezelStyle = .rounded
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
 
         return page(L("Generale"), [
@@ -204,7 +207,8 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTa
             ]),
             group(L("Aggiornamenti"), [
                 row(L("Klipski %@", version), L("Controllo automatico ogni 6 ore"), checkButton),
-                row(L("Aggiorna automaticamente"), L("Installa da sola le nuove versioni e riavvia Klipski"), autoUpdateSwitch)
+                row(L("Aggiorna automaticamente"), L("Installa da sola le nuove versioni e riavvia Klipski"), autoUpdateSwitch),
+                row(L("Novità"), L("Cosa è cambiato in ogni versione"), notesButton)
             ])
         ])
     }
@@ -482,6 +486,8 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTa
 
     @objc private func checkUpdates() { host?.checkForUpdates() }
 
+    @objc private func showReleaseNotes() { host?.showReleaseNotes() }
+
     @objc private func autoUpdateChanged() { host?.autoUpdateEnabled = autoUpdateSwitch.state == .on }
 
     /// 0 = tutti i testi in un'unica lista.
@@ -626,10 +632,11 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTa
         recorder.onCapture = { code, mods in picked = (code, mods) }
         let alert = NSAlert()
         alert.messageText = L("Scorciatoia per «%@»", folder.name)
-        alert.informativeText = L("Clicca il pulsante e premi la combinazione. Esc annulla.")
+        alert.informativeText = L("Premi la combinazione. Esc annulla.")
         alert.accessoryView = recorder
         alert.addButton(withTitle: L("Fatto"))
         alert.addButton(withTitle: L("Annulla"))
+        RunLoop.main.perform(inModes: [.modalPanel]) { MainActor.assumeIsolated { recorder.startRecording() } }
         guard alert.runModal() == .alertFirstButtonReturn, let picked else { return }
         snippets.setFolderHotKey(at: index, keyCode: picked.0, modifiers: picked.1)
         reload(foldersTable, selecting: index)

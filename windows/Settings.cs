@@ -43,6 +43,8 @@ sealed class Settings
     public uint HotKeyModifiers { get; set; } = HotKeyCombo.Default.Modifiers;
     public uint HotKeyVk { get; set; } = HotKeyCombo.Default.Vk;
     public string? Language { get; set; }
+    /// Ultima versione di cui si sono viste le novità.
+    public string? WhatsNewVersion { get; set; }
 
     [System.Text.Json.Serialization.JsonIgnore]
     public HotKeyCombo HotKey

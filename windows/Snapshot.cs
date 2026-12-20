@@ -30,6 +30,7 @@ static class Snapshot
             for (var i = 0; i < sections.Length; i++)
                 Save(SettingsScene(app, i), Path.Combine(folder, $"settings-{sections[i]}-{suffix}.png"));
             Save(WindowScene(new WelcomeWindow(app)), Path.Combine(folder, $"welcome-{suffix}.png"));
+            Save(WindowScene(new WhatsNewWindow(WhatsNew.Releases(null))), Path.Combine(folder, $"whatsnew-{suffix}.png"));
         }
         Theme.Forced = false;
         Theme.Refresh();
@@ -42,6 +43,7 @@ static class Snapshot
         Save(MenuScene(app, row: 0, childRow: 0, query: null), Path.Combine(folder, "menu-texts-ar.png"));
         Save(SettingsScene(app, 0), Path.Combine(folder, "settings-ar.png"));
         Save(SettingsScene(app, 2), Path.Combine(folder, "settings-snippets-ar.png"));
+        Save(WindowScene(new WhatsNewWindow(WhatsNew.Releases(null))), Path.Combine(folder, "whatsnew-ar.png"));
         Loc.Load("en");
         Save(MenuScene(app, row: 0, childRow: 0, query: null), Path.Combine(folder, "menu-texts-en.png"));
     }
