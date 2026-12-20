@@ -66,6 +66,9 @@ macOS e lo zip Windows (`Klipski_X.Y.Z_windows_x64.zip`, job `windows` dopo quel
 - `Resources/changelog.json` è l'elenco delle novità, letto da Mac (`WhatsNew.swift`) e Windows (`WhatsNew.cs`): una voce
   per versione, la più recente in cima, ogni testo nelle 10 lingue (`it`, `en`... `zh-Hans`, `ar`; senza la lingua vale `en`).
   `"os": "mac"` o `"windows"` limita una riga a un sistema. In arabo `⌘` e simili vanno tra `\u2066` e `\u2069`.
+  Una versione senza righe per un sistema compare lì con "Modifiche solo per Windows/Mac"; Windows salta le versioni
+  precedenti alla sua prima (1.1.0). Lo storico parte dalla 1.0.2, ricostruito da tag e commit (versioni solo tecniche o
+  solo sito escluse). La finestra non ha barre di scorrimento: un'ombra in fondo dice che c'è altro sotto.
 - All'avvio l'app confronta la versione con l'ultima di cui ha mostrato le novità (Mac: default `whatsNewVersion`, Windows:
   `whatsNewVersion` in settings.json; se manca vale 1.2.4) e mostra tutte quelle successive, anche le versioni saltate. Al
   primo avvio no: c'è il benvenuto. Impostazioni › Generale › Novità le mostra tutte.
@@ -191,6 +194,8 @@ macOS e lo zip Windows (`Klipski_X.Y.Z_windows_x64.zip`, job `windows` dopo quel
 - 1.2.5 il 20/12/2026, Mac e Windows: finestra Novità dopo l'aggiornamento (anche da Impostazioni › Generale) e dialogo della
   scorciatoia per cartella già in ascolto. `build.sh` è tornato al numero comune. Da verificare dall'utente: la finestra
   Novità dopo l'aggiornamento automatico vero, sul Mac (dalla 1.2.3) e su Windows (dalla 1.2.4).
+- 1.2.6 il 20/12/2026, Mac e Windows: storico completo delle Novità dalla 1.0.2, riga "Modifiche solo per..." per le
+  versioni dell'altro sistema, finestra senza barre e con l'ombra in fondo (sul Mac con barre sempre visibili scorreva di lato).
 - Chrome ed Electron: non dichiarano il campo attivo finché la loro accessibilità è spenta.
   Con "Apri dove sto scrivendo" attivo, quando un'app passa in primo piano
   `Paster.enableAccessibility` imposta `AXManualAccessibility` (Electron; le app native lo
