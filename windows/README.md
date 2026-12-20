@@ -26,7 +26,9 @@ menu and settings as the macOS app in `../Sources/Klipski`, which is the spec.
 - Automatic updates: at startup and every 6 hours Klipski checks the latest
   GitHub release and, with Update automatically on, installs it when the menu,
   Settings and the welcome window are closed. Otherwise the menu shows "Update to version X".
-  Disabled with `--data-dir`.
+  Disabled with `--data-dir`. After an update a "What's new" window lists the
+  changes of every version since the last one seen (`../Resources/changelog.json`,
+  shared with the Mac), also from Settings › General.
 - Choosing an item writes plain text (or the image) to the clipboard, gives the
   focus back to the previous window and, with Paste automatically on, sends
   `Ctrl+V`. Pasted snippets are added to the history.
@@ -42,7 +44,7 @@ menu and settings as the macOS app in `../Sources/Klipski`, which is the spec.
 Data lives in `%APPDATA%\Klipski`: `history.json`, `snippets.json` and
 `images\*.png` with the same format as the Mac, plus `settings.json` (keys
 `textLimit`, `imageLimit`, `textPageSize`, `autoPaste`, `autoUpdate`,
-`snippetPreview`, `hotKeyModifiers`, `hotKeyVk`, `language`).
+`snippetPreview`, `hotKeyModifiers`, `hotKeyVk`, `language`, `whatsNewVersion`).
 
 ## Build
 
