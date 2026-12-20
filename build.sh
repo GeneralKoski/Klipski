@@ -7,7 +7,7 @@ BUNDLE_ID="com.klipski.app"
 if [[ "${GITHUB_REF_NAME:-}" == v* ]]; then
     VERSION="${GITHUB_REF_NAME#v}"
 else
-    VERSION="1.2.3"
+    VERSION="1.2.5"
 fi
 APP="$APP_NAME.app"
 DEST="/Applications/$APP"
