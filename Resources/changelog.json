@@ -1,5 +1,23 @@
 [
   {
+    "version": "1.2.8",
+    "items": [
+      {
+        "os": "mac",
+        "it": "Nelle Impostazioni ⌘V, ⌘C, ⌘X e ⌘A funzionano nel contenuto degli snippet e negli altri campi di testo.",
+        "en": "In Settings, ⌘V, ⌘C, ⌘X and ⌘A now work in snippet content and in the other text fields.",
+        "es": "En los ajustes, ⌘V, ⌘C, ⌘X y ⌘A funcionan en el contenido de los snippets y en los demás campos de texto.",
+        "fr": "Dans les réglages, ⌘V, ⌘C, ⌘X et ⌘A fonctionnent dans le contenu des snippets et dans les autres champs de texte.",
+        "de": "In den Einstellungen funktionieren ⌘V, ⌘C, ⌘X und ⌘A jetzt im Inhalt der Snippets und in den anderen Textfeldern.",
+        "pt": "Nos ajustes, ⌘V, ⌘C, ⌘X e ⌘A funcionam no conteúdo dos snippets e nos outros campos de texto.",
+        "ru": "В настройках ⌘V, ⌘C, ⌘X и ⌘A теперь работают в тексте сниппетов и в других текстовых полях.",
+        "ja": "設定で、スニペットの内容やその他のテキスト欄でも ⌘V、⌘C、⌘X、⌘A が使えるようになりました。",
+        "zh-Hans": "在设置中，⌘V、⌘C、⌘X 和 ⌘A 现在可用于片段内容和其他文本框。",
+        "ar": "في الإعدادات، تعمل الآن \u2066⌘V\u2069 و\u2066⌘C\u2069 و\u2066⌘X\u2069 و\u2066⌘A\u2069 في محتوى المقتطفات وفي حقول النص الأخرى."
+      }
+    ]
+  },
+  {
     "version": "1.2.7",
     "items": [
       {

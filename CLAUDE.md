@@ -98,6 +98,8 @@ macOS e lo zip Windows (`Klipski_X.Y.Z_windows_x64.zip`, job `windows` dopo quel
   sotto l'icona. Su Windows non c'è l'interruttore: la scorciatoia apre sempre al cursore
   di testo (`MenuController.CaretPosition()`), altrimenti al mouse.
 
+- ⌘X, ⌘C, ⌘V e ⌘A nei campi di testo (1.2.8) passano da `EditMenu.swift`, un menu principale mai visibile: senza, in
+  un'app della barra dei menu funziona solo il clic destro. Manca ⌘Z: l'editor degli snippet non tiene gli annullamenti.
 - Aggiornamenti (1.1.5): `Updater.swift` legge l'ultima release GitHub all'avvio e ogni 6 ore;
   dalla 1.1.9 il menu mostra "Aggiorna alla versione X" solo se c'è una versione nuova (il
   controllo manuale è in Impostazioni › Generale), e con "Aggiorna automaticamente" (acceso di
