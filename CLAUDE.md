@@ -35,7 +35,8 @@ saltato, la release contiene solo lo zip e il sito tiene il link del Mac alla ve
 DMG vecchio: il Mac lo reinstallerebbe a ogni controllo. Alla release Mac successiva `build.sh` torna al numero comune.
 
 Se il job macOS viene annullato senza aver eseguito passi (runner in coda oltre 15 minuti) basta
-`gh run rerun <id> --failed`.
+`gh run rerun <id> --failed`. Finché il tag non esiste ogni push su `main` fa partire un secondo rilascio: per un commit di sola
+documentazione mettere `[skip ci]` nel messaggio.
 
 Il workflow legge la versione da `website/package.json` e, se il tag `vX.Y.Z`
 non esiste ancora, lo crea da solo e pubblica la GitHub Release con il DMG
@@ -179,7 +180,7 @@ macOS e lo zip Windows (`Klipski_X.Y.Z_windows_x64.zip`, job `windows` dopo quel
   e mouse simulati. Gira nel workflow "Windows UI" a ogni push che tocca `windows/` o `Resources/` e lascia le
   foto nell'artifact `ui-shots`. Prima di alzare la versione: push senza bump, aspettare che sia verde, guardare le foto.
 
-## Stato al 20/12/2026
+## Stato al 29/12/2026
 
 - 1.1.3 rilasciata il 01/12/2026 (prima release firmata e notarizzata). 1.1.4 mai
   pubblicata: la 1.1.5 è uscita subito per provare l'aggiornamento dalla 1.1.4 locale. 1.1.6 rilasciata il 01/12 con le scorciatoie per cartella, 1.1.7 con il ricontrollo al clic su aggiorna, 1.1.8 senza cache nel controllo, 1.1.9 il 03/12 con paginazione, nuove Impostazioni, menu
@@ -202,6 +203,10 @@ macOS e lo zip Windows (`Klipski_X.Y.Z_windows_x64.zip`, job `windows` dopo quel
   a capo. La CI compila con l'SDK di macOS 15.5 (runner `macos-15`), più vecchio di quello locale, e lì l'autoresizing in larghezza
   di una NSTextView dentro una NSScrollView le sommava la larghezza della clip view (424 → 848). Le prove locali di finestre AppKit
   vanno fatte anche linkando con `-Xlinker -platform_version -Xlinker macos -Xlinker 14.0 -Xlinker 15.5`.
+- 1.2.8 il 29/12/2026, correzione solo Mac (Windows stessa build con la riga "solo per Mac"): ⌘V, ⌘C, ⌘X e ⌘A nei campi di testo.
+  Alla chiusura il rilascio (run 52529394870) era ancora in coda: il primo tentativo è stato annullato per mancanza di runner
+  macOS e il job è stato rilanciato. Da fare: controllare che la release sia uscita (altrimenti `gh run rerun <id> --failed`) e poi,
+  con l'ok dell'utente, il deploy del sito, che online è ancora alla 1.2.7.
 - Chrome ed Electron: non dichiarano il campo attivo finché la loro accessibilità è spenta.
   Con "Apri dove sto scrivendo" attivo, quando un'app passa in primo piano
   `Paster.enableAccessibility` imposta `AXManualAccessibility` (Electron; le app native lo
