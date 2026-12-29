@@ -204,8 +204,7 @@ macOS e lo zip Windows (`Klipski_X.Y.Z_windows_x64.zip`, job `windows` dopo quel
   di una NSTextView dentro una NSScrollView le sommava la larghezza della clip view (424 → 848). Le prove locali di finestre AppKit
   vanno fatte anche linkando con `-Xlinker -platform_version -Xlinker macos -Xlinker 14.0 -Xlinker 15.5`.
 - 1.2.8 il 29/12/2026, correzione solo Mac (Windows stessa build con la riga "solo per Mac"): ⌘V, ⌘C, ⌘X e ⌘A nei campi di testo.
-  Rilascio riuscito al secondo tentativo (il primo annullato per mancanza di runner macOS). Da fare, con l'ok dell'utente: il
-  deploy del sito, che online è ancora alla 1.2.7.
+  Rilascio riuscito al secondo tentativo (il primo annullato per mancanza di runner macOS). Sito aggiornato.
 - Chrome ed Electron: non dichiarano il campo attivo finché la loro accessibilità è spenta.
   Con "Apri dove sto scrivendo" attivo, quando un'app passa in primo piano
   `Paster.enableAccessibility` imposta `AXManualAccessibility` (Electron; le app native lo
