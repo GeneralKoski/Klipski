@@ -215,7 +215,7 @@ macOS e lo zip Windows (`Klipski_X.Y.Z_windows_x64.zip`, job `windows` dopo quel
   vanno fatte anche linkando con `-Xlinker -platform_version -Xlinker macos -Xlinker 14.0 -Xlinker 15.5`.
 - 1.2.8 il 29/12/2026, correzione solo Mac (Windows stessa build con la riga "solo per Mac"): ⌘V, ⌘C, ⌘X e ⌘A nei campi di testo.
   Rilascio riuscito al secondo tentativo (il primo annullato per mancanza di runner macOS). Sito aggiornato.
-- 1.2.9 il 01/01/2027, Mac e Windows: immagini negli snippet e stato di caricamento su "Controlla ora".
+- 1.2.9 il 01/01/2027, Mac e Windows: immagini negli snippet e stato di caricamento su "Controlla ora". Sito aggiornato.
 - Chrome ed Electron: non dichiarano il campo attivo finché la loro accessibilità è spenta.
   Con "Apri dove sto scrivendo" attivo, quando un'app passa in primo piano
   `Paster.enableAccessibility` imposta `AXManualAccessibility` (Electron; le app native lo
