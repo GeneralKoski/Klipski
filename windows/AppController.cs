@@ -5,6 +5,9 @@ using System.Windows.Media.Imaging;
 
 namespace Klipski;
 
+/// Cosa mostra il pulsante "Controlla ora" delle Impostazioni.
+enum UpdateStatus { Idle, Checking, Installing }
+
 /// Equivalente di AppDelegate: costruisce il menu e gestisce le azioni.
 sealed class AppController
 {
@@ -250,7 +253,15 @@ sealed class AppController
             Shortcut = folder.WindowsHotKey?.ToString(),
             Submenu = _ => folder.Snippets.Count == 0
                 ? new List<MenuEntry> { new() { Title = Loc.L("Vuota"), Enabled = false } }
-                : folder.Snippets.Select(snippet => new MenuEntry { Title = snippet.Title, Note = snippet.Content, Action = () => SelectSnippet(snippet) }).ToList()
+                : folder.Snippets.Select(snippet => new MenuEntry
+                {
+                    Title = snippet.Title,
+                    Note = snippet.Content,
+                    Thumbnail = snippet.ImagePath is { } image ? ImageCache.Thumbnail(image) : null,
+                    ThumbnailSize = 28,
+                    NoteImage = snippet.ImagePath is { } path ? () => ImageCache.Load(path) : null,
+                    Action = () => SelectSnippet(snippet)
+                }).ToList()
         });
     }
 
@@ -274,8 +285,17 @@ sealed class AppController
 
     private void SelectSnippet(Snippet snippet)
     {
-        clipboard?.SetText(snippet.Content);
-        History.AddText(snippet.Content);
+        if (snippet.ImageFile != null)
+        {
+            if (SnippetStore.ReadImage(snippet) is not { } png) return;
+            clipboard?.SetImage(png);
+            History.AddImage(png);
+        }
+        else
+        {
+            clipboard?.SetText(snippet.Content);
+            History.AddText(snippet.Content);
+        }
         Paster.Restore(Settings.AutoPaste);
     }
 
@@ -292,21 +312,51 @@ sealed class AppController
     /// Aggiornamento automatico: non a menu, Impostazioni o benvenuto aperti, lì si riprova al controllo successivo.
     private async void InstallInBackground(Updater.UpdateInfo update)
     {
-        if (!Settings.AutoUpdate || menu.IsOpen || settings != null || welcome != null) return;
-        try { await updater.InstallAsync(update); }
+        if (!Settings.AutoUpdate || menu.IsOpen || settings != null || welcome != null || UpdateStatus != UpdateStatus.Idle) return;
+        try { await Install(update); }
         catch (Exception) { }
+    }
+
+    private UpdateStatus updateStatus;
+    public UpdateStatus UpdateStatus
+    {
+        get => updateStatus;
+        private set
+        {
+            updateStatus = value;
+            UpdateStatusChanged?.Invoke();
+        }
+    }
+    public Action? UpdateStatusChanged { get; set; }
+
+    /// Se riesce l'app si chiude e riparte: lo stato torna libero solo in caso di errore.
+    private async Task Install(Updater.UpdateInfo update)
+    {
+        UpdateStatus = UpdateStatus.Installing;
+        try { await updater.InstallAsync(update); }
+        catch
+        {
+            UpdateStatus = UpdateStatus.Idle;
+            throw;
+        }
     }
 
     /// Controllo manuale (voce di menu e Impostazioni): si ricontrolla sempre, la versione trovata prima potrebbe non essere più l'ultima.
     public async void CheckForUpdates()
     {
+        // Un clic alla volta: finché si controlla o si installa gli altri non fanno nulla.
+        if (UpdateStatus != UpdateStatus.Idle) return;
+        UpdateStatus = UpdateStatus.Checking;
         try
         {
-            if (await updater.CheckAsync() is { } update) await updater.InstallAsync(update);
+            var found = await updater.CheckAsync();
+            UpdateStatus = UpdateStatus.Idle;
+            if (found is { } update) await Install(update);
             else Notify(Loc.L("Klipski è aggiornato"), Loc.L("Hai già l'ultima versione (%@).", Updater.CurrentVersion), Native.NIIF_INFO);
         }
         catch (Exception e)
         {
+            UpdateStatus = UpdateStatus.Idle;
             Notify(Loc.L("Aggiornamento non riuscito"), e.Message, Native.NIIF_WARNING);
         }
     }
@@ -387,7 +437,7 @@ sealed class AppController
         if (dialog.ShowDialog(owner) != true) return;
         try
         {
-            File.WriteAllBytes(dialog.FileName, KlipskiBackup.From(Snippets.Folders, Settings).Serialize());
+            File.WriteAllBytes(dialog.FileName, KlipskiBackup.From(Snippets.FoldersForBackup(), Settings).Serialize());
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {

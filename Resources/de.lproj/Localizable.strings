@@ -126,3 +126,7 @@
 "Mostra" = "Anzeigen";
 "Modifiche solo per Windows" = "Änderungen nur für Windows";
 "Modifiche solo per Mac" = "Änderungen nur für den Mac";
+"Aggiungi un'immagine" = "Bild hinzufügen";
+"Scegli un file…" = "Datei auswählen…";
+"Il file non è un'immagine leggibile." = "Die Datei ist kein lesbares Bild.";
+"Controllo in corso…" = "Wird geprüft…";

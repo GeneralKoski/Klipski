@@ -126,3 +126,7 @@
 "Mostra" = "表示";
 "Modifiche solo per Windows" = "Windows 版のみの変更";
 "Modifiche solo per Mac" = "Mac 版のみの変更";
+"Aggiungi un'immagine" = "画像を追加";
+"Scegli un file…" = "ファイルを選択…";
+"Il file non è un'immagine leggibile." = "このファイルは読み込める画像ではありません。";
+"Controllo in corso…" = "確認中…";

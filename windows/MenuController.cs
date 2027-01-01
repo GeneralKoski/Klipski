@@ -308,7 +308,7 @@ sealed class MenuController
         if (entry != noteEntry)
         {
             HideNote();
-            if (entry?.Note is { } text && text.Trim().Length > 0 && SnippetPreviewDelay?.Invoke() is { } delay)
+            if ((entry?.NoteImage != null || entry?.Note?.Trim().Length > 0) && SnippetPreviewDelay?.Invoke() is { } delay)
             {
                 noteEntry = entry;
                 noteTimer.Interval = delay;
@@ -336,7 +336,9 @@ sealed class MenuController
     private void ShowNote()
     {
         noteTimer.Stop();
-        if (stack.LastOrDefault(p => p.Selected >= 0) is not { } popup || popup.SelectedEntry != noteEntry || noteEntry?.Note is not { } text) return;
+        if (stack.LastOrDefault(p => p.Selected >= 0) is not { } popup || popup.SelectedEntry != noteEntry || noteEntry == null) return;
+        var image = noteEntry.NoteImage?.Invoke();
+        if (image == null && string.IsNullOrWhiteSpace(noteEntry.Note)) return;
         Native.GetWindowRect(popup.Hwnd, out var area);
         foreach (var other in stack)
         {
@@ -344,7 +346,7 @@ sealed class MenuController
             area.Left = Math.Min(area.Left, rect.Left);
             area.Right = Math.Max(area.Right, rect.Right);
         }
-        (note ??= new SnippetPreview()).Show(text.Trim(), area, (int)popup.RowTopOnScreen(popup.Selected).Y, popup.Hwnd);
+        (note ??= new SnippetPreview()).Show(noteEntry.Note?.Trim() ?? "", image, area, (int)popup.RowTopOnScreen(popup.Selected).Y, popup.Hwnd);
     }
 
     private void HideNote()

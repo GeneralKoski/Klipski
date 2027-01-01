@@ -18,6 +18,7 @@ sealed class MenuEntry
     public bool Enabled = true;
     public bool Separator;
     public ImageSource? Thumbnail;
+    public double ThumbnailSize = 48;
     public Func<ImageSource?>? Preview;
     public Func<string, List<MenuEntry>>? Submenu;
     public bool Searchable;
@@ -28,6 +29,8 @@ sealed class MenuEntry
     public Func<string?>? LiveTitle;
     /// Testo mostrato di fianco mentre la voce è evidenziata (snippet).
     public string? Note;
+    /// Immagine mostrata di fianco al posto del testo (snippet immagine).
+    public Func<ImageSource?>? NoteImage;
 
     public bool Selectable => !Separator && Enabled;
     public static MenuEntry Divider => new() { Separator = true };
@@ -252,8 +255,8 @@ sealed class MenuPopup : Window
             var image = new Image
             {
                 Source = entry.Thumbnail,
-                MaxWidth = 48,
-                MaxHeight = 48,
+                MaxWidth = entry.ThumbnailSize,
+                MaxHeight = entry.ThumbnailSize,
                 Stretch = Stretch.Uniform,
                 Margin = new Thickness(0, 3, 8, 3),
                 VerticalAlignment = VerticalAlignment.Center

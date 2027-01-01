@@ -126,3 +126,7 @@
 "Mostra" = "显示";
 "Modifiche solo per Windows" = "仅 Windows 版的更改";
 "Modifiche solo per Mac" = "仅 Mac 版的更改";
+"Aggiungi un'immagine" = "添加图片";
+"Scegli un file…" = "选择文件…";
+"Il file non è un'immagine leggibile." = "该文件不是可读取的图片。";
+"Controllo in corso…" = "正在检查…";

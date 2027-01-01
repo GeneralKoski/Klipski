@@ -126,3 +126,7 @@
 "Mostra" = "Показать";
 "Modifiche solo per Windows" = "Изменения только для Windows";
 "Modifiche solo per Mac" = "Изменения только для Mac";
+"Aggiungi un'immagine" = "Добавить изображение";
+"Scegli un file…" = "Выбрать файл…";
+"Il file non è un'immagine leggibile." = "Файл не является читаемым изображением.";
+"Controllo in corso…" = "Проверка…";

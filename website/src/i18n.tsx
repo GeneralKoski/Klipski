@@ -103,7 +103,7 @@ export const DICTS: Record<Lang, Dict> = {
           items: [
             { title: "Scorciatoia globale", body: "⌘⇧V su Mac e Ctrl+Shift+V su Windows aprono il menu da qualsiasi app, oppure scegli la tua combinazione. Con le frecce scorri le voci e dall'ultima torni alla prima." },
             { title: "Incolla automatico", body: "Scegli un elemento e Klipski lo incolla nell'app attiva. Il testo arriva sempre senza formattazione." },
-            { title: "Snippet a cartelle", body: "Firme, indirizzi e risposte pronte, in cartelle sempre visibili nel menu. Cartelle e snippet si riordinano nelle preferenze." },
+            { title: "Snippet a cartelle", body: "Firme, indirizzi, risposte pronte e immagini, in cartelle sempre visibili nel menu. Cartelle e snippet si riordinano nelle preferenze." },
           ],
         },
         {
@@ -180,7 +180,7 @@ export const DICTS: Record<Lang, Dict> = {
           items: [
             { title: "Global shortcut", body: "⌘⇧V on the Mac and Ctrl+Shift+V on Windows open the menu from any app, or pick your own combination. Move through items with the arrow keys; past the last one you are back at the first." },
             { title: "Auto-paste", body: "Pick an item and Klipski pastes it into the active app. Text always arrives without formatting." },
-            { title: "Snippet folders", body: "Signatures, addresses and canned replies, in folders that are always in the menu. Reorder folders and snippets in the preferences." },
+            { title: "Snippet folders", body: "Signatures, addresses, canned replies and images, in folders that are always in the menu. Reorder folders and snippets in the preferences." },
           ],
         },
         {
@@ -257,7 +257,7 @@ export const DICTS: Record<Lang, Dict> = {
           items: [
             { title: "Atajo global", body: "⌘⇧V en Mac y Ctrl+Shift+V en Windows abren el menú desde cualquier app, o elige tu propia combinación. Recorre los elementos con las flechas; después del último vuelves al primero." },
             { title: "Pegado automático", body: "Elige un elemento y Klipski lo pega en la app activa. El texto llega siempre sin formato." },
-            { title: "Snippets en carpetas", body: "Firmas, direcciones y respuestas rápidas, en carpetas siempre visibles en el menú. Reordena carpetas y snippets en las preferencias." },
+            { title: "Snippets en carpetas", body: "Firmas, direcciones, respuestas rápidas e imágenes, en carpetas siempre visibles en el menú. Reordena carpetas y snippets en las preferencias." },
           ],
         },
         {
@@ -334,7 +334,7 @@ export const DICTS: Record<Lang, Dict> = {
           items: [
             { title: "Raccourci global", body: "⌘⇧V sur Mac et Ctrl+Maj+V sous Windows ouvrent le menu depuis n'importe quelle app, ou choisissez votre propre combinaison. Parcourez les éléments avec les flèches ; après le dernier, on revient au premier." },
             { title: "Collage automatique", body: "Choisissez un élément et Klipski le colle dans l'app active. Le texte arrive toujours sans mise en forme." },
-            { title: "Snippets en dossiers", body: "Signatures, adresses et réponses toutes prêtes, dans des dossiers toujours présents dans le menu. Réordonnez dossiers et snippets dans les préférences." },
+            { title: "Snippets en dossiers", body: "Signatures, adresses, réponses toutes prêtes et images, dans des dossiers toujours présents dans le menu. Réordonnez dossiers et snippets dans les préférences." },
           ],
         },
         {
@@ -411,7 +411,7 @@ export const DICTS: Record<Lang, Dict> = {
           items: [
             { title: "Globales Tastenkürzel", body: "⌘⇧V auf dem Mac und Strg+Umschalt+V unter Windows öffnen das Menü aus jeder App, oder wähle deine eigene Kombination. Mit den Pfeiltasten gehst du durch die Einträge; nach dem letzten geht es beim ersten weiter." },
             { title: "Automatisches Einfügen", body: "Wähle einen Eintrag und Klipski fügt ihn in die aktive App ein. Text kommt immer ohne Formatierung an." },
-            { title: "Snippets in Ordnern", body: "Signaturen, Adressen und Standardantworten in Ordnern, die immer im Menü stehen. Ordner und Snippets sortierst du in den Einstellungen." },
+            { title: "Snippets in Ordnern", body: "Signaturen, Adressen, Standardantworten und Bilder in Ordnern, die immer im Menü stehen. Ordner und Snippets sortierst du in den Einstellungen." },
           ],
         },
         {
@@ -488,7 +488,7 @@ export const DICTS: Record<Lang, Dict> = {
           items: [
             { title: "Atalho global", body: "⌘⇧V no Mac e Ctrl+Shift+V no Windows abrem o menu em qualquer app, ou escolha sua própria combinação. Percorra os itens com as setas; depois do último, você volta ao primeiro." },
             { title: "Colagem automática", body: "Escolha um item e o Klipski cola no app ativo. O texto chega sempre sem formatação." },
-            { title: "Snippets em pastas", body: "Assinaturas, endereços e respostas prontas, em pastas sempre visíveis no menu. Reordene pastas e snippets nas preferências." },
+            { title: "Snippets em pastas", body: "Assinaturas, endereços, respostas prontas e imagens, em pastas sempre visíveis no menu. Reordene pastas e snippets nas preferências." },
           ],
         },
         {
@@ -565,7 +565,7 @@ export const DICTS: Record<Lang, Dict> = {
           items: [
             { title: "Глобальное сочетание клавиш", body: "⌘⇧V на Mac и Ctrl+Shift+V в Windows открывают меню из любого приложения, или задайте своё сочетание. Листайте пункты стрелками: после последнего снова идёт первый." },
             { title: "Автоматическая вставка", body: "Выберите элемент, и Klipski вставит его в активное приложение. Текст всегда вставляется без форматирования." },
-            { title: "Сниппеты по папкам", body: "Подписи, адреса и готовые ответы в папках, которые всегда есть в меню. Порядок папок и сниппетов меняется в настройках." },
+            { title: "Сниппеты по папкам", body: "Подписи, адреса, готовые ответы и изображения в папках, которые всегда есть в меню. Порядок папок и сниппетов меняется в настройках." },
           ],
         },
         {
@@ -642,7 +642,7 @@ export const DICTS: Record<Lang, Dict> = {
           items: [
             { title: "グローバルショートカット", body: "Mac では ⌘⇧V、Windows では Ctrl+Shift+V で、どのアプリからでもメニューを開けます。組み合わせは変更可能。矢印キーで項目を移動し、最後の次は最初に戻ります。" },
             { title: "自動ペースト", body: "項目を選ぶと、Klipski がアクティブなアプリにペーストします。テキストは常に書式なしで入ります。" },
-            { title: "フォルダー別スニペット", body: "署名、住所、定型返信をフォルダーに整理し、いつでもメニューから使えます。フォルダーとスニペットは環境設定で並べ替えられます。" },
+            { title: "フォルダー別スニペット", body: "署名、住所、定型返信、画像をフォルダーに整理し、いつでもメニューから使えます。フォルダーとスニペットは環境設定で並べ替えられます。" },
           ],
         },
         {
@@ -719,7 +719,7 @@ export const DICTS: Record<Lang, Dict> = {
           items: [
             { title: "全局快捷键", body: "在 Mac 上用 ⌘⇧V、在 Windows 上用 Ctrl+Shift+V，可在任意应用中打开菜单，也可以设置自己的组合键。用方向键浏览条目，到最后一项后会回到第一项。" },
             { title: "自动粘贴", body: "选择一个条目，Klipski 就会把它粘贴到当前应用。文本始终以纯文本粘贴。" },
-            { title: "文件夹代码片段", body: "签名、地址和常用回复按文件夹整理，始终显示在菜单中。可在偏好设置中调整文件夹和片段的顺序。" },
+            { title: "文件夹代码片段", body: "签名、地址、常用回复和图片按文件夹整理，始终显示在菜单中。可在偏好设置中调整文件夹和片段的顺序。" },
           ],
         },
         {
@@ -796,7 +796,7 @@ export const DICTS: Record<Lang, Dict> = {
           items: [
             { title: "اختصار عام", body: "يفتح \u2066⌘⇧V\u2069 على Mac وCtrl+Shift+V على Windows القائمة من أي تطبيق، أو اختر تركيبتك الخاصة. تنقّل بين العناصر بالأسهم، وبعد العنصر الأخير تعود إلى الأول." },
             { title: "لصق تلقائي", body: "اختر عنصرًا وسيلصقه كليبسكي في التطبيق النشط. يصل النص دائمًا دون تنسيق." },
-            { title: "مقتطفات ضمن مجلدات", body: "التواقيع والعناوين والردود الجاهزة في مجلدات تظهر دائمًا في القائمة. أعِد ترتيب المجلدات والمقتطفات من التفضيلات." },
+            { title: "مقتطفات ضمن مجلدات", body: "التواقيع والعناوين والردود الجاهزة والصور في مجلدات تظهر دائمًا في القائمة. أعِد ترتيب المجلدات والمقتطفات من التفضيلات." },
           ],
         },
         {

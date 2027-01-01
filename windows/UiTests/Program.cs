@@ -276,6 +276,7 @@ static class UiTests
         await Reorder();
         await AddAndRemove();
         Shot("impostazioni-snippet");
+        await ImageSnippets();
     }
 
     private static async Task ContextMenus()
@@ -350,6 +351,80 @@ static class UiTests
         Equal("ultimo", app.Snippets.Folders[1].Snippets[^1].Title, "nuovo snippet con il nome scritto");
     }
 
+    private static async Task ImageSnippets()
+    {
+        var list = app.Snippets.Folders[1].Snippets;
+        var count = list.Count;
+        string[] Files() => Directory.Exists(AppPaths.SnippetImagesDirectory) ? Directory.GetFiles(AppPaths.SnippetImagesDirectory) : [];
+
+        // "ultimo" è vuoto: il testo si incolla, poi svuotato prende l'immagine.
+        Clipboard.SetText("incollato");
+        await Input.Press(Key.Right);
+        await Input.Ctrl(Key.V);
+        Equal("incollato", content.Text, "Ctrl+V incolla il testo nel contenuto");
+        await Input.Ctrl(Key.A);
+        await Input.Press(Key.Delete);
+        Clipboard.SetImage(new BitmapImage(new Uri(Path.Combine(AppPaths.ImagesDirectory, Path.GetFileName(app.History.ImagePath(app.History.ImageItems.First())!)))));
+        await Input.Ctrl(Key.V);
+        Equal(count, list.Count, "lo snippet vuoto diventa immagine");
+        Check(list[^1].ImageFile != null && list[^1].Title == "ultimo", "Ctrl+V con un'immagine, il nome resta");
+        Equal(1, Files().Length, "immagine salvata");
+        Check(!content.IsVisible && Field<Image>(settings, "contentImage").IsVisible, "l'immagine al posto del testo");
+        Equal("snippet", Focused(), "il fuoco torna all'elenco");
+        Shot("impostazioni-snippet-immagine");
+
+        await Input.Ctrl(Key.V);
+        Equal("rinomina snippet", Focused(), "un'altra immagine parte dalla rinomina");
+        await Input.Type("foto");
+        await Input.Press(Key.Enter);
+        Equal(count + 1, list.Count, "la seconda immagine è uno snippet nuovo");
+        Equal("foto", list[^1].Title.ToLowerInvariant(), "nome scritto");
+
+        var button = Field<Button>(settings, "imageButton");
+        await Input.Click(button.PointToScreen(new Point(button.ActualWidth / 2, button.ActualHeight / 2)));
+        Shot("impostazioni-aggiungi-immagine");
+        await Input.Press(Key.Down, Key.Enter);
+        await Task.Delay(300);
+        Equal("rinomina snippet", Focused(), "immagine recente scelta dal pulsante");
+        await Input.Press(Key.Enter);
+        Equal(3, Files().Length, "tre immagini");
+        await Input.Press(Key.Delete);
+        Equal(2, Files().Length, "Canc toglie anche il file");
+        Equal(count + 1, list.Count, "snippet tolto");
+
+        settings.Hide();
+        await Open();
+        menu.Highlight(Stack[0].Entries.ToList().FindIndex(e => e.Title == app.Snippets.Folders[1].Name), openChild: true);
+        await Input.Press(Key.Up);
+        await Task.Delay(400);
+        Check(Field<Window?>(menu, "note")?.IsVisible == true, "anteprima dello snippet immagine");
+        Shot("menu-snippet-immagine");
+        var before = app.History.ImageItems.Count();
+        await Input.Press(Key.Enter);
+        Check(app.History.ImageItems.Count() >= before && app.History.Items[0].Kind == ClipKind.Image, "scelto, l'immagine va in cima alla cronologia");
+        settings.Show();
+        settings.Activate();
+        await Task.Delay(400);
+
+        // Gli altri controlli si aspettano "ultimo" in fondo.
+        await Input.Click(RowPoint(snippets, list.Count - 1));
+        await Input.Press(Key.Delete);
+    }
+
+    private static async Task UpdateButton()
+    {
+        void Status(UpdateStatus status) => typeof(AppController).GetProperty("UpdateStatus")!.GetSetMethod(true)!.Invoke(app, [status]);
+        var button = Field<Button>(settings, "checkButton");
+        Status(UpdateStatus.Checking);
+        await Task.Delay(300);
+        Check(!button.IsEnabled && (string)button.Content == Loc.L("Controllo in corso…"), "pulsante spento durante il controllo");
+        Shot("impostazioni-controllo");
+        Status(UpdateStatus.Installing);
+        Check(!button.IsEnabled && (string)button.Content == Loc.L("Aggiornamento in corso…"), "pulsante spento durante l'installazione");
+        Status(UpdateStatus.Idle);
+        Check(button.IsEnabled && (string)button.Content == Loc.L("Controlla ora"), "pulsante di nuovo attivo");
+    }
+
     private static async Task DataPage()
     {
         var sidebar = Field<ListBox>(settings, "sidebar");
@@ -359,6 +434,7 @@ static class UiTests
             await Task.Delay(400);
             Shot("impostazioni-" + name);
         }
+        await UpdateButton();
         settings.Close();
         Check(new SnippetStore().Folders[1].Snippets[^1].Title == "ultimo", "snippets.json salvato");
     }

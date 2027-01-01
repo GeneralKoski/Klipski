@@ -70,10 +70,12 @@ sealed class ImagePreview : OverlayWindow
     }
 }
 
-/// Inizio del testo dello snippet evidenziato, di fianco ai menu (come SnippetMenuDelegate).
+/// Inizio del testo, o l'immagine, dello snippet evidenziato, di fianco ai menu (come SnippetMenuDelegate).
 sealed class SnippetPreview : OverlayWindow
 {
-    private const double LineHeight = 17, MaxLines = 14;
+    private const double LineHeight = 17, MaxLines = 14, MaxSide = 340;
+
+    private readonly Image picture = new() { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, MaxWidth = MaxSide, MaxHeight = MaxSide };
 
     private readonly TextBlock label = new()
     {
@@ -83,19 +85,20 @@ sealed class SnippetPreview : OverlayWindow
         LineStackingStrategy = LineStackingStrategy.BlockLineHeight,
         TextWrapping = TextWrapping.Wrap,
         TextTrimming = TextTrimming.CharacterEllipsis,
-        MaxWidth = 340,
+        MaxWidth = MaxSide,
         MaxHeight = LineHeight * MaxLines
     };
 
     public SnippetPreview()
     {
         Frame.Padding = new Thickness(10);
-        Frame.Child = label;
     }
 
     /// `menus` è l'area occupata dai menu aperti, `rowTop` l'altezza della voce: tutto in pixel fisici.
-    public void Show(string text, Native.RECT menus, int rowTop, IntPtr near)
+    public void Show(string text, ImageSource? image, Native.RECT menus, int rowTop, IntPtr near)
     {
+        Frame.Child = image == null ? label : picture;
+        picture.Source = image;
         label.Text = text.Length > 2000 ? text[..2000] : text;
         label.Foreground = Theme.Ink;
         Frame.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));

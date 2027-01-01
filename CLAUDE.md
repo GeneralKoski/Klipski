@@ -86,6 +86,16 @@ macOS e lo zip Windows (`Klipski_X.Y.Z_windows_x64.zip`, job `windows` dopo quel
 - Testi arabi: scorciatoie con simboli e parole che iniziano con un punto (`⌘⇧V`, `.NET`) vanno tra `\u2066` e `\u2069`, altrimenti
   si leggono al contrario.
 
+## Snippet immagine (1.2.9)
+
+- `Snippet.imageFile` in snippets.json è il nome di un PNG in `snippet-images/` (separata da `images/`, che la cronologia svuota
+  da sola); `content` resta vuoto. Il file si cancella con lo snippet o la cartella. Nei backup al suo posto c'è `imageData` in
+  base64: al ripristino l'immagine torna file con un nome nuovo, e un `imageFile` scritto nel backup viene ignorato.
+- In Impostazioni › Snippet: pulsante con la foto (ultime 10 immagini copiate o un file) oppure ⌘V/Ctrl+V sull'elenco o nel
+  contenuto. L'immagine riempie lo snippet scelto se è vuoto, altrimenti ne crea uno nuovo (`insertImage`/`InsertImage`).
+- Una versione precedente alla 1.2.9 ignora le immagini e, salvando, perde il riferimento al file.
+- "Controlla ora": `UpdateStatus` (libero, controllo, installazione) spegne il pulsante e scarta i clic successivi, sui due client.
+
 ## Note app macOS
 
 - Menu nativo (`NSMenu`) gestito in `AppDelegate.swift`; viste custom del menu in `MenuViews.swift`.
@@ -180,7 +190,7 @@ macOS e lo zip Windows (`Klipski_X.Y.Z_windows_x64.zip`, job `windows` dopo quel
   e mouse simulati. Gira nel workflow "Windows UI" a ogni push che tocca `windows/` o `Resources/` e lascia le
   foto nell'artifact `ui-shots`. Prima di alzare la versione: push senza bump, aspettare che sia verde, guardare le foto.
 
-## Stato al 29/12/2026
+## Stato al 01/01/2027
 
 - 1.1.3 rilasciata il 01/12/2026 (prima release firmata e notarizzata). 1.1.4 mai
   pubblicata: la 1.1.5 è uscita subito per provare l'aggiornamento dalla 1.1.4 locale. 1.1.6 rilasciata il 01/12 con le scorciatoie per cartella, 1.1.7 con il ricontrollo al clic su aggiorna, 1.1.8 senza cache nel controllo, 1.1.9 il 03/12 con paginazione, nuove Impostazioni, menu
@@ -205,6 +215,7 @@ macOS e lo zip Windows (`Klipski_X.Y.Z_windows_x64.zip`, job `windows` dopo quel
   vanno fatte anche linkando con `-Xlinker -platform_version -Xlinker macos -Xlinker 14.0 -Xlinker 15.5`.
 - 1.2.8 il 29/12/2026, correzione solo Mac (Windows stessa build con la riga "solo per Mac"): ⌘V, ⌘C, ⌘X e ⌘A nei campi di testo.
   Rilascio riuscito al secondo tentativo (il primo annullato per mancanza di runner macOS). Sito aggiornato.
+- 1.2.9 il 01/01/2027, Mac e Windows: immagini negli snippet e stato di caricamento su "Controlla ora".
 - Chrome ed Electron: non dichiarano il campo attivo finché la loro accessibilità è spenta.
   Con "Apri dove sto scrivendo" attivo, quando un'app passa in primo piano
   `Paster.enableAccessibility` imposta `AXManualAccessibility` (Electron; le app native lo

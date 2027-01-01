@@ -16,7 +16,7 @@ sealed class ClipboardService
     private static readonly uint CF_EXCLUDE = Native.RegisterClipboardFormat("ExcludeClipboardContentFromMonitorProcessing");
     private static readonly uint CF_HISTORY = Native.RegisterClipboardFormat("CanIncludeInClipboardHistory");
     private static readonly uint CF_CLOUD = Native.RegisterClipboardFormat("CanUploadToCloudClipboard");
-    private static readonly string[] ImageExtensions = { ".png", ".jpg", ".jpeg", ".gif", ".bmp", ".tif", ".tiff", ".heic", ".webp" };
+    public static readonly string[] ImageExtensions = { ".png", ".jpg", ".jpeg", ".gif", ".bmp", ".tif", ".tiff", ".heic", ".webp" };
 
     private readonly HistoryStore history;
     private readonly HwndSource window;
@@ -77,6 +77,29 @@ sealed class ClipboardService
         {
             Close();
         }
+    }
+
+    /// Immagine da incollare in uno snippet: un file immagine o un'immagine copiata, null se negli appunti c'è del testo.
+    public static byte[]? ImageToPaste()
+    {
+        string? file;
+        byte[]? png = null, dib = null;
+        if (!Open(IntPtr.Zero)) return null;
+        try
+        {
+            file = ImageFile();
+            if (file == null)
+            {
+                if (Native.IsClipboardFormatAvailable(CF_UNICODETEXT)) return null;
+                png = ReadBytes(CF_PNG);
+                if (png == null) dib = ReadBytes(CF_DIB);
+            }
+        }
+        finally
+        {
+            Native.CloseClipboard();
+        }
+        return file != null ? FileToPng(file) : png ?? (dib != null ? DibToPng(dib) : null);
     }
 
     // MARK: - Cattura
@@ -191,7 +214,7 @@ sealed class ClipboardService
 
     // MARK: - Conversioni immagine
 
-    private static byte[]? FileToPng(string path)
+    public static byte[]? FileToPng(string path)
     {
         try
         {
@@ -281,11 +304,13 @@ sealed class ClipboardService
     // MARK: - Win32
 
     /// Gli appunti possono essere occupati per un attimo da chi li sta scrivendo: qualche tentativo breve.
-    private bool Open()
+    private bool Open() => Open(window.Handle);
+
+    private static bool Open(IntPtr owner)
     {
         for (var attempt = 0; attempt < 10; attempt++)
         {
-            if (Native.OpenClipboard(window.Handle)) return true;
+            if (Native.OpenClipboard(owner)) return true;
             Thread.Sleep(20);
         }
         return false;

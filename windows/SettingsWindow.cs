@@ -5,6 +5,7 @@ using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Threading;
 
 namespace Klipski;
@@ -28,6 +29,14 @@ sealed class SettingsWindow : Window
     private readonly List<TextBlock> folderDetails = new();
     private readonly TextBlock snippetsHeader = Subtitle("");
     private readonly TextBox contentField = new();
+    private readonly Image contentImage = new() { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, Margin = new Thickness(12) };
+    private readonly Button imageButton;
+    private readonly Button checkButton = new() { MinWidth = 96 };
+    private readonly TextBlock checkSpinner = new()
+    {
+        Text = "\uE72C", FontFamily = Theme.Icons, FontSize = 14, Visibility = Visibility.Collapsed, VerticalAlignment = VerticalAlignment.Center,
+        Margin = new Thickness(0, 0, 10, 0), RenderTransformOrigin = new Point(0.5, 0.5), RenderTransform = new RotateTransform()
+    };
     private int? editingFolder, editingSnippet;
     private Point dragStart;
     private int dragRow = -1;
@@ -38,6 +47,7 @@ sealed class SettingsWindow : Window
     public SettingsWindow(AppController app)
     {
         this.app = app;
+        imageButton = IconButton("\uE8B9", Loc.L("Aggiungi un'immagine"), ShowImageMenu);
         Theme.Refresh();
         Title = Loc.L("Klipski - Preferenze");
         Icon = System.Windows.Media.Imaging.BitmapFrame.Create(new Uri("pack://application:,,,/Klipski;component/Klipski.ico"));
@@ -53,6 +63,7 @@ sealed class SettingsWindow : Window
         Closed += (_, _) =>
         {
             recorder.Stop();
+            app.UpdateStatusChanged = null;
             CommitEditor();
         };
     }
@@ -123,6 +134,9 @@ sealed class SettingsWindow : Window
 
     private FrameworkElement GeneralPage()
     {
+        checkButton.Click += (_, _) => app.CheckForUpdates();
+        app.UpdateStatusChanged = RefreshUpdateStatus;
+        RefreshUpdateStatus();
         return Page(Loc.L("Generale"),
             Group(null,
                 HotKeyRow(app, recorder),
@@ -141,9 +155,25 @@ sealed class SettingsWindow : Window
                     app.Settings.Save();
                 }))),
             Group(Loc.L("Aggiornamenti"),
-                Row(Loc.L("Klipski %@", VersionText()), Loc.L("Controllo automatico ogni 6 ore"), MakeButton(Loc.L("Controlla ora"), app.CheckForUpdates)),
+                Row(Loc.L("Klipski %@", VersionText()), Loc.L("Controllo automatico ogni 6 ore"), Row(checkSpinner, checkButton)),
                 Row(Loc.L("Aggiorna automaticamente"), Loc.L("Installa da sola le nuove versioni e riavvia Klipski"), Switch(app.AutoUpdate, on => app.AutoUpdate = on)),
                 Row(Loc.L("Novità"), Loc.L("Cosa è cambiato in ogni versione"), MakeButton(Loc.L("Mostra"), () => app.ShowReleaseNotes()))));
+    }
+
+    /// Finché si controlla o si installa il pulsante è spento, con l'icona che gira accanto.
+    private void RefreshUpdateStatus()
+    {
+        var busy = app.UpdateStatus != UpdateStatus.Idle;
+        checkButton.Content = Loc.L(app.UpdateStatus switch
+        {
+            UpdateStatus.Checking => "Controllo in corso…",
+            UpdateStatus.Installing => "Aggiornamento in corso…",
+            _ => "Controlla ora"
+        });
+        checkButton.IsEnabled = !busy;
+        checkSpinner.Visibility = busy ? Visibility.Visible : Visibility.Collapsed;
+        ((RotateTransform)checkSpinner.RenderTransform).BeginAnimation(RotateTransform.AngleProperty,
+            busy ? new DoubleAnimation(0, 360, TimeSpan.FromSeconds(1)) { RepeatBehavior = RepeatBehavior.Forever } : null);
     }
 
     private FrameworkElement HistoryPage()
@@ -183,7 +213,7 @@ sealed class SettingsWindow : Window
         var folders = ListColumn(Subtitle(Loc.L("Cartelle")), foldersList,
             IconButton("\uE710", null, AddFolder), IconButton("\uE738", null, RemoveFolder));
         var snippets = ListColumn(snippetsHeader, snippetsList,
-            IconButton("\uE710", null, AddSnippet), IconButton("\uE738", null, RemoveSnippet));
+            IconButton("\uE710", null, AddSnippet), IconButton("\uE738", null, RemoveSnippet), imageButton);
 
         contentField.AcceptsReturn = true;
         contentField.AcceptsTab = true;
@@ -199,6 +229,9 @@ sealed class SettingsWindow : Window
         grid.Children.Add(snippets);
         Grid.SetColumn(contentField, 4);
         grid.Children.Add(contentField);
+        var imageBox = Box(contentImage);
+        Grid.SetColumn(imageBox, 4);
+        grid.Children.Add(imageBox);
 
         foldersList.SelectionChanged += (_, _) =>
         {
@@ -223,6 +256,9 @@ sealed class SettingsWindow : Window
                    forward: () => FocusRow(snippetsList, snippetsList.SelectedIndex));
         EnableKeys(snippetsList, RemoveSnippet, back: () => FocusRow(foldersList, foldersList.SelectedIndex),
                    forward: () => contentField.Focus());
+        // Ctrl+V con un'immagine copiata, sull'elenco o nel contenuto.
+        contentField.PreviewKeyDown += PasteImage;
+        snippetsList.PreviewKeyDown += PasteImage;
         contentField.PreviewKeyDown += (_, e) =>
         {
             if (e.Key != Key.Escape) return;
@@ -494,9 +530,25 @@ sealed class SettingsWindow : Window
         snippetsList.Items.Clear();
         if (SelectedFolder is { } folder)
             foreach (var snippet in Folders[folder].Snippets)
-                snippetsList.Items.Add(NameCell(snippet.Title));
+                snippetsList.Items.Add(snippet.ImageFile == null ? NameCell(snippet.Title) : ImageRow(snippet.Title));
         RefreshFolderDetails();
         if (select is { } index) snippetsList.SelectedIndex = index;
+    }
+
+    private static DockPanel ImageRow(string title)
+    {
+        var icon = new TextBlock { Text = "\uE8B9", FontFamily = Theme.Icons, FontSize = 14, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) };
+        icon.SetResourceReference(TextBlock.ForegroundProperty, "AccentFill");
+        DockPanel.SetDock(icon, Dock.Left);
+        return new DockPanel { Children = { icon, NameCell(title) } };
+    }
+
+    /// Uno snippet immagine mostra l'immagine al posto del testo.
+    private void ShowImage(string? path)
+    {
+        contentImage.Source = path == null ? null : ImageCache.Load(path);
+        ((Border)contentImage.Parent).Visibility = path == null ? Visibility.Collapsed : Visibility.Visible;
+        contentField.Visibility = path == null ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void ClearEditor()
@@ -504,6 +556,7 @@ sealed class SettingsWindow : Window
         editingFolder = null;
         editingSnippet = null;
         contentField.Text = "";
+        ShowImage(null);
         UpdateEditorEnabled(false);
     }
 
@@ -517,6 +570,7 @@ sealed class SettingsWindow : Window
         editingFolder = folder;
         editingSnippet = snippet;
         contentField.Text = Folders[folder].Snippets[snippet].Content;
+        ShowImage(Folders[folder].Snippets[snippet].ImagePath);
         UpdateEditorEnabled(true);
     }
 
@@ -698,8 +752,10 @@ sealed class SettingsWindow : Window
         if (!Dialog.Confirm(this, Loc.L("Eliminare la cartella \"%@\"?", Folders[index].Name),
                             Loc.L("Verranno rimossi tutti gli snippet contenuti."), Loc.L("Elimina"))) return;
         ClearEditor();
+        var removed = Folders[index].Snippets;
         Folders.RemoveAt(index);
         app.SaveSnippets();
+        SnippetStore.DeleteImages(removed);
         ReloadFolders();
         FocusRow(foldersList, Math.Min(index, Folders.Count - 1));
     }
@@ -719,13 +775,89 @@ sealed class SettingsWindow : Window
         BeginRename(snippetsList, Folders[index].Snippets.Count - 1);
     }
 
+    private void PasteImage(object sender, KeyEventArgs e)
+    {
+        // Durante la rinomina Ctrl+V è del campo di testo.
+        if (e.Key != Key.V || Keyboard.Modifiers != ModifierKeys.Control || (sender == snippetsList && e.OriginalSource is TextBox)) return;
+        if (ClipboardService.ImageToPaste() is not { } png) return;
+        e.Handled = true;
+        InsertImage(png, Loc.L("Immagine"));
+    }
+
+    /// Immagini copiate di recente, oppure un file.
+    private void ShowImageMenu()
+    {
+        var menu = new ContextMenu { FlowDirection = FlowDirection, PlacementTarget = imageButton, Placement = PlacementMode.Bottom };
+        // Dopo la chiusura del menu, che ridà il fuoco al pulsante e chiuderebbe subito la rinomina.
+        void Item(object header, Action action)
+        {
+            var item = new MenuItem { Header = header };
+            item.Click += (_, _) => Dispatcher.BeginInvoke(DispatcherPriority.Input, action);
+            menu.Items.Add(item);
+        }
+        foreach (var image in app.History.ImageItems.Take(10))
+        {
+            var path = app.History.ImagePath(image)!;
+            if (ImageCache.Thumbnail(path) is not { } thumbnail) continue;
+            var time = Subtitle(RelativeTime.Format(image.CreatedAt));
+            time.VerticalAlignment = VerticalAlignment.Center;
+            Item(Row(new Image { Source = thumbnail, MaxWidth = 48, MaxHeight = 48, Margin = new Thickness(0, 2, 10, 2) },
+                     new TextBlock { Text = Loc.L("Immagine"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0) }, time), () =>
+            {
+                if (File.Exists(path)) InsertImage(File.ReadAllBytes(path), Loc.L("Immagine"));
+            });
+        }
+        if (menu.Items.Count > 0) menu.Items.Add(new Separator());
+        Item(Loc.L("Scegli un file…"), AddImageFile);
+        menu.IsOpen = true;
+    }
+
+    private void AddImageFile()
+    {
+        var patterns = string.Join(";", ClipboardService.ImageExtensions.Select(extension => "*" + extension));
+        var dialog = new Microsoft.Win32.OpenFileDialog { Filter = $"{Loc.L("Immagine")}|{patterns}", Title = Loc.L("Aggiungi un'immagine") };
+        if (dialog.ShowDialog(this) != true) return;
+        if (ClipboardService.FileToPng(dialog.FileName) is not { } png)
+        {
+            Dialog.Message(this, Loc.L("Il file non è un'immagine leggibile."));
+            return;
+        }
+        InsertImage(png, Path.GetFileNameWithoutExtension(dialog.FileName));
+    }
+
+    /// L'immagine riempie lo snippet scelto se è ancora vuoto, altrimenti ne crea uno nuovo. Poi si scrive il nome.
+    private void InsertImage(byte[] png, string title)
+    {
+        if (SelectedFolder is not { } folder)
+        {
+            System.Media.SystemSounds.Beep.Play();
+            Dialog.Message(this, Loc.L("Seleziona prima una cartella."));
+            return;
+        }
+        CommitEditor();
+        if (SnippetStore.StoreImage(png) is not { } file) return;
+        var list = Folders[folder].Snippets;
+        var row = editingFolder == folder && editingSnippet is { } s && list[s].Content.Length == 0 && list[s].ImageFile == null ? s : list.Count;
+        if (row == list.Count) list.Add(new Snippet { Title = Loc.L("Nuovo snippet") });
+        list[row].ImageFile = file;
+        var needsName = list[row].Title == Loc.L("Nuovo snippet");
+        if (needsName) list[row].Title = title;
+        app.SaveSnippets();
+        ClearEditor();
+        ReloadSnippets(row);
+        if (needsName) BeginRename(snippetsList, row);
+        else FocusRow(snippetsList, row);
+    }
+
     private void RemoveSnippet()
     {
         if (SelectedFolder is not { } folder || snippetsList.SelectedIndex < 0) return;
         var row = snippetsList.SelectedIndex;
         ClearEditor();
+        var removed = Folders[folder].Snippets[row];
         Folders[folder].Snippets.RemoveAt(row);
         app.SaveSnippets();
+        SnippetStore.DeleteImages(new[] { removed });
         ReloadSnippets();
         FocusRow(snippetsList, Math.Min(row, Folders[folder].Snippets.Count - 1));
     }

@@ -22,6 +22,7 @@ static class Tests
             Run(root, "rimozione di una voce", RemoveItem);
             Run(root, "snippet: primo avvio e round-trip", SnippetsRoundTrip);
             Run(root, "snippet: migrazione dal formato piatto", SnippetsMigration);
+            Run(root, "snippet: immagini e backup", SnippetImages);
             Run(root, "impostazioni: default e round-trip", SettingsRoundTrip);
             Run(root, "backup: esportazione in formato Mac", BackupExport);
             Run(root, "backup: importazione di un file del Mac", BackupFromMac);
@@ -196,6 +197,35 @@ static class Tests
         Check(reloaded.Folders[0].Snippets[0].Content == "Ciao,\nMartin", "contenuto multiriga");
         var json = File.ReadAllText(AppPaths.File("snippets.json"));
         Check(json.Contains("\"name\"") && json.Contains("\"snippets\"") && json.Contains("\"title\"") && json.Contains("\"content\""), "chiavi come SnippetStore.swift");
+    }
+
+    private static void SnippetImages()
+    {
+        var png = new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 1, 2, 3 };
+        var s = new SnippetStore();
+        var first = SnippetStore.StoreImage(png)!;
+        s.Folders[0].Snippets.Add(new Snippet { Title = "Logo", ImageFile = first });
+        s.Save();
+        var json = File.ReadAllText(AppPaths.File("snippets.json"));
+        Check(json.Contains("\"imageFile\"") && !json.Contains("imageData"), "in snippets.json solo il nome del file");
+        var reloaded = new SnippetStore().Folders[0].Snippets[^1];
+        Check(reloaded.ImageFile == first && SnippetStore.ReadImage(reloaded)!.SequenceEqual(png), "immagine riletta");
+
+        var backup = KlipskiBackup.From(s.FoldersForBackup(), new Settings()).Serialize();
+        var text = Encoding.UTF8.GetString(backup);
+        Check(text.Contains("\"imageData\": \"" + Convert.ToBase64String(png).Replace("+", "\\u002B")) || text.Contains(Convert.ToBase64String(png)), "immagine nel backup in base64, come JSONEncoder");
+        Check(!text.Contains("imageFile"), "nel backup niente nomi di file");
+        Check(s.Folders[0].Snippets[^1].ImageFile == first, "l'esportazione non tocca gli snippet");
+
+        s.ReplaceAll(KlipskiBackup.Parse(backup)!.Snippets);
+        var restored = s.Folders[0].Snippets[^1];
+        Check(restored.ImageFile != null && restored.ImageFile != first && restored.ImageData == null, "ripristinata con un nome nuovo");
+        Check(SnippetStore.ReadImage(restored)!.SequenceEqual(png), "stessa immagine dopo il ripristino");
+        Check(Directory.GetFiles(AppPaths.SnippetImagesDirectory).Length == 1, "il file di prima è stato tolto");
+
+        s.ReplaceAll(new List<SnippetFolder> { new() { Name = "X", Snippets = { new Snippet { Title = "a", ImageFile = "../snippets.json" }, new Snippet { Title = "b", ImageData = new byte[] { 1 } } } } });
+        Check(s.Folders[0].Snippets.All(x => x.ImageFile == null), "un backup non indica file né porta dati che non sono immagini");
+        Check(Directory.GetFiles(AppPaths.SnippetImagesDirectory).Length == 0, "immagini non più usate cancellate");
     }
 
     private static void ClipyImport()

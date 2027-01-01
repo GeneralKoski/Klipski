@@ -129,7 +129,7 @@ final class HistoryStore {
         }
     }
 
-    nonisolated private static func makeThumbnail(source: CGImageSource?, maxPoints: CGFloat = 48) -> ThumbnailData? {
+    nonisolated static func makeThumbnail(source: CGImageSource?, maxPoints: CGFloat = 48) -> ThumbnailData? {
         guard let source,
               let props = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
               let pw = props[kCGImagePropertyPixelWidth] as? CGFloat,

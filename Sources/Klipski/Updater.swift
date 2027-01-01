@@ -1,5 +1,10 @@
 import AppKit
 
+/// Cosa mostra il pulsante "Controlla ora" delle Impostazioni.
+enum UpdateStatus {
+    case idle, checking, installing
+}
+
 /// Aggiornamenti dalle release GitHub: controlla l'ultima versione, scarica il DMG, verifica che sia
 /// firmato dal team Dieffetech, sostituisce l'app e la riavvia. Stessa firma = il permesso Accessibilità resta.
 @MainActor
@@ -30,7 +35,10 @@ final class Updater {
     }
 
     private(set) var available: Update?
-    private(set) var isInstalling = false
+    private(set) var isInstalling = false {
+        didSet { onInstallingChange?() }
+    }
+    var onInstallingChange: (() -> Void)?
     /// Chiamato quando un controllo in background trova una versione nuova.
     var onUpdateFound: ((Update) -> Void)?
     private var timer: Timer?

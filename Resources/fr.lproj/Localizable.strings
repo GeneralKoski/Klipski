@@ -126,3 +126,7 @@
 "Mostra" = "Afficher";
 "Modifiche solo per Windows" = "Modifications pour Windows uniquement";
 "Modifiche solo per Mac" = "Modifications pour Mac uniquement";
+"Aggiungi un'immagine" = "Ajouter une image";
+"Scegli un file…" = "Choisir un fichier…";
+"Il file non è un'immagine leggibile." = "Le fichier n'est pas une image lisible.";
+"Controllo in corso…" = "Vérification…";

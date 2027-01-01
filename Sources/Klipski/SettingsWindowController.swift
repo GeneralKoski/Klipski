@@ -19,6 +19,7 @@ protocol SettingsHost: AnyObject {
     func exportData()
     func importData()
     func checkForUpdates()
+    var updateStatus: UpdateStatus { get }
     func showReleaseNotes()
     var autoUpdateEnabled: Bool { get set }
 }
@@ -62,7 +63,11 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTa
     private let foldersTable = KeyTableView()
     private let snippetsTable = KeyTableView()
     private let snippetsHeader = SettingsWindowController.subtitle("")
-    private let contentTextView = NSTextView()
+    private let contentTextView = SnippetTextView()
+    private let contentImageView = NSImageView()
+    private let imageButton = NSButton()
+    private let checkButton = NSButton()
+    private let checkSpinner = NSProgressIndicator()
 
     private var editingFolder: Int?
     private var editingSnippet: Int?
@@ -188,8 +193,15 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTa
         snippetPreviewControl.target = self
         snippetPreviewControl.action = #selector(snippetPreviewChanged)
 
-        let checkButton = NSButton(title: L("Controlla ora"), target: self, action: #selector(checkUpdates))
+        checkButton.target = self
+        checkButton.action = #selector(checkUpdates)
         checkButton.bezelStyle = .rounded
+        checkSpinner.style = .spinning
+        checkSpinner.controlSize = .small
+        checkSpinner.isDisplayedWhenStopped = false
+        let checkControl = NSStackView(views: [checkSpinner, checkButton])
+        checkControl.spacing = 8
+        refreshUpdateStatus()
         let notesButton = NSButton(title: L("Mostra"), target: self, action: #selector(showReleaseNotes))
         notesButton.bezelStyle = .rounded
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
@@ -206,7 +218,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTa
                 row(L("Apri dove sto scrivendo"), L("Il menu compare al cursore di testo invece che al mouse"), caretSwitch)
             ]),
             group(L("Aggiornamenti"), [
-                row(L("Klipski %@", version), L("Controllo automatico ogni 6 ore"), checkButton),
+                row(L("Klipski %@", version), L("Controllo automatico ogni 6 ore"), checkControl),
                 row(L("Aggiorna automaticamente"), L("Installa da sola le nuove versioni e riavvia Klipski"), autoUpdateSwitch),
                 row(L("Novità"), L("Cosa è cambiato in ogni versione"), notesButton)
             ])
@@ -272,14 +284,22 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTa
         foldersTable.onForward = { [weak self] in self.map { $0.focus($0.snippetsTable) } }
         snippetsTable.onBack = { [weak self] in self.map { $0.focus($0.foldersTable) } }
         snippetsTable.onForward = { [weak self] in
-            guard let self, self.editingSnippet != nil else { return }
+            guard let self, self.editingSnippet != nil, self.contentImageView.isHidden else { return }
             self.window?.makeFirstResponder(self.contentTextView)
         }
 
         let foldersBox = listBox(Self.subtitle(L("Cartelle")), foldersTable,
                                  [barButton("+", #selector(addFolder)), barButton("−", #selector(removeFolder))])
+        imageButton.image = NSImage(systemSymbolName: "photo", accessibilityDescription: L("Aggiungi un'immagine"))
+        imageButton.toolTip = L("Aggiungi un'immagine")
+        imageButton.isBordered = false
+        imageButton.target = self
+        imageButton.action = #selector(showImageMenu)
         let snippetsBox = listBox(snippetsHeader, snippetsTable,
-                                  [barButton("+", #selector(addSnippet)), barButton("−", #selector(removeSnippet))])
+                                  [barButton("+", #selector(addSnippet)), barButton("−", #selector(removeSnippet)), imageButton])
+        // ⌘V con un'immagine copiata, sull'elenco o nel contenuto.
+        snippetsTable.onPasteImage = { [weak self] in self?.insertImage($0, title: L("Immagine")) }
+        contentTextView.onPasteImage = snippetsTable.onPasteImage
 
         let scroll = NSScrollView()
         scroll.hasVerticalScroller = true
@@ -291,7 +311,25 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTa
         contentTextView.autoresizingMask = [.width]
         contentTextView.delegate = self
         scroll.documentView = contentTextView
-        let editorBox = Self.roundedBox(scroll)
+        contentImageView.imageScaling = .scaleProportionallyDown
+        contentImageView.isHidden = true
+        let editor = NSView()
+        for (view, inset) in [(scroll, 0), (contentImageView, 12)] as [(NSView, CGFloat)] {
+            view.translatesAutoresizingMaskIntoConstraints = false
+            editor.addSubview(view)
+            NSLayoutConstraint.activate([
+                view.leadingAnchor.constraint(equalTo: editor.leadingAnchor, constant: inset),
+                view.trailingAnchor.constraint(equalTo: editor.trailingAnchor, constant: -inset),
+                view.topAnchor.constraint(equalTo: editor.topAnchor, constant: inset),
+                view.bottomAnchor.constraint(equalTo: editor.bottomAnchor, constant: -inset)
+            ])
+        }
+        // L'immagine si adatta al riquadro, non il contrario.
+        for axis in [NSLayoutConstraint.Orientation.horizontal, .vertical] {
+            contentImageView.setContentCompressionResistancePriority(.init(1), for: axis)
+            contentImageView.setContentHuggingPriority(.init(1), for: axis)
+        }
+        let editorBox = Self.roundedBox(editor)
 
         let columns = NSStackView(views: [foldersBox, snippetsBox, editorBox])
         columns.orientation = .horizontal
@@ -358,6 +396,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTa
         bar.orientation = .horizontal
         bar.spacing = 6
         bar.edgeInsets = NSEdgeInsets(top: 4, left: 10, bottom: 6, right: 10)
+        bar.heightAnchor.constraint(equalToConstant: 32).isActive = true
         let stack = ReorderColumn(views: [header, scroll, line, bar])
         stack.accept(Self.rowDragType, in: table) { [weak self] source, destination in
             self?.moveRow(in: table, from: source, to: destination)
@@ -404,6 +443,18 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTa
         clearEditor()
     }
 
+    /// Finché si controlla o si installa il pulsante è spento, con la rotellina accanto.
+    func refreshUpdateStatus() {
+        let status = host?.updateStatus ?? .idle
+        switch status {
+        case .idle: checkButton.title = L("Controlla ora")
+        case .checking: checkButton.title = L("Controllo in corso…")
+        case .installing: checkButton.title = L("Aggiornamento in corso…")
+        }
+        checkButton.isEnabled = status == .idle
+        if status == .idle { checkSpinner.stopAnimation(nil) } else { checkSpinner.startAnimation(nil) }
+    }
+
     private func refreshPermission() {
         if Paster.isTrusted {
             permissionLabel.stringValue = "● " + L("Permesso Accessibilità concesso")
@@ -432,6 +483,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTa
         editingFolder = nil
         editingSnippet = nil
         contentTextView.string = ""
+        showImage(nil)
         updateEditorEnabled(false)
     }
 
@@ -447,8 +499,17 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTa
         }
         editingFolder = folderIndex
         editingSnippet = snippetIndex
-        contentTextView.string = snippets.folders[folderIndex].snippets[snippetIndex].content
-        updateEditorEnabled(true)
+        let snippet = snippets.folders[folderIndex].snippets[snippetIndex]
+        contentTextView.string = snippet.content
+        showImage(snippets.imageURL(for: snippet))
+        updateEditorEnabled(snippet.imageFile == nil)
+    }
+
+    /// Uno snippet immagine mostra l'immagine al posto del testo.
+    private func showImage(_ url: URL?) {
+        contentImageView.image = url.flatMap { NSImage(contentsOf: $0) }
+        contentImageView.isHidden = url == nil
+        contentTextView.enclosingScrollView?.isHidden = url != nil
     }
 
     /// Salva l'editor corrente sul modello (auto-salvataggio prima di cambiare selezione).
@@ -568,6 +629,67 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTa
         reload(snippetsTable, selecting: last)
         populateEditor(folderIndex: index, snippetIndex: last)
         startRename(in: snippetsTable, row: last)
+    }
+
+    /// Immagini copiate di recente, oppure un file.
+    @objc private func showImageMenu() {
+        let menu = NSMenu()
+        for item in history.imageItems.prefix(10) {
+            guard let url = history.imageURL(for: item), let thumb = history.thumbnail(for: item) else { continue }
+            let entry = NSMenuItem(title: L("Immagine"), action: #selector(addRecentImage(_:)), keyEquivalent: "")
+            entry.attributedTitle = AppDelegate.titleWithTimestamp(L("Immagine"), date: item.createdAt)
+            entry.image = thumb
+            entry.target = self
+            entry.representedObject = url
+            menu.addItem(entry)
+        }
+        if !menu.items.isEmpty { menu.addItem(.separator()) }
+        let file = NSMenuItem(title: L("Scegli un file…"), action: #selector(addImageFile), keyEquivalent: "")
+        file.target = self
+        menu.addItem(file)
+        menu.popUp(positioning: nil, at: NSPoint(x: 0, y: imageButton.bounds.maxY + 4), in: imageButton)
+    }
+
+    @objc private func addRecentImage(_ sender: NSMenuItem) {
+        guard let url = sender.representedObject as? URL, let data = try? Data(contentsOf: url) else { return }
+        insertImage(data, title: L("Immagine"))
+    }
+
+    @objc private func addImageFile() {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.image]
+        panel.allowsMultipleSelection = false
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        guard let data = ClipboardManager.png(ofFile: url) else {
+            beep(L("Il file non è un'immagine leggibile."))
+            return
+        }
+        insertImage(data, title: url.deletingPathExtension().lastPathComponent)
+    }
+
+    /// L'immagine riempie lo snippet scelto se è ancora vuoto, altrimenti ne crea uno nuovo. Poi si scrive il nome.
+    private func insertImage(_ png: Data, title: String) {
+        guard let folder = selectedFolder else {
+            beep(L("Seleziona prima una cartella."))
+            return
+        }
+        commitEditor()
+        let row: Int
+        var needsName = true
+        if let index = editingSnippet, editingFolder == folder,
+           case let current = snippets.folders[folder].snippets[index], current.content.isEmpty, current.imageFile == nil {
+            needsName = current.title == L("Nuovo snippet")
+            guard snippets.setImage(folderIndex: folder, snippetIndex: index, title: needsName ? title : current.title, png: png) else { return }
+            row = index
+        } else {
+            guard snippets.addImageSnippet(folderIndex: folder, title: title, png: png) else { return }
+            row = snippets.folders[folder].snippets.count - 1
+        }
+        refreshFolderRow(folder)
+        reload(snippetsTable, selecting: row)
+        populateEditor(folderIndex: folder, snippetIndex: row)
+        focus(snippetsTable)
+        if needsName { startRename(in: snippetsTable, row: row) }
     }
 
     @objc private func removeSnippet() {
@@ -809,8 +931,9 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTa
         guard let folder = selectedFolder, snippets.folders[folder].snippets.indices.contains(row) else { return nil }
         let snippet = snippets.folders[folder].snippets[row]
         // Solo il titolo: il contenuto può essere una password o un testo da non mostrare.
-        let cell = Self.cell(in: tableView, id: "snippet", detail: false)
+        let cell = Self.cell(in: tableView, id: snippet.imageFile == nil ? "snippet" : "image", detail: false)
         cell.textField?.stringValue = snippet.title
+        cell.imageView?.image = NSImage(systemSymbolName: "photo", accessibilityDescription: L("Immagine"))
         return cell
     }
 
@@ -912,7 +1035,8 @@ private final class DetailCellView: NSTableCellView {
 }
 
 /// Tabella usabile da tastiera: Backspace o Canc elimina la riga, Invio la rinomina, le frecce laterali cambiano colonna.
-final class KeyTableView: NSTableView {
+final class KeyTableView: NSTableView, NSMenuItemValidation {
+    var onPasteImage: ((Data) -> Void)?
     var onDelete: (() -> Void)?
     var onReturn: (() -> Void)?
     var onBack: (() -> Void)?
@@ -929,6 +1053,34 @@ final class KeyTableView: NSTableView {
         default: action = nil
         }
         if let action { action() } else { super.keyDown(with: event) }
+    }
+
+    @objc func paste(_ sender: Any?) {
+        guard let onPasteImage, let png = ClipboardManager.imageToPaste() else { return }
+        onPasteImage(png)
+    }
+
+    func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
+        menuItem.action != #selector(paste(_:)) || onPasteImage != nil
+    }
+}
+
+/// Contenuto di uno snippet: solo testo, ma un'immagine incollata diventa uno snippet immagine.
+final class SnippetTextView: NSTextView {
+    var onPasteImage: ((Data) -> Void)?
+
+    override func paste(_ sender: Any?) {
+        if let onPasteImage, let png = ClipboardManager.imageToPaste() {
+            onPasteImage(png)
+        } else {
+            super.paste(sender)
+        }
+    }
+
+    /// Senza, con una sola immagine negli appunti macOS spegne Incolla.
+    override func validateUserInterfaceItem(_ item: NSValidatedUserInterfaceItem) -> Bool {
+        if item.action == #selector(paste(_:)), isEditable { return true }
+        return super.validateUserInterfaceItem(item)
     }
 }
 

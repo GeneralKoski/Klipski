@@ -1,10 +1,15 @@
 import AppKit
 
-/// Delegate dei sottomenu delle cartelle: accanto allo snippet evidenziato (mouse o frecce) mostra l'inizio del testo.
+/// Delegate dei sottomenu delle cartelle: accanto allo snippet evidenziato (mouse o frecce) mostra l'inizio del testo o l'immagine.
 @MainActor
 final class SnippetMenuDelegate: NSObject, NSMenuDelegate {
-    /// Testo dello snippet di una voce.
-    var content: ((NSMenuItem) -> String?)?
+    enum Content {
+        case text(String)
+        case image(URL)
+    }
+
+    /// Testo o immagine dello snippet di una voce, nil se non c'è nulla da mostrare.
+    var content: ((NSMenuItem) -> Content?)?
     /// Secondi prima di mostrarlo, nil = mai.
     var delay: (() -> TimeInterval?)?
 
@@ -16,14 +21,13 @@ final class SnippetMenuDelegate: NSObject, NSMenuDelegate {
 
     func menu(_ menu: NSMenu, willHighlight item: NSMenuItem?) {
         hide()
-        guard let item, let delay = delay?(),
-              let text = content?(item)?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty else { return }
+        guard let item, let delay = delay?(), let content = content?(item) else { return }
         // Anche "subito" passa dal timer: quando arriva questa chiamata la voce non è ancora sullo schermo.
         pendingItem = item
         let timer = Timer(timeInterval: max(delay, 0.01), repeats: false) { [weak self] _ in
             MainActor.assumeIsolated {
                 guard let self, let item = self.pendingItem else { return }
-                self.show(text, beside: item)
+                self.show(content, beside: item)
             }
         }
         RunLoop.main.add(timer, forMode: .common)
@@ -40,19 +44,40 @@ final class SnippetMenuDelegate: NSObject, NSMenuDelegate {
         panel = nil
     }
 
-    private func show(_ text: String, beside item: NSMenuItem) {
-        let row = item.accessibilityFrame()
-        guard row.width > 0 else { return }
-
+    private func textView(_ text: String) -> NSView {
         let label = NSTextField(wrappingLabelWithString: String(text.prefix(2000)))
         label.font = .systemFont(ofSize: 12)
         label.maximumNumberOfLines = Self.maxLines
         label.cell?.truncatesLastVisibleLine = true
         label.preferredMaxLayoutWidth = Self.maxWidth
-        let inset: CGFloat = 10
         let fitting = label.sizeThatFits(NSSize(width: Self.maxWidth, height: .greatestFiniteMagnitude))
-        let size = NSSize(width: ceil(min(fitting.width, Self.maxWidth)) + inset * 2, height: ceil(fitting.height) + inset * 2)
-        label.frame = NSRect(x: inset, y: inset, width: size.width - inset * 2, height: size.height - inset * 2)
+        label.frame.size = NSSize(width: ceil(min(fitting.width, Self.maxWidth)), height: ceil(fitting.height))
+        return label
+    }
+
+    private func imageView(_ url: URL) -> NSView? {
+        guard let image = NSImage(contentsOf: url), image.size.width > 0, image.size.height > 0 else { return nil }
+        let scale = min(Self.maxWidth / image.size.width, Self.maxWidth / image.size.height, 1)
+        let view = NSImageView(image: image)
+        view.imageScaling = .scaleProportionallyUpOrDown
+        view.frame.size = NSSize(width: max(ceil(image.size.width * scale), 1), height: max(ceil(image.size.height * scale), 1))
+        return view
+    }
+
+    private func show(_ content: Content, beside item: NSMenuItem) {
+        let row = item.accessibilityFrame()
+        guard row.width > 0 else { return }
+
+        let inner: NSView
+        switch content {
+        case .text(let text): inner = textView(text)
+        case .image(let url):
+            guard let view = imageView(url) else { return }
+            inner = view
+        }
+        let inset: CGFloat = 10
+        let size = NSSize(width: inner.frame.width + inset * 2, height: inner.frame.height + inset * 2)
+        inner.frame.origin = NSPoint(x: inset, y: inset)
 
         let background = NSVisualEffectView(frame: NSRect(origin: .zero, size: size))
         background.material = .menu
@@ -62,7 +87,7 @@ final class SnippetMenuDelegate: NSObject, NSMenuDelegate {
         background.layer?.masksToBounds = true
         background.layer?.borderWidth = 1
         background.layer?.borderColor = NSColor.separatorColor.cgColor
-        background.addSubview(label)
+        background.addSubview(inner)
 
         // A destra dei due menu se c'è posto, altrimenti a sinistra: mai sopra alle voci.
         let parentRow = item.menu?.supermenu?.highlightedItem?.accessibilityFrame() ?? row

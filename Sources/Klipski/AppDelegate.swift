@@ -26,6 +26,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var textPages: [TextPage] = []
     private lazy var arrowWrapper = MenuArrowWrapper(menu: menu)
     private let updater = Updater()
+    private var isCheckingUpdates = false {
+        didSet { settingsController?.refreshUpdateStatus() }
+    }
     private var menuIsOpen = false
     private var menuClosedAt = Date.distantPast
     private var folderHotKeys: [HotKeyManager] = []
@@ -138,11 +141,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             if !isRepeat { self.imageMenuDelegate.togglePreview(of: item) }
             return true
         }
-        snippetMenuDelegate.content = { [weak self] item in self?.snippet(of: item)?.content }
+        snippetMenuDelegate.content = { [weak self] item in
+            guard let self, let snippet = self.snippet(of: item) else { return nil }
+            if let url = self.snippets.imageURL(for: snippet) { return .image(url) }
+            let text = snippet.content.trimmingCharacters(in: .whitespacesAndNewlines)
+            return text.isEmpty ? nil : .text(text)
+        }
         snippetMenuDelegate.delay = { [weak self] in self?.snippetPreview.delay }
 
         snippets.onChange = { [weak self] in self?.registerFolderHotKeys() }
         registerFolderHotKeys()
+        updater.onInstallingChange = { [weak self] in self?.settingsController?.refreshUpdateStatus() }
         updater.onUpdateFound = { [weak self] update in self?.installInBackground(update) }
         updater.start()
 
@@ -457,7 +466,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             for (_, item) in entries {
                 guard let url = history.imageURL(for: item), let thumb = history.thumbnail(for: item) else { continue }
                 let menuItem = NSMenuItem(title: L("Immagine"), action: #selector(selectHistoryItem(_:)), keyEquivalent: "")
-                menuItem.attributedTitle = titleWithTimestamp(L("Immagine"), date: item.createdAt)
+                menuItem.attributedTitle = Self.titleWithTimestamp(L("Immagine"), date: item.createdAt)
                 menuItem.target = self
                 menuItem.identifier = NSUserInterfaceItemIdentifier(item.id.uuidString)
                 menuItem.image = thumb
@@ -547,19 +556,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             if item.concealed == true {
                 let masked = maskedTitle(item.text ?? "")
                 let menuItem = NSMenuItem(title: masked, action: #selector(selectHistoryItem(_:)), keyEquivalent: "")
-                menuItem.attributedTitle = titleWithTimestamp(masked, date: item.createdAt)
+                menuItem.attributedTitle = Self.titleWithTimestamp(masked, date: item.createdAt)
                 menuItem.target = self
                 menuItem.identifier = NSUserInterfaceItemIdentifier(item.id.uuidString)
                 return menuItem
             }
             let menuItem = NSMenuItem(title: truncate(item.text ?? ""), action: #selector(selectHistoryItem(_:)), keyEquivalent: "")
-            menuItem.attributedTitle = titleWithTimestamp(truncate(item.text ?? ""), date: item.createdAt)
+            menuItem.attributedTitle = Self.titleWithTimestamp(truncate(item.text ?? ""), date: item.createdAt)
             menuItem.target = self
             menuItem.identifier = NSUserInterfaceItemIdentifier(item.id.uuidString)
             return menuItem
         case .image:
             let menuItem = NSMenuItem(title: L("Immagine"), action: #selector(selectHistoryItem(_:)), keyEquivalent: "")
-            menuItem.attributedTitle = titleWithTimestamp(L("Immagine"), date: item.createdAt)
+            menuItem.attributedTitle = Self.titleWithTimestamp(L("Immagine"), date: item.createdAt)
             menuItem.target = self
             menuItem.identifier = NSUserInterfaceItemIdentifier(item.id.uuidString)
             menuItem.image = history.thumbnail(for: item)
@@ -596,6 +605,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 let item = NSMenuItem(title: snippet.title, action: #selector(selectSnippet(_:)), keyEquivalent: "")
                 item.target = self
                 item.representedObject = "\(folderIndex):\(snippetIndex)"
+                item.image = snippets.thumbnail(for: snippet)
                 submenu.addItem(item)
             }
         }
@@ -631,9 +641,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     @objc private func selectSnippet(_ sender: NSMenuItem) {
-        guard let content = snippet(of: sender)?.content else { return }
-        clipboard.setText(content)
-        history.addText(content, concealed: false)
+        guard let snippet = snippet(of: sender) else { return }
+        if let url = snippets.imageURL(for: snippet) {
+            guard let data = try? Data(contentsOf: url) else { return }
+            clipboard.setImage(data)
+            history.addImage(data)
+        } else {
+            clipboard.setText(snippet.content)
+            history.addText(snippet.content, concealed: false)
+        }
         pasteIfNeeded()
     }
 
@@ -683,7 +699,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func exportData() {
         let backup = KlipskiBackup(
-            snippets: snippets.folders,
+            snippets: snippets.foldersForBackup(),
             textLimit: history.textLimit,
             imageLimit: history.imageLimit,
             autoPaste: autoPaste,
@@ -760,15 +776,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     @objc private func updateNow() {
+        // Un clic alla volta: finché si controlla o si installa gli altri non fanno nulla.
+        guard updateStatus == .idle else { return }
+        isCheckingUpdates = true
         Task {
             do {
                 // Si ricontrolla sempre: la versione trovata all'ultimo controllo potrebbe non essere più l'ultima.
-                guard let update = try await updater.check() else {
+                let found = try await updater.check()
+                isCheckingUpdates = false
+                guard let update = found else {
                     showAlert(title: L("Klipski è aggiornato"), text: L("Hai già l'ultima versione (%@).", Updater.currentVersion))
                     return
                 }
                 try await updater.install(update)
             } catch {
+                isCheckingUpdates = false
                 showAlert(title: L("Aggiornamento non riuscito"), text: error.localizedDescription)
             }
         }
@@ -799,7 +821,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }()
 
     /// Titolo con il tempo trascorso (grigio, più piccolo) in coda.
-    private func titleWithTimestamp(_ text: String, date: Date) -> NSAttributedString {
+    static func titleWithTimestamp(_ text: String, date: Date) -> NSAttributedString {
         let result = NSMutableAttributedString(string: text, attributes: [
             .font: NSFont.menuFont(ofSize: 0)
         ])
@@ -896,6 +918,10 @@ extension AppDelegate: SettingsHost {
 
 
     func checkForUpdates() { updateNow() }
+
+    var updateStatus: UpdateStatus {
+        updater.isInstalling ? .installing : isCheckingUpdates ? .checking : .idle
+    }
 
     func showReleaseNotes() { showWhatsNew(WhatsNew.releases(after: nil)) }
 

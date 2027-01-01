@@ -1,5 +1,46 @@
 [
   {
+    "version": "1.2.9",
+    "items": [
+      {
+        "it": "Negli snippet ora ci stanno anche le immagini: il pulsante con la foto in Impostazioni › Snippet, oppure incollane una nel contenuto.",
+        "en": "Snippets can now hold images too: use the picture button in Settings › Snippets, or paste one into the content.",
+        "es": "Los snippets ahora también admiten imágenes: usa el botón de la foto en Ajustes › Snippets, o pega una en el contenido.",
+        "fr": "Les snippets acceptent aussi les images : utilisez le bouton photo dans Réglages › Snippets, ou collez-en une dans le contenu.",
+        "de": "Snippets können jetzt auch Bilder enthalten: über die Bild-Schaltfläche unter Einstellungen › Snippets oder durch Einfügen in den Inhalt.",
+        "pt": "Os snippets agora também aceitam imagens: use o botão da foto em Ajustes › Snippets, ou cole uma no conteúdo.",
+        "ru": "В сниппетах теперь могут быть и изображения: нажмите кнопку с картинкой в разделе «Настройки › Сниппеты» или вставьте изображение в содержимое.",
+        "ja": "スニペットに画像も保存できるようになりました。設定 › スニペットの写真ボタンを使うか、内容に画像を貼り付けてください。",
+        "zh-Hans": "片段现在也可以保存图片：使用“设置 › 片段”中的图片按钮，或直接粘贴到内容中。",
+        "ar": "يمكن للمقتطفات الآن أن تحتوي على صور أيضًا: استخدم زر الصورة في الإعدادات › المقتطفات، أو الصق صورة في المحتوى."
+      },
+      {
+        "it": "Le immagini degli snippet si vedono nel menu e finiscono anche nel backup.",
+        "en": "Snippet images show up in the menu and are included in the backup.",
+        "es": "Las imágenes de los snippets se ven en el menú y se incluyen en la copia de seguridad.",
+        "fr": "Les images des snippets s'affichent dans le menu et sont incluses dans la sauvegarde.",
+        "de": "Bilder in Snippets erscheinen im Menü und sind auch im Backup enthalten.",
+        "pt": "As imagens dos snippets aparecem no menu e também entram no backup.",
+        "ru": "Изображения сниппетов видны в меню и попадают в резервную копию.",
+        "ja": "スニペットの画像はメニューに表示され、バックアップにも含まれます。",
+        "zh-Hans": "片段图片会显示在菜单中，也会包含在备份里。",
+        "ar": "تظهر صور المقتطفات في القائمة وتُحفظ أيضًا في النسخة الاحتياطية."
+      },
+      {
+        "it": "\"Controlla ora\" mostra che sta lavorando e ignora gli altri clic finché non ha finito.",
+        "en": "\"Check now\" shows that it is working and ignores further clicks until it is done.",
+        "es": "El botón para buscar actualizaciones muestra que está trabajando e ignora los demás clics hasta terminar.",
+        "fr": "Le bouton de recherche de mises à jour indique qu'il travaille et ignore les autres clics jusqu'à la fin.",
+        "de": "Die Schaltfläche zur Update-Suche zeigt an, dass sie arbeitet, und ignoriert weitere Klicks, bis sie fertig ist.",
+        "pt": "O botão de busca de atualizações mostra que está trabalhando e ignora outros cliques até terminar.",
+        "ru": "Кнопка проверки обновлений показывает, что идёт работа, и не реагирует на повторные нажатия до завершения.",
+        "ja": "アップデート確認ボタンは処理中であることを表示し、完了するまで追加のクリックを無視します。",
+        "zh-Hans": "检查更新按钮会显示正在进行，并在完成前忽略其他点击。",
+        "ar": "يُظهر زر التحقق من التحديثات أنه يعمل ويتجاهل النقرات الأخرى حتى ينتهي."
+      }
+    ]
+  },
+  {
     "version": "1.2.8",
     "items": [
       {

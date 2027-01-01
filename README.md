@@ -13,8 +13,8 @@ Both clients have the same menu, settings and features:
 - Separate history limits for text and images (50 and 10 by default), with pages and
   a search field that looks through the whole history
 - Removal of a single history item with `Delete` on Windows, `Cmd+Delete` on the Mac
-- Image preview with `Space` and a text preview of the highlighted snippet
-- Snippet folders shown directly in the menu, each with its own optional shortcut
+- Image preview with `Space` and a preview of the highlighted snippet
+- Snippet folders, holding text or images, shown directly in the menu, each with its own optional shortcut
 - A configurable global hotkey: `Ctrl+Shift+V` on Windows, `Cmd+Shift+V` on the Mac
 - Auto-paste, and the menu opened at the text caret (an option on the Mac)
 - Backup to a JSON file that can be restored on the other system, and import of

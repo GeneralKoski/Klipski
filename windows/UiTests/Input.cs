@@ -40,6 +40,14 @@ static class Input
         }
     }
 
+    public static async Task Ctrl(Key key)
+    {
+        keybd_event(0x11, 0, 0, UIntPtr.Zero);
+        await Press(key);
+        keybd_event(0x11, 0, KeyUp, UIntPtr.Zero);
+        await Task.Delay(200);
+    }
+
     public static Task Type(string letters) => Press(letters.Select(c => (Key)Enum.Parse(typeof(Key), char.ToUpperInvariant(c).ToString())).ToArray());
 
     public static async Task MoveTo(Point point)

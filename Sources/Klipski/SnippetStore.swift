@@ -1,8 +1,12 @@
-import Foundation
+import AppKit
 
 struct Snippet: Codable {
     var title: String
     var content: String
+    /// Snippet immagine: il PNG sta in snippet-images e content resta vuoto.
+    var imageFile: String?
+    /// Solo nei backup, dove l'immagine viaggia dentro al JSON.
+    var imageData: Data?
 }
 
 struct SnippetFolder: Codable {
@@ -16,12 +20,15 @@ struct SnippetFolder: Codable {
 final class SnippetStore {
     private(set) var folders: [SnippetFolder] = []
     let fileURL: URL
+    private let imagesURL: URL
+    private var thumbnails: [String: NSImage] = [:]
     var onChange: (() -> Void)?
 
     init() {
         let base = AppPaths.supportDirectory
         AppPaths.ensureDirectory(base)
         self.fileURL = base.appendingPathComponent("snippets.json")
+        self.imagesURL = base.appendingPathComponent("snippet-images", isDirectory: true)
         load()
     }
 
@@ -37,15 +44,42 @@ final class SnippetStore {
         save()
     }
 
+    /// Cartelle di un backup: le immagini tornano file, con un nome nuovo.
     func replaceAll(_ newFolders: [SnippetFolder]) {
-        folders = newFolders
+        let old = folders.flatMap(\.snippets)
+        folders = newFolders.map { folder in
+            var folder = folder
+            folder.snippets = folder.snippets.map { snippet in
+                var snippet = snippet
+                snippet.imageFile = snippet.imageData.flatMap { NSImage(data: $0) == nil ? nil : storeImage($0) }
+                snippet.imageData = nil
+                return snippet
+            }
+            return folder
+        }
         save()
+        deleteImages(of: old)
+    }
+
+    /// Cartelle da scrivere in un backup, con le immagini dentro.
+    func foldersForBackup() -> [SnippetFolder] {
+        folders.map { folder in
+            var folder = folder
+            folder.snippets = folder.snippets.map { snippet in
+                var snippet = snippet
+                snippet.imageData = imageURL(for: snippet).flatMap { try? Data(contentsOf: $0) }
+                snippet.imageFile = nil
+                return snippet
+            }
+            return folder
+        }
     }
 
     func deleteFolder(at index: Int) {
         guard folders.indices.contains(index) else { return }
-        folders.remove(at: index)
+        let removed = folders.remove(at: index)
         save()
+        deleteImages(of: removed.snippets)
     }
 
     func setFolderHotKey(at index: Int, keyCode: UInt32?, modifiers: UInt32?) {
@@ -64,7 +98,8 @@ final class SnippetStore {
     func updateSnippet(folderIndex: Int, snippetIndex: Int, title: String, content: String) {
         guard folders.indices.contains(folderIndex),
               folders[folderIndex].snippets.indices.contains(snippetIndex) else { return }
-        folders[folderIndex].snippets[snippetIndex] = Snippet(title: title, content: content)
+        folders[folderIndex].snippets[snippetIndex].title = title
+        folders[folderIndex].snippets[snippetIndex].content = content
         save()
     }
 
@@ -72,6 +107,24 @@ final class SnippetStore {
         guard folders.indices.contains(folderIndex) else { return }
         folders[folderIndex].snippets.append(Snippet(title: title, content: content))
         save()
+    }
+
+    @discardableResult
+    func addImageSnippet(folderIndex: Int, title: String, png: Data) -> Bool {
+        guard folders.indices.contains(folderIndex), let file = storeImage(png) else { return false }
+        folders[folderIndex].snippets.append(Snippet(title: title, content: "", imageFile: file))
+        save()
+        return true
+    }
+
+    /// Trasforma uno snippet vuoto in uno snippet immagine.
+    @discardableResult
+    func setImage(folderIndex: Int, snippetIndex: Int, title: String, png: Data) -> Bool {
+        guard folders.indices.contains(folderIndex),
+              folders[folderIndex].snippets.indices.contains(snippetIndex), let file = storeImage(png) else { return false }
+        folders[folderIndex].snippets[snippetIndex] = Snippet(title: title, content: "", imageFile: file)
+        save()
+        return true
     }
 
     func moveFolder(from source: Int, to destination: Int) {
@@ -96,8 +149,44 @@ final class SnippetStore {
     func deleteSnippet(folderIndex: Int, snippetIndex: Int) {
         guard folders.indices.contains(folderIndex),
               folders[folderIndex].snippets.indices.contains(snippetIndex) else { return }
-        folders[folderIndex].snippets.remove(at: snippetIndex)
+        let removed = folders[folderIndex].snippets.remove(at: snippetIndex)
         save()
+        deleteImages(of: [removed])
+    }
+
+    // MARK: - Immagini
+
+    func imageURL(for snippet: Snippet) -> URL? {
+        snippet.imageFile.map { imagesURL.appendingPathComponent($0) }
+    }
+
+    func thumbnail(for snippet: Snippet) -> NSImage? {
+        guard let file = snippet.imageFile, let url = imageURL(for: snippet) else { return nil }
+        if let cached = thumbnails[file] { return cached }
+        guard let thumb = HistoryStore.makeThumbnail(source: CGImageSourceCreateWithURL(url as CFURL, nil), maxPoints: 28) else { return nil }
+        let image = NSImage(cgImage: thumb.image, size: thumb.size)
+        thumbnails[file] = image
+        return image
+    }
+
+    private func storeImage(_ png: Data) -> String? {
+        let file = "\(UUID().uuidString).png"
+        do {
+            AppPaths.ensureDirectory(imagesURL)
+            try png.write(to: imagesURL.appendingPathComponent(file))
+            return file
+        } catch {
+            NSLog("Klipski: impossibile salvare l'immagine dello snippet: \(error)")
+            return nil
+        }
+    }
+
+    private func deleteImages(of removed: [Snippet]) {
+        for snippet in removed {
+            guard let file = snippet.imageFile, let url = imageURL(for: snippet) else { continue }
+            thumbnails[file] = nil
+            try? FileManager.default.removeItem(at: url)
+        }
     }
 
     @discardableResult

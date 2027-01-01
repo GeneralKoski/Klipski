@@ -7,6 +7,13 @@ sealed class Snippet
 {
     [JsonPropertyName("title")] public string Title { get; set; } = "";
     [JsonPropertyName("content")] public string Content { get; set; } = "";
+    /// Snippet immagine: il PNG sta in snippet-images e Content resta vuoto.
+    [JsonPropertyName("imageFile"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? ImageFile { get; set; }
+    /// Solo nei backup, dove l'immagine viaggia dentro al JSON (base64, come sul Mac).
+    [JsonPropertyName("imageData"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public byte[]? ImageData { get; set; }
+
+    [JsonIgnore]
+    public string? ImagePath => ImageFile == null ? null : Path.Combine(AppPaths.SnippetImagesDirectory, ImageFile);
 }
 
 sealed class SnippetFolder
@@ -53,11 +60,59 @@ sealed class SnippetStore
         Save();
     }
 
+    /// Cartelle di un backup: le immagini tornano file, con un nome nuovo.
     public void ReplaceAll(List<SnippetFolder> folders)
     {
+        var old = Folders.SelectMany(f => f.Snippets).ToList();
+        foreach (var snippet in folders.SelectMany(f => f.Snippets))
+        {
+            snippet.ImageFile = snippet.ImageData is { } data && IsPng(data) ? StoreImage(data) : null;
+            snippet.ImageData = null;
+        }
         Folders = folders;
         Save();
+        DeleteImages(old);
     }
+
+    /// Cartelle da scrivere in un backup, con le immagini dentro.
+    public List<SnippetFolder> FoldersForBackup() => Folders.Select(f => new SnippetFolder
+    {
+        Name = f.Name,
+        HotKeyCode = f.HotKeyCode,
+        HotKeyModifiers = f.HotKeyModifiers,
+        Snippets = f.Snippets.Select(s => new Snippet { Title = s.Title, Content = s.Content, ImageData = ReadImage(s) }).ToList()
+    }).ToList();
+
+    // MARK: - Immagini
+
+    public static byte[]? ReadImage(Snippet snippet)
+    {
+        try { return snippet.ImagePath is { } path ? File.ReadAllBytes(path) : null; }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return null; }
+    }
+
+    /// Nome del file salvato, null se la scrittura non riesce.
+    public static string? StoreImage(byte[] png)
+    {
+        var file = $"{Guid.NewGuid().ToString().ToUpperInvariant()}.png";
+        try
+        {
+            AppPaths.EnsureDirectory(AppPaths.SnippetImagesDirectory);
+            File.WriteAllBytes(Path.Combine(AppPaths.SnippetImagesDirectory, file), png);
+            return file;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return null; }
+    }
+
+    public static void DeleteImages(IEnumerable<Snippet> removed)
+    {
+        foreach (var path in removed.Select(s => s.ImagePath).OfType<string>())
+        {
+            try { File.Delete(path); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        }
+    }
+
+    private static bool IsPng(byte[] data) => data.AsSpan().StartsWith(new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A });
 
     public void SetFolderHotKey(int index, HotKeyCombo? combo)
     {

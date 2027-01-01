@@ -68,30 +68,38 @@ final class ClipboardManager {
             return
         }
         // 3. Immagine grezza negli appunti (es. Cmd+Ctrl+Shift+4, copia da Anteprima).
-        if let data = imageData() {
+        if let data = Self.imageData(in: pasteboard) {
             history.addImage(data)
             onChange?()
         }
     }
 
-    private func imageDataFromFileURL() -> Data? {
+    /// Immagine da incollare in uno snippet: un file immagine o un'immagine copiata, nil se negli appunti c'è del testo.
+    static func imageToPaste() -> Data? {
+        let pasteboard = NSPasteboard.general
+        if let url = imageFileURL(in: pasteboard) { return png(ofFile: url) }
+        guard pasteboard.string(forType: .string) == nil else { return nil }
+        return imageData(in: pasteboard)
+    }
+
+    static func png(ofFile url: URL) -> Data? {
+        guard let image = NSImage(contentsOf: url), let tiff = image.tiffRepresentation else { return nil }
+        return NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:])
+    }
+
+    private static func imageFileURL(in pasteboard: NSPasteboard) -> URL? {
         let options: [NSPasteboard.ReadingOptionKey: Any] = [
             .urlReadingContentsConformToTypes: ["public.image"]
         ]
-        guard let urls = pasteboard.readObjects(forClasses: [NSURL.self], options: options) as? [URL],
-              let url = urls.first,
-              let fileData = try? Data(contentsOf: url) else {
-            return nil
-        }
-        if let image = NSImage(data: fileData),
-           let tiff = image.tiffRepresentation,
-           let rep = NSBitmapImageRep(data: tiff) {
-            return rep.representation(using: .png, properties: [:])
-        }
-        return fileData
+        return (pasteboard.readObjects(forClasses: [NSURL.self], options: options) as? [URL])?.first
     }
 
-    private func imageData() -> Data? {
+    private func imageDataFromFileURL() -> Data? {
+        guard let url = Self.imageFileURL(in: pasteboard), let fileData = try? Data(contentsOf: url) else { return nil }
+        return Self.png(ofFile: url) ?? fileData
+    }
+
+    private static func imageData(in pasteboard: NSPasteboard) -> Data? {
         if let png = pasteboard.data(forType: .png) {
             return png
         }
