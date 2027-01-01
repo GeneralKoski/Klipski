@@ -53,7 +53,8 @@
                             <Setter TargetName="Focus" Property="Visibility" Value="Visible" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter Property="Foreground" Value="{DynamicResource TextDisabled}" />
+                            <!-- Il testo prende il colore dallo stile di TextBlock: da spento si sbiadisce tutto il pulsante. -->
+                            <Setter Property="Opacity" Value="0.5" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

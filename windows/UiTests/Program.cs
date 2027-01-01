@@ -395,6 +395,7 @@ static class UiTests
         settings.Hide();
         await Open();
         menu.Highlight(Stack[0].Entries.ToList().FindIndex(e => e.Title == app.Snippets.Folders[1].Name), openChild: true);
+        await Task.Delay(600);
         await Input.Press(Key.Up);
         await Task.Delay(400);
         Check(Field<Window?>(menu, "note")?.IsVisible == true, "anteprima dello snippet immagine");
